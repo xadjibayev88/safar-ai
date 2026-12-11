@@ -138,3 +138,31 @@ html.lite *, html.lite *::before, html.lite *::after { animation: none !importan
 .session-foot.bad { animation: footup 0.3s ease, shake 0.42s 0.12s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 @keyframes footup { from { transform: translateY(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 .session-foot.ok :is(h3, b, strong)::before { content: '✓ '; display: inline-block; animation: pick 0.4s 0.15s both cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* ---------- Avatar tanlanmagan: til rangidagi neytral belgi ---------- */
+.avatar-default { display: inline-grid; place-items: end center; border-radius: 50%; overflow: hidden; background: var(--primary-tint); color: var(--c-main); }
+.pf-avatar { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pf-avatar:active { transform: scale(0.92) rotate(-4deg); }
+
+/* ---------- AI ustoz chati ---------- */
+.msg { animation: msgin 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes msgin { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.msg.msg-user { transform-origin: bottom right; }
+.suggestions .suggestion {
+  border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--c-main) 40%, var(--line)) !important;
+  background: var(--surface) !important; color: var(--text) !important; font-weight: 600;
+  animation: rise 0.3s both; transition: transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1.4), background-color 0.2s;
+}
+.suggestions .suggestion:nth-child(2) { animation-delay: 0.05s; }
+.suggestions .suggestion:nth-child(3) { animation-delay: 0.1s; }
+.suggestions .suggestion:nth-child(4) { animation-delay: 0.15s; }
+.suggestions .suggestion:active { transform: scale(0.95); background: var(--primary-tint) !important; }
+.composer:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-main) 28%, transparent) !important; border-color: var(--c-main) !important; }
+
+/* ---------- Pastdan chiqadigan oynalar: prujinali ko'tarilish ---------- */
+.sheet { animation: sheetup 0.42s cubic-bezier(0.32, 1.25, 0.5, 1) both; }
+@keyframes sheetup { from { transform: translateY(40px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+
+/* ---------- Sozlamalar qatorlari bosilganda yengil fon ---------- */
+.setting { transition: background-color 0.2s; }
+.setting:active { background: var(--surface-2); }
