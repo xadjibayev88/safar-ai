@@ -29,7 +29,7 @@ export type SessionConfig =
   | { kind: 'jump'; level: Cefr }
   | { kind: 'practice'; mode: 'smart' | 'mistakes' | 'listening' };
 
-const PRAISE = ['Ajoyib!', "Zo'r!", 'Barakalla!', 'Juda yaxshi!', 'Très bien !', 'Parfait !', 'Qoyil!', 'Super!'];
+const PRAISE = ['Ajoyib!', "Zo'r!", 'Barakalla!', 'Juda yaxshi!', "To'g'ri!", 'Ofarin!', 'Qoyil!', 'Super!'];
 
 function generate(cfg: SessionConfig, state: ReturnType<typeof useStore>['state']): Exercise[] {
   const tts = ttsSupported() && state.settings.listening;
