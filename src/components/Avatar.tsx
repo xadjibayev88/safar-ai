@@ -5,7 +5,18 @@ import { createPortal } from 'react-dom';
 export const isImageAvatar = (v?: string | null) => !!v && /^(data:image\/|https:\/\/)/.test(v);
 
 export function Avatar({ value, size = 40, className = '' }: { value?: string | null; size?: number; className?: string }) {
-  const v = value || '🐱';
+  if (!value) {
+    // Avatar tanlanmagan: til rangidagi neytral odam belgisi (mushukcha o'rniga).
+    return (
+      <span className={`avatar-default ${className}`} style={{ width: size, height: size }} aria-hidden="true">
+        <svg viewBox="0 0 40 40" width={size} height={size}>
+          <circle cx="20" cy="15" r="7" fill="currentColor" />
+          <path d="M6 36c1.5-7.5 7.3-11 14-11s12.5 3.5 14 11" fill="currentColor" />
+        </svg>
+      </span>
+    );
+  }
+  const v = value;
   if (isImageAvatar(v)) return <img className={`avatar-img ${className}`} src={v} alt="" width={size} height={size} referrerPolicy="no-referrer" />;
   return (
     <span className={`avatar-emoji ${className}`} style={{ fontSize: Math.round(size * 0.72) }}>
@@ -14,7 +25,7 @@ export function Avatar({ value, size = 40, className = '' }: { value?: string | 
   );
 }
 
-const PRESETS = ['🐱', '😺', '😸', '😻', '😼', '🙀', '🦊', '🐼', '🐨', '🐯', '🦁', '🐰', '🐻', '🐸', '🦄', '🐧', '🐵', '🐶', '🦉', '🐙', '👩‍🎓', '👨‍🎓', '🧑‍🎨', '🧑‍💻', '👸', '🤴', '🥷', '🧙', '🥐', '🗼', '🇫🇷', '🇺🇿'];
+const PRESETS = ['🐱', '😺', '😸', '😻', '😼', '🙀', '🦊', '🐼', '🐨', '🐯', '🦁', '🐰', '🐻', '🐸', '🦄', '🐧', '🐵', '🐶', '🦉', '🐙', '👩‍🎓', '👨‍🎓', '🧑‍🎨', '🧑‍💻', '👸', '🤴', '🥷', '🧙', '👷', '👩‍⚕️', '🧑‍🍳', '🧑‍🔧', '🇩🇪', '🇬🇧', '🇵🇱', '🇯🇵', '🇫🇷', '🇺🇿'];
 
 /** Rasmni kvadrat qilib qirqib, 192×192 JPEG ga kichraytiradi (~15 KB) — sinxronlash uchun yengil. */
 async function toAvatar(file: File): Promise<string> {
