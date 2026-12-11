@@ -6,7 +6,7 @@ sifat birinchi, shoshilinch emas.
 
 - Voilà (fransuz, `xadjibayev88/Salut`) va Go Topic (koreys) — alohida ilovalar, ularga tegilmaydi.
 - Ranglar har tilda alohida (`src/theme-safar.css`, `html[data-lang]`): nemis — #005C47/#FD550A/#E0F354; fransuz — #12302A/#DDE6DA/#FF2E8A; yapon — #2B1710/#EADBC8/#19D3C5; ingliz, rus, polyak — #2C3540/#DCE7F0/#FFD21F.
-- Dizayn: **«D · Yumshoq»** (egasi tanlagan, 2026-12-11) — `src/theme-safar.css` (oq fon, binafsha #5B3DF5, Plus Jakarta Sans, tekis kartalar, shisha/gradientsiz). Ilova matnlarida samolyot so'zlari (reys, mil, aeroport) ishlatilmaydi: «dars», «ball», «Keyingi savol».
+- Dizayn: **«D · Yumshoq»** (egasi tanlagan, 2026-12-11) — `src/theme-safar.css` (krem fon, Plus Jakarta Sans, tekis kartalar, shisha/gradientsiz). Ilova matnlarida samolyot so'zlari (reys, mil, aeroport) ishlatilmaydi: «dars», «ball», «Keyingi savol».
 - Maskot: **Samolyotcha** — haqiqiy yo'lovchi samolyoti (ko'zsiz, multfilm emas), jonli 3D (Three.js); dumi va dvigatellari til bayrog'i rangida. Har til — yangi yo'nalish,
   darslar — parvoz xaritasi. Hamma narsa kreativ bo'lishi kerak.
 - Raqobatchilarning (Duolingo, Ewa, Praktika…) kodi, rasmi va dars matnlari ko'chirilmaydi — faqat g'oyalar o'rganiladi.
