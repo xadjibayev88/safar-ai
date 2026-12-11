@@ -436,3 +436,82 @@ html[data-theme='dark'][data-lang='ja'] { --unit-bg: #4A2E22; --on-primary: #1A0
 html[data-theme='dark']:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --unit-bg: #34414F; --on-primary: #1C232B; }
 html[data-theme='dark']:is([data-lang='fr'], [data-lang='ja'], [data-lang='en'], [data-lang='ru'], [data-lang='pl']) .lunit:not(.locked) .lunit-card { background: var(--unit-bg) !important; color: #FFFFFF !important; }
 html[data-theme='dark'][data-lang='de'] .lunit:not(.locked) .lunit-card { background: #0F4A3B !important; color: #FFFFFF !important; }
+
+/* ==========================================================
+   Uch rang uyg'unligi (egasi 2026-12-11): har tilning uchala rangi
+   tugmalar, kalitlar, tanlovlar, kartalar va chatda birga ishlaydi.
+   --c-dark = to'q, --c-light = och, --c-pop = yorqin urg'u.
+   ========================================================== */
+:root, html[data-lang='de'] { --c-dark: #005C47; --c-light: #E0F354; --c-pop: #FD550A; --c-pop-ink: #FFFFFF; }
+html[data-lang='fr'] { --c-dark: #12302A; --c-light: #DDE6DA; --c-pop: #FF2E8A; --c-pop-ink: #FFFFFF; }
+html[data-lang='ja'] { --c-dark: #2B1710; --c-light: #EADBC8; --c-pop: #19D3C5; --c-pop-ink: #2B1710; }
+html:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --c-dark: #2C3540; --c-light: #DCE7F0; --c-pop: #FFD21F; --c-pop-ink: #2C3540; }
+:root { --c-light-bg: var(--c-light); --c-light-ink: var(--c-dark); --c-dark-bg: var(--c-dark); --c-link: var(--c-dark); }
+html[data-theme='dark'] {
+  --c-light-bg: color-mix(in srgb, var(--c-light) 16%, var(--surface));
+  --c-light-ink: var(--c-light);
+  --c-dark-bg: color-mix(in srgb, var(--c-dark) 55%, #3a3a3a);
+  --c-link: var(--c-light);
+}
+
+/* Tugmalar: asosiy — yorqin, ikkinchi darajali — och, matnli — to'q */
+.btn-primary, html[data-theme] .btn-primary {
+  background: var(--c-pop) !important; color: var(--c-pop-ink) !important;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--c-pop) 68%, #000) !important;
+}
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--c-pop) 90%, #000) !important; }
+.btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c-pop) 68%, #000) !important; }
+.btn-ghost, html[data-theme] .btn-ghost, html[data-theme='light'] .btn-ghost {
+  background: var(--c-light-bg) !important; color: var(--c-light-ink) !important; border-color: transparent !important;
+}
+.btn-text, html[data-theme] .btn-text, .link { color: var(--c-link) !important; }
+.btn-white { color: var(--c-dark) !important; }
+
+/* Kalitlar: yo'l to'q, tutqich yorqin */
+input[type='checkbox']:checked, html[data-theme] input[type='checkbox']:checked,
+.setting input[type='checkbox']:checked { background: var(--c-dark-bg) !important; }
+input[type='checkbox']:checked::before { background: var(--c-pop) !important; }
+.switch input:checked + span { background: var(--c-dark-bg) !important; }
+.setting input[type='range'], input[type='range'] { accent-color: var(--c-pop); }
+
+/* Segment tanlov: och yo'lda to'q tanlangan tugma */
+.seg, html[data-theme] .seg { background: var(--c-light-bg) !important; }
+.seg button.on, html[data-theme] .seg button.on { background: var(--c-dark-bg) !important; color: #FFFFFF !important; }
+.seg button:not(.on) { color: var(--c-light-ink) !important; }
+.lang-chip.on, html[data-theme] .lang-chip.on { background: var(--c-dark-bg) !important; color: #FFFFFF !important; box-shadow: 0 0 0 2px var(--c-pop) inset !important; }
+
+/* Javob tanlovlari */
+.choice.selected, .option.selected, html[data-theme] :is(.choice, .option).selected {
+  background: var(--c-light-bg) !important; border-color: var(--c-dark) !important; color: var(--text) !important;
+  box-shadow: 0 3px 0 var(--c-dark) !important;
+}
+
+/* Progress: och yo'lda yorqin to'lish */
+.progress, html[data-theme] .progress { background: var(--c-light-bg) !important; }
+.progress-fill, .progress-fill.gold, .xp-bar.goal { background: var(--c-pop) !important; }
+
+/* Darslar xaritasi */
+.lunit:not(.locked) .lunit-card, html[data-theme] .lunit:not(.locked) .lunit-card { background: var(--c-dark-bg) !important; color: #FFFFFF !important; }
+.lunit-card .lunit-progress span { background: var(--c-pop) !important; }
+.lunit-card .lunit-btn { background: color-mix(in srgb, var(--c-light) 22%, transparent) !important; color: var(--c-light) !important; }
+.lnode.next .lnode-btn { background: var(--c-pop) !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-pop) 24%, transparent), 0 5px 0 color-mix(in srgb, var(--c-pop) 68%, #000) !important; }
+.lnode.next .lnode-btn .lnode-face, .lnode.next .lnode-btn .lnode-face .ic { color: var(--c-pop-ink) !important; }
+.lnode.done .lnode-btn { background: var(--c-dark-bg) !important; box-shadow: 0 5px 0 color-mix(in srgb, var(--c-dark) 70%, #000) !important; }
+.lnode.done .lnode-face, .lnode.done .lnode-face .ic { color: var(--c-light) !important; }
+
+/* Pastki menyu va yuqori panel */
+.tab-pill-body { background: var(--c-light-bg) !important; }
+.tm-pill .tab.active, .tab.active, html[data-theme] .tab.active { color: var(--c-light-ink) !important; }
+.stat.streak.on, html[data-theme] .stat.streak.on, .stat.streak { background: var(--c-pop) !important; color: var(--c-pop-ink) !important; border-color: transparent !important; }
+.stat.streak b, .stat.streak.on b { color: var(--c-pop-ink) !important; }
+.super-badge, .pf-chip.super { background: var(--c-pop) !important; color: var(--c-pop-ink) !important; }
+
+/* Profil statistikasi: uchala rang yonma-yon */
+.pf-stats .pf-stat:nth-child(3n + 1), html[data-theme] .pf-stats .pf-stat:nth-child(3n + 1) { background: var(--c-dark-bg) !important; color: #FFFFFF !important; }
+.pf-stats .pf-stat:nth-child(3n + 2), html[data-theme] .pf-stats .pf-stat:nth-child(3n + 2) { background: var(--c-light-bg) !important; color: var(--c-light-ink) !important; }
+.pf-stats .pf-stat:nth-child(3n + 3), html[data-theme] .pf-stats .pf-stat:nth-child(3n + 3) { background: var(--c-pop) !important; color: var(--c-pop-ink) !important; }
+.pf-stats .pf-stat :is(b, strong, span, small) { color: inherit !important; opacity: 1; }
+
+/* AI ustoz chati: men — to'q, ustoz — och */
+.msg.msg-user .msg-bubble, html[data-theme] .msg.msg-user .msg-bubble, .bubble.me, .bubble.user { background: var(--c-dark-bg) !important; color: #FFFFFF !important; }
+.msg:not(.msg-user):not(.error) .msg-bubble { background: var(--c-light-bg) !important; color: var(--c-light-ink) !important; border-color: transparent !important; }
