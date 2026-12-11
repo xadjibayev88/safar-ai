@@ -1,0 +1,13 @@
+# Safar AI — Claude uchun
+
+Egasi o'zbekcha yozadi; javoblar o'zbekcha (lotin). Safar AI — chet elda ishlash va yashash uchun tillar
+(nemis, ingliz, rus, yapon, polyak, fransuz) o'zbek tilida, AI ustoz bilan. Aloqa Ventures'ga taqdim etiladi:
+sifat birinchi, shoshilinch emas.
+
+- Voilà (fransuz, `xadjibayev88/Salut`) va Go Topic (koreys) — alohida ilovalar, ularga tegilmaydi.
+- Maskot: **Samolyotcha** — ko'zli, qanotli kichkina qog'oz samolyot, jonli 3D (Three.js). Har til — yangi yo'nalish,
+  darslar — parvoz xaritasi. Hamma narsa kreativ bo'lishi kerak.
+- Raqobatchilarning (Duolingo, Ewa, Praktika…) kodi, rasmi va dars matnlari ko'chirilmaydi — faqat g'oyalar o'rganiladi.
+- Kurs ma'lumotida maqsad tildagi matn `fr` maydonida saqlanadi (barcha tillar uchun bir xil sxema).
+- Til qo'shish: `src/langs/index.ts` (meta, `ready`), `src/data/course-<kod>.ts`, `src/data/course.ts` dagi COURSES.
+- Reja: `docs/SAFAR-PLAN.md`.
