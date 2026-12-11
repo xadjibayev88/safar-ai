@@ -11,9 +11,12 @@ import { installLiveTick } from './engine/liveTick';
 import './styles.css';
 import './theme-safar.css';
 import { initTheme } from './engine/theme';
+import { targetLang } from './langs';
 import { initI18n } from './i18n';
 
 initTheme();
+// Har til o'z rang palitrasini oladi (theme-safar.css, html[data-lang]).
+document.documentElement.dataset.lang = targetLang();
 installSheetDrag();
 installLiveTick();
 installVisitPing();

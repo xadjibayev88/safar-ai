@@ -64,6 +64,7 @@ export function setTargetLang(code: TargetLang, reload = true): void {
   } catch {
     /* saqlab bo'lmadi */
   }
+  if (typeof document !== 'undefined') document.documentElement.dataset.lang = code;
   if (reload && typeof location !== 'undefined') location.reload();
 }
 

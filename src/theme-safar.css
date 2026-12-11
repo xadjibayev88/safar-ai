@@ -383,8 +383,56 @@ input[type='checkbox']::after { filter: hue-rotate(0deg); }
 .stat.streak.on, html[data-theme] .stat.streak.on { background: var(--orange) !important; color: var(--orange-ink) !important; }
 .stat.streak.on b { color: var(--orange-ink) !important; }
 .progress-fill, .progress-fill.gold, .xp-bar.goal { background: var(--orange) !important; }
-.lnode.next .lnode-btn { background: var(--orange) !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 22%, transparent), 0 5px 0 #C93F00 !important; }
+.lnode.next .lnode-btn { background: var(--orange) !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 22%, transparent), 0 5px 0 color-mix(in srgb, var(--orange) 70%, #000) !important; }
 .lunit-progress span { background: var(--lime) !important; }
 .super-badge, .pf-chip.super { background: var(--lime) !important; color: var(--lime-ink) !important; }
 .combo { color: var(--accent); }
 .panel.tip { background: var(--lilac) !important; }
+
+/* ==========================================================
+   Til palitralari (egasi 2026-12-11). Har til o'z uchligini oladi:
+   nemis — yashil · mandarin · och sariq (yuqoridagi asosiy tokenlar);
+   fransuz — o'rmon yashili #12302A · adaçayı #DDE6DA · pushti #FF2E8A;
+   yapon — kakao #2B1710 · qum #EADBC8 · firuza #19D3C5;
+   ingliz, rus, polyak — bo'ron kulrangi #2C3540 · osmon #DCE7F0 · quyosh sarig'i #FFD21F.
+   --primary = to'q rang, --orange = yorqin urg'u, --lime = och rang (tanlangan bo'lim).
+   ========================================================== */
+html[data-lang='fr'] {
+  --primary: #12302A; --primary-2: #0A1F1B; --primary-tint: #DDE6DA;
+  --grad: #12302A; --grad-soft: #DDE6DA; --tab-on: #12302A; --mint: #DDE6DA; --mint-ink: #12302A;
+  --accent: #FF2E8A; --sunset: #FF2E8A; --candy: #FF2E8A;
+  --orange: #FF2E8A; --orange-ink: #12302A; --lime: #DDE6DA; --lime-ink: #12302A; --lens-bg: #DDE6DA;
+  --peach: #FFE0EE; --peach-ink: #B0105A; --sun: #EEF2EB; --sun-ink: #12302A; --lilac: #EEF2EB;
+  --bg: #F7F9F5; --bg-2: #EDF1EA; --surface-2: #F0F3EE; --line: #E1E7DE;
+}
+html[data-lang='ja'] {
+  --primary: #2B1710; --primary-2: #1A0D08; --primary-tint: #EADBC8;
+  --grad: #2B1710; --grad-soft: #EADBC8; --tab-on: #2B1710; --mint: #D6F5F2; --mint-ink: #0B6E66;
+  --accent: #19D3C5; --sunset: #19D3C5; --candy: #19D3C5;
+  --orange: #19D3C5; --orange-ink: #2B1710; --lime: #EADBC8; --lime-ink: #2B1710; --lens-bg: #EADBC8;
+  --peach: #F3E9DC; --peach-ink: #6B3A22; --sun: #F3E9DC; --sun-ink: #2B1710; --lilac: #F6EFE5;
+  --bg: #FBF7F1; --bg-2: #F3ECE2; --surface-2: #F5EFE7; --line: #EAE0D3;
+}
+html:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) {
+  --primary: #2C3540; --primary-2: #1C232B; --primary-tint: #DCE7F0;
+  --grad: #2C3540; --grad-soft: #DCE7F0; --tab-on: #2C3540; --mint: #DCE7F0; --mint-ink: #2C3540;
+  --accent: #FFD21F; --sunset: #FFD21F; --candy: #FFD21F;
+  --orange: #FFD21F; --orange-ink: #2C3540; --lime: #DCE7F0; --lime-ink: #2C3540; --lens-bg: #DCE7F0;
+  --peach: #FFF4C7; --peach-ink: #6B5300; --sun: #FFF4C7; --sun-ink: #5A4600; --lilac: #EDF3F8;
+  --bg: #F6F8FA; --bg-2: #ECF1F5; --surface-2: #EEF2F6; --line: #DFE6ED;
+}
+/* Tungi rejimda to'q rang yorqinlashadi, urg'u o'zgarmaydi */
+html[data-theme='dark'][data-lang='fr'] { --primary: #7FB8A2; --primary-2: #6AA48E; --primary-tint: #1D3530; --tab-on: #7FB8A2; --lime: #1D3530; --lime-ink: #DDE6DA; --orange-ink: #12302A; --mint: #1D3530; --mint-ink: #DDE6DA; --bg: #0D1714; --bg-2: #13201C; --surface-2: #1D302A; --line: #26392F; --peach: #3A1526; --peach-ink: #FF8CBE; --sun: #1D3530; --sun-ink: #DDE6DA; --lilac: #1D3530; }
+html[data-theme='dark'][data-lang='ja'] { --primary: #D9B89A; --primary-2: #C6A283; --primary-tint: #3A2A20; --tab-on: #D9B89A; --lime: #3A2A20; --lime-ink: #EADBC8; --orange-ink: #1A0D08; --mint: #12332F; --mint-ink: #5FE6DA; --bg: #150E0B; --bg-2: #1E1511; --surface: #221813; --surface-solid: #221813; --surface-2: #2C2019; --line: #3A2C23; --peach: #3A2A20; --peach-ink: #EADBC8; --sun: #3A2A20; --sun-ink: #EADBC8; --lilac: #2C2019; }
+html[data-theme='dark']:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --primary: #9DB4CC; --primary-2: #88A0B9; --primary-tint: #26303B; --tab-on: #9DB4CC; --lime: #26303B; --lime-ink: #DCE7F0; --orange-ink: #1C232B; --mint: #26303B; --mint-ink: #DCE7F0; --bg: #0F1318; --bg-2: #161B21; --surface: #1A2027; --surface-solid: #1A2027; --surface-2: #222A33; --line: #2C3540; --peach: #3A3214; --peach-ink: #FFD21F; --sun: #3A3214; --sun-ink: #FFE27A; --lilac: #222A33; }
+/* Tanlangan bo'lim tabletkasi: och rang ustida to'q ikonka */
+html[data-lang]:not([data-lang='de']) .tm-pill .tab.active, html[data-lang]:not([data-lang='de']) .tab.active { color: var(--lime-ink) !important; }
+.lnode.next .lnode-btn .lnode-face, .lnode.next .lnode-btn .lnode-face .ic { color: var(--orange-ink); }
+/* Tanlangan bo'lim matni hamma tilda tabletka rangiga mos */
+.tm-pill .tab.active, .tab.active, html[data-theme] .tab.active { color: var(--lime-ink) !important; }
+/* Tungi rejim: bo'lim kartasi to'q qoladi, yorqin asosiy rang ustidagi yozuv to'q bo'ladi */
+html[data-theme='dark'][data-lang='fr'] { --unit-bg: #1F4A40; --on-primary: #0A1F1B; }
+html[data-theme='dark'][data-lang='ja'] { --unit-bg: #4A2E22; --on-primary: #1A0D08; }
+html[data-theme='dark']:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --unit-bg: #34414F; --on-primary: #1C232B; }
+html[data-theme='dark']:is([data-lang='fr'], [data-lang='ja'], [data-lang='en'], [data-lang='ru'], [data-lang='pl']) .lunit:not(.locked) .lunit-card { background: var(--unit-bg) !important; color: #FFFFFF !important; }
+html[data-theme='dark'][data-lang='de'] .lunit:not(.locked) .lunit-card { background: #0F4A3B !important; color: #FFFFFF !important; }
