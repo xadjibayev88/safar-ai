@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-const SHARE_TEXT = "Voilà! — fransuz tilini o'zbek tilida o'rganish ilovasi. AI ustoz Vivi bilan jonli gaplashib o'rganaman, sen ham qo'shil! 🐱🇫🇷";
+const SHARE_TEXT = "Safar AI — chet tillarini o'zbek tilida o'rganish ilovasi. AI ustoz bilan jonli gaplashib o'rganaman, sen ham qo'shil!";
 
 export function About() {
   const cfg = window.VOILA_SITE ?? {};
@@ -20,7 +20,7 @@ export function About() {
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Voilà!', text: SHARE_TEXT, url });
+        await navigator.share({ title: 'Safar AI', text: SHARE_TEXT, url });
         return;
       }
     } catch {
@@ -46,8 +46,8 @@ export function About() {
     <div className="page about">
       <div className="about-hero">
         <Mascot mood="cheer" size={110} />
-        <h1>Voilà!</h1>
-        <p className="muted">Fransuz tilini o'zbek tilida — qiziqarli, tez va samarali.</p>
+        <h1>Safar AI</h1>
+        <p className="muted">Chet tillarini o'zbek tilida — qiziqarli, tez va samarali.</p>
       </div>
 
       <VideoShelf title="Ilova haqida videolar" />
@@ -55,8 +55,8 @@ export function About() {
       <section className="about-card">
         <h2>Biz haqimizda</h2>
         <p>
-          Voilà! — fransuz tilini o'zbek tilida o'rgatadigan birinchi ilova. A1 dan C2 gacha 50 ta bo'lim, mingdan ortiq so'z va gaplar, tinglash, diktant va
-          tarjima mashqlari. Eng asosiysi — AI ustoz <b>Vivi</b>: u siz bilan jonli ovozda gaplashadi, xatolaringizni tuzatadi, hazil qiladi va o'tgan
+          Safar AI — chet elda ishlash va yashash uchun tillarni o'zbek tilida o'rgatadigan ilova. A1 dan C2 gacha 50 ta bo'lim, mingdan ortiq so'z va gaplar, tinglash, diktant va
+          tarjima mashqlari. Eng asosiysi — AI ustoz <b>Ustoz</b>: u siz bilan jonli ovozda gaplashadi, xatolaringizni tuzatadi, hazil qiladi va o'tgan
           suhbatlaringizni eslab qoladi.
         </p>
         <p className="muted small">Maqsadimiz — har bir o'zbek yoshiga Parijda, Lionda yoki Monrealda bemalol gaplasha olish imkonini berish.</p>

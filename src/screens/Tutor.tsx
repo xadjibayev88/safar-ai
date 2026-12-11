@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { targetMeta } from '../langs';
 import { ViviPeek } from '../components/ViviPeek';
 import { Ic } from '../components/Icons';
 import { applyChatTurn } from '../engine/game';
@@ -149,13 +150,13 @@ function TextChat() {
       if (!replyText) throw new TutorError('empty_response', 'Tutor javobi bo‘sh. Qayta urinib ko‘ring.');
       const reply: ChatMessage = { id: uid(), role: 'tutor', text: replyText, cue: replyCue, ts: Date.now() };
       setMessages((m) => [...m, reply]);
-      // Har 6 ta xabardan keyin Vivi xotirasini yangilaymiz (fon rejimida).
+      // Har 6 ta xabardan keyin Ustoz xotirasini yangilaymiz (fon rejimida).
       const userCount = messages.filter((m) => m.role === 'user').length + 1;
       if (userCount % 6 === 0) {
         const recent = [...messages, userMsg, reply].filter((m) => !m.error).slice(-20).map((m) => ({ role: m.role, text: m.text }));
         setMemoryReview({ memory: state.memory ?? '', turns: recent, name: state.name });
       }
-      // Mikrofon tili avtomatik: Vivi fransuzcha javob kutsa — FR, aks holda UZ.
+      // Mikrofon tili avtomatik: Ustoz fransuzcha javob kutsa — FR, aks holda UZ.
       const want = answerLang(reply.text);
       if (want) setMicLang(want === 'fr' ? 'fr-FR' : 'uz-UZ');
       if (state.settings.tutorVoice) aiSpeak(frenchParts(reply.text), voiceQuota);
@@ -291,13 +292,13 @@ function TextChat() {
           <KruaLive cue={live} size={58} />
         </div>
         <div className="tutor-title">
-          <b>Vivi ustoz</b>
-          <small className={busy ? 'typing-label' : ''}>{busy ? 'yozmoqda…' : 'AI · fransuz tili ustozi'}</small>
+          <b>AI ustoz</b>
+          <small className={busy ? 'typing-label' : ''}>{busy ? 'yozmoqda…' : 'AI · til ustozi'}</small>
         </div>
         <button
           type="button"
           className={`icon-btn ${state.settings.tutorVoice ? 'on' : ''}`}
-          title="Fransuzcha qismlarni avtomatik o'qish"
+          title="Chet tilidagi qismlarni avtomatik o'qish"
           onClick={() => update((s) => ({ ...s, settings: { ...s.settings, tutorVoice: !s.settings.tutorVoice } }))}
         >
           <Ic name={state.settings.tutorVoice ? 'speaker' : 'mute'} size={20} />
@@ -322,8 +323,8 @@ function TextChat() {
             <div className="msg-bubble">
               {m.role === 'tutor' ? <RichText text={m.text} /> : m.text}
               {m.role === 'tutor' && !m.error && frenchParts(m.text).length > 0 && (
-                <button type="button" className="msg-play" onClick={() => aiSpeak(frenchParts(m.text), voiceQuota)} title="Fransuzcha qismlarni tinglash">
-                  <Ic name="play" size={12} /> fransuzcha
+                <button type="button" className="msg-play" onClick={() => aiSpeak(frenchParts(m.text), voiceQuota)} title="Chet tilidagi qismlarni tinglash">
+                  <Ic name="play" size={12} /> tinglash
                 </button>
               )}
               {m.upsell && (
@@ -372,13 +373,13 @@ function TextChat() {
               type="button"
               className={`mic ${listening ? 'live' : ''} ${transcribing ? 'busy' : ''}`}
               onClick={toggleMic}
-              title={listening ? "To'xtatish va yuborish" : 'Ovoz bilan yozish (o\'zbekcha yoki fransuzcha)'}
+              title={listening ? "To'xtatish va yuborish" : 'Ovoz bilan yozish (o\'zbekcha yoki chet tilida)'}
               disabled={busy || transcribing}
             >
               {transcribing ? '…' : listening ? '■' : <Ic name="mic" size={22} />}
             </button>
             {!cloudMic && (
-            <button type="button" className="mic-lang" onClick={() => setMicLang(micLang === 'uz-UZ' ? 'fr-FR' : 'uz-UZ')} title="Mikrofon tili (Vivi javobiga qarab o'zi almashadi)">
+            <button type="button" className="mic-lang" onClick={() => setMicLang(micLang === 'uz-UZ' ? 'fr-FR' : 'uz-UZ')} title="Mikrofon tili (Ustoz javobiga qarab o'zi almashadi)">
               {micLang === 'uz-UZ' ? 'UZ' : 'FR'}
               <i className="auto-badge">avto</i>
             </button>
@@ -391,7 +392,7 @@ function TextChat() {
           value={input}
           rows={1}
           maxLength={800}
-          placeholder={transcribing ? 'Matnga aylantirilmoqda…' : listening ? "Gapiring… tugatgach ■ ni bosing" : "Xabar yozing (o'zbekcha yoki fransuzcha)"}
+          placeholder={transcribing ? 'Matnga aylantirilmoqda…' : listening ? "Gapiring… tugatgach ■ ni bosing" : "Xabar yozing (o'zbekcha yoki chet tilida)"}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -413,7 +414,7 @@ function TextChat() {
       {xpToast && <div className="xp-toast">+{xpToast} XP</div>}
       {voiceOut && (
         <p className="mic-error" role="status" onClick={() => setVoiceOut(false)}>
-          Bugungi ovoz limiti tugadi — Vivi javobi matn ko'rinishida qoladi.
+          Bugungi ovoz limiti tugadi — Ustoz javobi matn ko'rinishida qoladi.
         </p>
       )}
       {micError && (
@@ -421,7 +422,7 @@ function TextChat() {
           {micError}
         </p>
       )}
-      <p className="tutor-note">Vivi — sun'iy intellekt. Ba'zan xato qilishi mumkin; muhim narsalarni darslar bilan tekshiring.</p>
+      <p className="tutor-note">Ustoz — sun'iy intellekt. Ba'zan xato qilishi mumkin; muhim narsalarni darslar bilan tekshiring.</p>
       {memoryReview && (
         <MemoryReviewDialog
           turns={memoryReview.turns}
@@ -437,7 +438,7 @@ function TextChat() {
 
 const MODE_KEY = 'salut.tutor.mode';
 
-/** Vivi AI faqat Super uchun: obunasiz kirilganda chiroyli taklif ekrani. */
+/** AI ustoz faqat Super uchun: obunasiz kirilganda chiroyli taklif ekrani. */
 function ViviPaywall() {
   const { me } = useAccount();
   const plans = me.billing.plans;
@@ -449,9 +450,9 @@ function ViviPaywall() {
   return (
     <div className="vpay">
       <div className="vpay-preview" aria-hidden="true">
-        <div className="vpay-msg in">Bonjour ! Comment tu t'appelles ?</div>
-        <div className="vpay-msg out">Je m'appelle Ali 😊</div>
-        <div className="vpay-msg in">Enchantée, Ali ! Tu viens d'où ?</div>
+        <div className="vpay-msg in">{targetMeta().welcome}</div>
+        <div className="vpay-msg out">Salom! Men Aliman 😊</div>
+        <div className="vpay-msg in">{targetMeta().hello}</div>
         <div className="vpay-wave">
           {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 6) * 0.12}s` }} />)}
         </div>
@@ -461,12 +462,12 @@ function ViviPaywall() {
           <Mascot mood="cheer" size={92} />
           <span className="vpay-badge">SUPER</span>
         </div>
-        <h2>Vivi AI — Super a'zolari uchun</h2>
-        <p className="muted">Vivi bilan jonli ovozda va yozishib fransuzcha gaplashish faqat Super obunada. Darslar esa bepul qoladi.</p>
+        <h2>AI ustoz — Super a'zolari uchun</h2>
+        <p className="muted">Ustoz bilan jonli ovozda va yozishib o'rganayotgan tilingizda gaplashish faqat Super obunada. Darslar esa bepul qoladi.</p>
         <ul className="vpay-perks">
           <li><span><Ic name="bolt" size={20} /></span>Gemini Live — real vaqtda ovozli suhbat</li>
           <li><span><Ic name="chat" size={20} /></span>Cheksiz matnli suhbat va xatolar tahlili</li>
-          <li><span><Ic name="brain" size={20} /></span>Vivi sizni eslab qoladi va darajangizga moslashadi</li>
+          <li><span><Ic name="brain" size={20} /></span>Ustoz sizni eslab qoladi va darajangizga moslashadi</li>
           <li><span><Ic name="globe" size={20} /></span>Tushuntirish o'z tilingizda</li>
         </ul>
         <button type="button" className="btn btn-primary btn-lg btn-beam vpay-cta" onClick={() => go('shop')}>

@@ -4,15 +4,12 @@ import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HoldButton, RangeValue } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
-import { liquidGlassSupported, readLiquidGlass, saveLiquidGlass } from '../components/LiquidGlass';
 import { DrawLine } from '../components/StripeFx';
 import { ReviewForm } from '../components/SocialProof';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { Folder } from '../components/Folder';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
-import { TAB_MOTIONS, saveTabMotion, useTabMotion } from '../components/TabBar';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
@@ -60,7 +57,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           </button>
           <div className="pf-id">
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
-            <p className="muted">{sinceLabel} · 🇺🇿 → 🇫🇷</p>
+            <p className="muted">{`${sinceLabel} · ${targetMeta().name}`}</p>
             <div className="pf-chips">
               {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
               <span className="pf-chip">{`${LEAGUES[state.league.tier].icon} ${LEAGUES[state.league.tier].name} liga`}</span>
@@ -169,13 +166,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <TargetSetting />
       <LanguageSetting />
         <ThemeSetting />
-        <TabMotionSetting />
-        {liquidGlassSupported() && (
-          <label className="setting">
-            <span><Ic name="sparkle" size={18} /> Suyuq shisha (Liquid Glass)</span>
-            <input type="checkbox" defaultChecked={readLiquidGlass()} onChange={(e) => saveLiquidGlass(e.target.checked)} />
-          </label>
-        )}
         <PinSetting />
         <label className="setting">
           <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
@@ -311,40 +301,18 @@ function ThemeSetting() {
         <br />
         <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
       </span>
-      <div className="theme-controls">
-        <ThemeToggle dark={dark} onToggle={(next) => apply(next ? 'dark' : 'light')} />
-        <button type="button" className={`theme-auto ${pref === 'auto' ? 'on' : ''}`} aria-pressed={pref === 'auto'} onClick={() => apply(pref === 'auto' ? (dark ? 'dark' : 'light') : 'auto')}>
-          <Ic name="moon" size={14} /> Avto
-        </button>
+      <div className="seg theme-seg" role="radiogroup" aria-label="Ko'rinish">
+        {([['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const).map(([id, label]) => (
+          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );
 }
 
-/** Pastki menyu o'tish animatsiyasi (videodagi 6 uslub). Tanlansa — menyu darhol namoyish qiladi. */
-function TabMotionSetting() {
-  const current = useTabMotion();
-  const name = TAB_MOTIONS.find((m) => m.id === current)?.name ?? '';
-  return (
-    <Folder className="setting-folder tm-folder" icon={<Ic name="sparkle" size={22} />} title="Menyu animatsiyasi" summary={`Tanlangan: ${name}`}>
-      {TAB_MOTIONS.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          role="radio"
-          aria-checked={current === m.id}
-          className={`tm-chip tm-chip-${m.id} ${current === m.id ? 'on' : ''}`}
-          onClick={() => saveTabMotion(m.id)}
-        >
-          <b>{m.name}</b>
-          <small>{m.note}</small>
-        </button>
-      ))}
-    </Folder>
-  );
-}
-
-const APP_NAME = 'Voilà';
+const APP_NAME = 'Safar AI';
 
 /** Shaxsiy PIN: qo'yilsa, ilova ochilganda «OTP» uslubidagi qulf ekrani PIN so'raydi. */
 function PinSetting() {

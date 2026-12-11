@@ -1,5 +1,5 @@
 import { normalizeMarkers } from './voice/markers';
-// Vivi ustoz — mijoz tomoni: kontekst yig'ish, oqimli so'rov, javobni bo'laklash.
+// AI ustoz — mijoz tomoni: kontekst yig'ish, oqimli so'rov, javobni bo'laklash.
 import { ALL_LESSONS } from '../data/course';
 import type { GameState } from './game';
 import { validateViviCue, type ViviCue } from '../shared/vivi-cue';
@@ -32,7 +32,7 @@ export const SCENARIOS: ScenarioInfo[] = [
     title: 'Erkin suhbat',
     icon: '💬',
     greet: (n) =>
-      `${n ? `${n}, ` : ''}[fr]Salut ![/fr] (salyu) Men Vivi — parijlik mushukcha va sizning fransuz tili ustozingizman. Xohlagan narsangizni so'rang: so'z, grammatika, Parij... Faqat qornimni silamang, darsni unutib qo'yaman 😸 Bugun nimadan boshlaymiz?`,
+      `${n ? `${n}, ` : ''}[fr]Salut ![/fr] (salyu) Men Ustoz — parijlik mushukcha va sizning fransuz tili ustozingizman. Xohlagan narsangizni so'rang: so'z, grammatika, Parij... Faqat qornimni silamang, darsni unutib qo'yaman 😸 Bugun nimadan boshlaymiz?`,
     suggestions: ['Fransuzlar qanday salomlashadi?', 'Menga 3 ta foydali ibora o\'rgat', 'Fransuzcha bir hazil aytib ber'],
   },
   {
@@ -48,7 +48,7 @@ export const SCENARIOS: ScenarioInfo[] = [
     title: 'Tanishuv',
     icon: '🤝',
     greet: () =>
-      `[fr]Salut ! Je m'appelle Vivi. Et toi ?[/fr] (Salom! Mening ismim Vivi. Seningchi?) Tasavvur qiling, Parijdagi parkda tanishdik. Fransuzcha javob berishga harakat qiling — bilmasangiz o'zbekcha yozing, birga tuzamiz.`,
+      `[fr]Salut ! Je m'appelle Ustoz. Et toi ?[/fr] (Salom! Mening ismim Ustoz. Seningchi?) Tasavvur qiling, Parijdagi parkda tanishdik. Fransuzcha javob berishga harakat qiling — bilmasangiz o'zbekcha yozing, birga tuzamiz.`,
     suggestions: ["Je m'appelle Ali.", 'Je suis ouzbek.', 'Qanday tanishtiraman o\'zimni?'],
   },
   {
@@ -90,7 +90,7 @@ export function learnerContext(s: GameState) {
   return { name: s.name, lessons: lessons.map((l) => l.title), words, mistakes, streak: s.streak, memory: s.memory ?? '' };
 }
 
-/** Suhbatdan keyin faqat foydalanuvchi ko'rib, aniq tasdiqlagan turnlar bilan Vivi xotirasini yangilaydi. */
+/** Suhbatdan keyin faqat foydalanuvchi ko'rib, aniq tasdiqlagan turnlar bilan Ustoz xotirasini yangilaydi. */
 export async function updateMemory(
   memory: string,
   turns: { role: 'user' | 'tutor'; text: string }[],

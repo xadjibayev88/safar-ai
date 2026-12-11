@@ -1,68 +1,53 @@
-// Pastki menyu ikonkalari — fransuz mavzusida, chiziqli (iOS uslubi), rang `currentColor` dan.
-// Faol holatda ichi yengil to'ldiriladi; bosilganda har biri o'ziga xos harakat qiladi (styles.css → .ti-*).
+// Pastki menyu ikonkalari — chiziqli, rang `currentColor` dan; faol holatda ichi yengil to'ldiriladi.
 import type { ReactNode } from 'react';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
+const T = (on: boolean) => ({ fill: on ? 'currentColor' : 'none', fillOpacity: on ? 0.16 : 0 });
+
+// Safar «D · Yumshoq»: oddiy chiziqli ikonkalar; faol bo'limda ichi och rangga to'ladi.
 const ICONS: Record<string, (on: boolean) => ReactNode> = {
-  // Darslar xaritasi — buklangan xarita va nuqtali yo'l
+  // Darslar — ochiq kitob
   learn: (on) => (
     <>
-      <path d="M3.2 6.4 8.8 4l6.4 2.4L20.8 4v13.6L15.2 20l-6.4-2.4-5.6 2.4z" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
-      <path d="M8.8 4v13.6M15.2 6.4V20" {...S} strokeWidth={1.4} opacity={0.55} />
-      <path className="ti-m" d="M6 15.6c1.8-1 2.4-3.4 4.6-3.6s2.6 1.6 4.6.4 1.6-3.6 2.8-4.4" {...S} strokeWidth={1.7} strokeDasharray="0.1 2.8" />
-      <circle cx="18" cy="8" r="1.6" fill={on ? '#FF6B9A' : 'currentColor'} stroke="none" />
+      <path d="M12 6.5C10.2 5 7.6 4.4 4 4.6v13.2c3.6-.2 6.2.4 8 1.9 1.8-1.5 4.4-2.1 8-1.9V4.6c-3.6-.2-6.2.4-8 1.9z" {...S} {...T(on)} />
+      <path d="M12 6.5v13.2" {...S} />
     </>
   ),
-  // Vivi — mushukcha boshi
+  // AI ustoz — suhbat pufakchasi
   tutor: (on) => (
     <>
-      <path className="ti-ear-l" d="M5.2 9.6 4.6 3.8l4.6 2.9" {...S} />
-      <path className="ti-ear-r" d="M18.8 9.6l.6-5.8-4.6 2.9" {...S} />
-      <path d="M12 20.6c-4.6 0-8-2.6-8-6.6 0-4.2 3.6-7.6 8-7.6s8 3.4 8 7.6c0 4-3.4 6.6-8 6.6z" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
-      <g className="ti-eyes">
-        <circle cx="9" cy="13" r="1.15" fill="currentColor" />
-        <circle cx="15" cy="13" r="1.15" fill="currentColor" />
-      </g>
-      <path d="M11 15.6h2l-1 1z" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-      <path d="M2.4 14.6l3.4.4M2.8 17.4l3.2-.9M21.6 14.6l-3.4.4M21.2 17.4l-3.2-.9" {...S} strokeWidth={1.4} />
+      <path d="M20.5 11.6a8.2 8.2 0 01-11.9 7.3L4 20l1.1-4.2a8.2 8.2 0 1115.4-4.2z" {...S} {...T(on)} />
+      <path d="M8.6 11.8h.01M12 11.8h.01M15.4 11.8h.01" {...S} strokeWidth={2.6} />
     </>
   ),
-  // Kruassan — har kungi mashq
+  // Mashq — nishon
   practice: (on) => (
     <>
-      <path
-        d="M3.2 15.4c1.2-5.6 5-9 8.8-9s7.6 3.4 8.8 9c-1.8 1-3.4 1.2-4.6.6L12 18.4l-4.2-2.4c-1.2.6-2.8.4-4.6-.6z"
-        {...S}
-        fill={on ? 'url(#ic-candy)' : 'none'}
-      />
-      <path d="M12 6.6v11.6M8.2 8.4l-.4 7.6M15.8 8.4l.4 7.6" {...S} strokeWidth={1.5} />
+      <circle cx="12" cy="12" r="8.4" {...S} {...T(on)} />
+      <circle cx="12" cy="12" r="4.4" {...S} />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
     </>
   ),
-  // Eyfel minorasi — turnir
+  // Turnir — kubok
   leagues: (on) => (
     <>
-      <path d="M12 2.2v2.6" {...S} />
-      <path d="M10.6 4.8h2.8l1 5.2h-4.8z" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
-      <path d="M9.2 10h5.6M9.6 10 6.4 21.4M14.4 10l3.2 11.4M8.2 14.6h7.6" {...S} />
-      <path d="M8.4 21.4c.4-2.6 1.8-4 3.6-4s3.2 1.4 3.6 4" {...S} />
-      <path className="ti-spark" d="M19.4 3.4v2.4M18.2 4.6h2.4" {...S} strokeWidth={1.5} />
+      <path d="M7.4 4h9.2v5.4a4.6 4.6 0 01-9.2 0z" {...S} {...T(on)} />
+      <path d="M7.4 6H4.2c0 3 1.4 4.6 3.6 4.8M16.6 6h3.2c0 3-1.4 4.6-3.6 4.8M12 14v3.4M8.4 20.2h7.2M9.4 20.2c0-1.6 1.1-2.8 2.6-2.8s2.6 1.2 2.6 2.8" {...S} />
     </>
   ),
-  // Butik sumkasi — do'kon
+  // Do'kon — sumka
   shop: (on) => (
     <>
-      <path d="M5.4 8h13.2l-1 12.4H6.4z" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
-      <path className="ti-handle" d="M9 10.4V7a3 3 0 0 1 6 0v3.4" {...S} />
-      <path d="M10.2 14.6c.6.8 1.2 1.2 1.8 1.2s1.2-.4 1.8-1.2" {...S} strokeWidth={1.5} />
+      <path d="M5.2 8h13.6l-1 12H6.2z" {...S} {...T(on)} />
+      <path d="M9 10.4V7a3 3 0 016 0v3.4" {...S} />
     </>
   ),
-  // Beretli odam — profil
+  // Profil — odam
   profile: (on) => (
     <>
-      <circle cx="12" cy="10" r="3.8" {...S} fill={on ? 'url(#ic-candy)' : 'none'} />
-      <path className="ti-beret" d="M7.4 7.6c.6-2.2 2.6-3.4 4.8-3.4 2.4 0 4.2 1 4.6 2.6-1.4.6-3 .9-4.8.9s-3.4-.1-4.6-.1zM12.4 4.2l.6-1.4" {...S} fill="currentColor" fillOpacity={0.9} />
-      <path d="M4.8 20.6c.8-3.4 3.6-5.4 7.2-5.4s6.4 2 7.2 5.4" {...S} />
+      <circle cx="12" cy="8.6" r="3.8" {...S} {...T(on)} />
+      <path d="M4.8 20.4c.8-3.6 3.6-5.6 7.2-5.6s6.4 2 7.2 5.6" {...S} />
     </>
   ),
 };

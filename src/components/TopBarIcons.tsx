@@ -67,7 +67,7 @@ export function CupIcon({ full }: { full: boolean }) {
   );
 }
 
-/** Baliqcha (Vivi'ning «joni»): ko'k gradient, dumi qimirlaydi, har 10 soniyada suzib aylanadi; tugasa — xira. */
+/** Baliqcha (Ustoz'ning «joni»): ko'k gradient, dumi qimirlaydi, har 10 soniyada suzib aylanadi; tugasa — xira. */
 export function FishIcon({ full = true }: { full?: boolean }) {
   return (
     <svg className={`tbi tbi-fish ${full ? 'full' : 'empty'}`} viewBox="0 0 30 26" width="27" height="24" aria-hidden="true">

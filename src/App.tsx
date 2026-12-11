@@ -1,8 +1,6 @@
-import { GlassRefraction, useLiquidGlassOn } from './components/LiquidGlass';
 import { motionAllowed } from './engine/motion';
-import { BoltIcon, CoinIcon, FishIcon, FlagIcon } from './components/TopBarIcons';
+import { BoltIcon, CoinIcon, FishIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { ViviWalker } from './components/ViviWalker';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, LEAGUES, MAX_HEARTS, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
@@ -12,7 +10,7 @@ import { Learn } from './screens/Learn';
 import { Practice } from './screens/Practice';
 import { Onboarding } from './screens/Onboarding';
 import { TargetPicker } from './components/TargetPicker';
-import { targetChosen } from './langs';
+import { targetChosen, targetMeta } from './langs';
 import type { SessionConfig } from './screens/Session';
 import { WeekStrip } from './screens/Result';
 import { Mascot } from './components/Mascot';
@@ -144,7 +142,7 @@ type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'ab
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '🚇' },
-  { id: 'tutor', label: 'Vivi', icon: '🐱' },
+  { id: 'tutor', label: 'Ustoz', icon: '💬' },
   { id: 'practice', label: 'Mashq', icon: '🏋️' },
   { id: 'leagues', label: 'Turnir', icon: '🗼' },
   { id: 'shop', label: "Do'kon", icon: '🛍️' },
@@ -312,7 +310,7 @@ export function App() {
     <div className={`shell ${tab === 'tutor' ? 'tutor-mode' : ''}`}>
       <nav className="sidebar">
         <div className="logo">
-          <Mascot size={38} mood="happy" className="logo-cat" /> Voilà!
+          <Mascot size={38} mood="happy" className="logo-cat" /> Safar AI
         </div>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={`nav-item ${tab === t.id ? 'active' : ''}`} onClick={() => go(t.id)}>
@@ -393,14 +391,13 @@ function TopBar({ onShop, onProfile }: { onShop: () => void; onProfile: () => vo
   const { premium } = useAccount();
   const active = streakActiveToday(state);
   const compact = useScrolledPast(28);
-  const glass = useLiquidGlassOn();
+  const glass = false; // Safar «D · Yumshoq»: tekis panel, shishasiz
   return (
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
-      {glass && <GlassRefraction radius={30} />}
-      <button type="button" className="stat flag" title="Fransuz tili" aria-label="Fransuz tili" onClick={onProfile}>
-        <FlagIcon />
+      <button type="button" className="stat flag target-chip" title={targetMeta().name} aria-label={targetMeta().name} onClick={onProfile}>
+        <span aria-hidden="true">{targetMeta().flag}</span> <b>{targetMeta().code.toUpperCase()}</b>
       </button>
-      <ViviWalker cheerKey={state.gems + state.streak * 100000} />
+      <span className="topbar-spacer" />
       {state.xpBoostUntil > Date.now() && (
         <span className="stat boost" title="Ikki barobar XP faol">
           <BoltIcon /> <b>2x</b>

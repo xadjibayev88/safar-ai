@@ -84,7 +84,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
     <div className="learn lmap">
       <div className="course-end">
         <Mascot mood="sleep" size={100} />
-        <p className="muted">Voilà ! Siz C2 — eng yuqori darajaga yetdingiz. Félicitations !</p>
+        <p className="muted">Tabriklaymiz! Siz C2 — eng yuqori darajaga yetdingiz.</p>
       </div>
       <AdSlot />
       {order.map(({ u, ui }) => {
@@ -104,7 +104,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
             )}
             <header className="lunit-card">
               <div className="lunit-text">
-                <small>{`Liniya ${ui + 1}`}</small>
+                <small>{`${ui + 1}-bo'lim`}</small>
                 <h2>{u.title}</h2>
                 <p>{u.description}</p>
               </div>
@@ -112,7 +112,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
                 <button type="button" className="lunit-btn" onClick={() => setGuide(u)} aria-label="Qo'llanma">
                   <Ic name="book" size={22} />
                 </button>
-                <button type="button" className="lunit-btn" onClick={() => (location.hash = '#/tutor')} aria-label="Vivi bilan gaplashish">
+                <button type="button" className="lunit-btn" onClick={() => (location.hash = '#/tutor')} aria-label="Ustoz bilan gaplashish">
                   <Ic name="chat" size={22} />
                 </button>
               </div>
@@ -128,7 +128,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
                 <span className="level-badge">{lvl}</span>
                 <div>
                   <b>{LEVEL_NAMES[lvl]}</b>
-                  <small>{`${COURSE.filter((x) => (x.level ?? 'A1') === lvl).length} ta liniya`}</small>
+                  <small>{`${COURSE.filter((x) => (x.level ?? 'A1') === lvl).length} ta bo'lim`}</small>
                 </div>
                 {locked && ui > 0 && (
                   <button type="button" className="btn btn-jump" onClick={() => onStart({ kind: 'jump', level: lvl })}>
@@ -291,7 +291,7 @@ function NodeSheet({ node, onClose, onStart }: { node: PathNode; onClose: () => 
           <>
             <span className="lsheet-badge"><Ic name="trophy" size={22} /></span>
             <h3>Yakuniy takrorlash</h3>
-            <p className="muted">{st === 'locked' ? 'Avval liniyadagi barcha darslarni tugating.' : "Bo'limdagi hamma so'z va gaplarni mustahkamlang."}</p>
+            <p className="muted">{st === 'locked' ? "Avval bo'limdagi barcha darslarni tugating." : "Bo'limdagi hamma so'z va gaplarni mustahkamlang."}</p>
             {st !== 'locked' && (
               <button type="button" className="btn btn-primary btn-lg" onClick={() => onStart({ kind: 'review', unitIndex: node.unitIndex })}>
                 Takrorlashni boshlash · +15 XP

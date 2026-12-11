@@ -9,6 +9,7 @@ import { IconDefs } from './components/Icons';
 import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
 import './styles.css';
+import './theme-safar.css';
 import { initTheme } from './engine/theme';
 import { initI18n } from './i18n';
 

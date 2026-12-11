@@ -77,7 +77,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <span><b>Ludo <em>4 KISHI</em></b><small>Do'stlar bilan jonli o'yin: xona kodi yoki tezkor o'yin</small></span>
         <span className="ludo-entry-go" aria-hidden="true">▶</span>
       </button>
-      {ludo && <Ludo onExit={() => setLudo(false)} api="./api/ludo" name={state.name ?? ''} sound={state.settings.sound} appName="Voilà" colors={['#7B5CF0', '#E0479E', '#E0A100', '#2BB8F0']} bg="#0B0D24" />}
+      {ludo && <Ludo onExit={() => setLudo(false)} api="./api/ludo" name={state.name ?? ''} sound={state.settings.sound} appName="Safar AI" colors={['#7B5CF0', '#E0479E', '#E0A100', '#2BB8F0']} bg="#0B0D24" />}
       {disabled && (
         <div className="empty">
           <Mascot mood="think" size={120} />
@@ -126,7 +126,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <button type="button" className="pr-tile" style={{ ['--c' as string]: '#9B5CFF', ['--c2' as string]: '#7FE3FF' }} disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
           <span className="pr-tile-icon"><Ic name="headphones" size={30} /></span>
           <b>Tinglash mashqi</b>
-          <small>{ttsSupported() ? "Quloqni fransuz nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
+          <small>{ttsSupported() ? "Quloqni chet tili nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
         </button>
       </div>
 

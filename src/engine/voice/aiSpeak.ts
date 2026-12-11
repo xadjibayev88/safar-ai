@@ -1,4 +1,4 @@
-// Vivi AI ovozi (server TTS, Gemini) — matnli suhbat, so'z chiplari va tahlil uchun.
+// AI ustoz ovozi (server TTS, Gemini) — matnli suhbat, so'z chiplari va tahlil uchun.
 // Telefon (brauzer) ovozi ishlatilmaydi: ovoz limiti tugasa — jim qoladi, matn ko'rinishida davom etadi.
 import { TtsQueue } from './tts';
 

@@ -1,4 +1,4 @@
-// Vivi «mo'ralovchi»: matn maydoni chetidan boshchasini chiqarib turgan Vivi (asl mushukcha rasmi).
+// Ustoz «mo'ralovchi»: matn maydoni chetidan boshchasini chiqarib turgan Ustoz (asl mushukcha rasmi).
 // idle — xotirjam; typing — siz yozayotganda sekin bosh irg'ab «kuzatadi» (har harfda sakramaydi);
 // thinking — javob tayyorlayotganda yengil chayqaladi, yonida «…» pufakchasi. Faqat transform/opacity.
 import { Mascot } from './Mascot';

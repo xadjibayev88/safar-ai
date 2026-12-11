@@ -172,7 +172,7 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
           Yana gaplashish
         </button>
         <button type="button" className="btn btn-text" onClick={onBack}>
-          Vivi sahifasiga qaytish
+          Ustoz sahifasiga qaytish
         </button>
       </div>
     </div>

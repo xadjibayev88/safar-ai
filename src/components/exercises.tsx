@@ -316,7 +316,7 @@ export function TypeView({ ex, locked, onAnswer }: ViewProps<'type'>) {
         className="type-input"
         value={text}
         disabled={locked}
-        placeholder={mode === 'cloze' ? "Tushib qolgan so'zni yozing" : mode === 'dictation' ? 'Eshitgan gapingizni fransuzcha yozing' : ex.dir === 'fr2uz' ? "O'zbekcha yozing" : 'Fransuzcha yozing'}
+        placeholder={mode === 'cloze' ? "Tushib qolgan so'zni yozing" : mode === 'dictation' ? 'Eshitgan gapingizni to\'liq yozing' : ex.dir === 'fr2uz' ? "O'zbekcha yozing" : 'Fransuzcha yozing'}
         rows={mode === 'cloze' ? 1 : undefined}
         lang={ex.dir === 'fr2uz' ? 'uz' : 'fr'}
         autoCapitalize="off"

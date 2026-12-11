@@ -11,7 +11,7 @@ import { AuthScreen } from './Auth';
 import { BurstCheck, GlassPayCard, KineticTitle, RollNumber, SendButton } from '../components/StripeFx';
 
 const PERKS: [React.ReactNode, string, string][] = [
-  [<Ic key="a" name="chat" size={22} />, 'Vivi AI — faqat Super\'da', 'Fransuzcha ovozli va matnli suhbat, xatolar tahlili'],
+  [<Ic key="a" name="chat" size={22} />, 'AI ustoz — faqat Super\'da', 'Ovozli va matnli suhbat, xatolar tahlili'],
   [<Ic key="b" name="bolt" size={22} />, 'Gemini Live — jonli suhbat', 'Real vaqtda, emotsiyali; 30 daqiqalik sessiyalar'],
   [<Ic key="c" name="sparkle" size={22} />, 'Cheksiz xabarlar', 'Kunlik 30 ta xabar chegarasi yo\'q'],
   [<FishIcon key="d" />, 'Cheksiz baliqcha', 'Xato qilsangiz ham darsdan chiqib ketmaysiz'],
@@ -288,7 +288,7 @@ export function SuperPage({ onClose }: { onClose?: () => void }) {
     <div className="super">
       <SuperFlow />
       <div className="super-badge">SUPER</div>
-      <KineticTitle lines={['Fransuzchani', 'tezroq —', 'cheklovsiz.']} />
+      <KineticTitle lines={['Tilni', 'tezroq —', 'cheklovsiz.']} />
       <StatsLine data={social} />
 
       {me.billing.hike && <HikeTimer at={me.billing.hike.at} factor={me.billing.hike.factor} />}

@@ -65,7 +65,7 @@ export const AI_SCOPE_OPTIONS: readonly {
   {
     scope: 'text_tutor',
     provider: 'google-agent-platform',
-    label: 'Vivi bilan matnli fransuz tili mashqi',
+    label: 'Ustoz bilan matnli fransuz tili mashqi',
     detail: 'Yozgan xabaringiz va kerakli A1–C2 mashq konteksti yuboriladi.',
     providerLabel: 'Google Cloud Agent Platform (Gemini)',
   },
@@ -80,7 +80,7 @@ export const AI_SCOPE_OPTIONS: readonly {
     scope: 'live_session',
     provider: 'google-agent-platform',
     label: 'Jonli AI suhbat sessiyasi',
-    detail: 'Jonli (real vaqtli) ovozli suhbat: mikrofon ovozi va Vivi javoblari suhbat davomida to‘g‘ridan-to‘g‘ri Gemini Live’ga uzatiladi.',
+    detail: 'Jonli (real vaqtli) ovozli suhbat: mikrofon ovozi va Ustoz javoblari suhbat davomida to‘g‘ridan-to‘g‘ri Gemini Live’ga uzatiladi.',
     providerLabel: 'Google Cloud Agent Platform',
   },
   {
@@ -93,7 +93,7 @@ export const AI_SCOPE_OPTIONS: readonly {
   {
     scope: 'memory',
     provider: 'google-agent-platform',
-    label: 'Vivi xotirasini yaratish yoki yangilash',
+    label: 'Ustoz xotirasini yaratish yoki yangilash',
     detail: 'Faqat siz ko‘rib, saqlashni tasdiqlagan o‘quvchi konteksti yuboriladi.',
     providerLabel: 'Google Cloud Agent Platform (Gemini)',
   },
@@ -107,8 +107,8 @@ export const AI_SCOPE_OPTIONS: readonly {
   {
     scope: 'text_tts',
     provider: 'google-agent-platform',
-    label: 'Vivi javobini ovozlashtirish',
-    detail: 'Vivi javobining matni ovoz yaratish uchun yuboriladi.',
+    label: 'Ustoz javobini ovozlashtirish',
+    detail: 'Ustoz javobining matni ovoz yaratish uchun yuboriladi.',
     providerLabel: 'Google Cloud Agent Platform (Gemini TTS)',
   },
 ];
