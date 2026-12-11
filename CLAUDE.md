@@ -5,8 +5,7 @@ Egasi o'zbekcha yozadi; javoblar o'zbekcha (lotin). Safar AI — chet elda ishla
 sifat birinchi, shoshilinch emas.
 
 - Voilà (fransuz, `xadjibayev88/Salut`) va Go Topic (koreys) — alohida ilovalar, ularga tegilmaydi.
-- Uslub yetuk va neytral (oq, kulrang, qora); til ranglari kam ishlatiladi: to'q — tugma, kalit, tanlov; och — yupqa fon; yorqin — faqat kichik belgilar. Rangli kartalar to'plami, 3D soya yo'q.
-- Ranglar har tilda alohida (`src/theme-safar.css`, `html[data-lang]`): nemis — #005C47/#FD550A/#E0F354; fransuz — #12302A/#DDE6DA/#FF2E8A; yapon — #2B1710/#EADBC8/#19D3C5; ingliz, rus, polyak — #2C3540/#DCE7F0/#FFD21F.
+- Ranglar oddiy va o'rtacha (o'ta och ham, o'ta to'q ham emas — egasi 2026-12-11): har tilga bitta tinch rang (`--c-main`): nemis #2F7BE5, fransuz #E0525E, yapon #E46F35, ingliz #2E9D6B, rus #1C98AE, polyak #D2486A. Fon och kulrang, kartalar oq, soyasiz.
 - Dizayn: **«D · Yumshoq»** (egasi tanlagan, 2026-12-11) — `src/theme-safar.css` (krem fon, Plus Jakarta Sans, tekis kartalar, shisha/gradientsiz). Ilova matnlarida samolyot so'zlari (reys, mil, aeroport) ishlatilmaydi: «dars», «ball», «Keyingi savol».
 - Maskot: **Samolyotcha** — haqiqiy yo'lovchi samolyoti (ko'zsiz, multfilm emas), jonli 3D (Three.js); dumi va dvigatellari til bayrog'i rangida. Har til — yangi yo'nalish,
   darslar — parvoz xaritasi. Hamma narsa kreativ bo'lishi kerak.

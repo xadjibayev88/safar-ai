@@ -434,8 +434,6 @@ html[data-lang]:not([data-lang='de']) .tm-pill .tab.active, html[data-lang]:not(
 html[data-theme='dark'][data-lang='fr'] { --unit-bg: #1F4A40; --on-primary: #0A1F1B; }
 html[data-theme='dark'][data-lang='ja'] { --unit-bg: #4A2E22; --on-primary: #1A0D08; }
 html[data-theme='dark']:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --unit-bg: #34414F; --on-primary: #1C232B; }
-html[data-theme='dark']:is([data-lang='fr'], [data-lang='ja'], [data-lang='en'], [data-lang='ru'], [data-lang='pl']) .lunit:not(.locked) .lunit-card { background: var(--unit-bg) !important; color: #FFFFFF !important; }
-html[data-theme='dark'][data-lang='de'] .lunit:not(.locked) .lunit-card { background: #0F4A3B !important; color: #FFFFFF !important; }
 
 /* ==========================================================
    Yetuk uslub (egasi 2026-12-11: «ranglar bachkana»).
@@ -444,29 +442,38 @@ html[data-theme='dark'][data-lang='de'] .lunit:not(.locked) .lunit-card { backgr
    yorqin rang — faqat kichik belgilar (keyingi dars halqasi, faol bo'lim nuqtasi, seriya ikonkasi).
    Hech qanday rangli kartalar to'plami, 3D soya va qalin rang bloklari yo'q.
    ========================================================== */
-:root, html[data-lang='de'] { --c-dark: #005C47; --c-light: #E0F354; --c-pop: #FD550A; }
-html[data-lang='fr'] { --c-dark: #12302A; --c-light: #DDE6DA; --c-pop: #FF2E8A; }
-html[data-lang='ja'] { --c-dark: #2B1710; --c-light: #EADBC8; --c-pop: #19D3C5; }
-html:is([data-lang='en'], [data-lang='ru'], [data-lang='pl']) { --c-dark: #2C3540; --c-light: #DCE7F0; --c-pop: #FFD21F; }
+/* Oddiy, o'rtacha ranglar (egasi 2026-12-11: «o'ta och ham, o'ta to'q ham emas»).
+   Har tilga bitta tinch rang; --c-light — uning yengil fon tusi, --c-pop — o'zi. */
+:root, html[data-lang='de'] { --c-main: #2F7BE5; }
+html[data-lang='fr'] { --c-main: #E0525E; }
+html[data-lang='ja'] { --c-main: #E46F35; }
+html[data-lang='en'] { --c-main: #2E9D6B; }
+html[data-lang='ru'] { --c-main: #1C98AE; }
+html[data-lang='pl'] { --c-main: #D2486A; }
+:root, html[data-lang] {
+  --c-dark: var(--c-main);
+  --c-light: color-mix(in srgb, var(--c-main) 14%, #FFFFFF);
+  --c-pop: var(--c-main);
+}
 
 html, html[data-lang], html[data-theme='light'][data-lang] {
-  --bg: #FFFFFF; --bg-2: #F5F5F2; --surface: #FFFFFF; --surface-2: #F5F5F2; --surface-solid: #FFFFFF;
-  --text: #15171A; --muted: #6B6E73; --line: #E7E7E3;
+  --bg: #F6F7F9; --bg-2: #EEF0F3; --surface: #FFFFFF; --surface-2: #F1F3F5; --surface-solid: #FFFFFF;
+  --text: #22262B; --muted: #6A717A; --line: #E3E6EA;
   --primary: var(--c-dark); --primary-2: color-mix(in srgb, var(--c-dark) 85%, #000); --on-primary: #FFFFFF;
-  --primary-tint: color-mix(in srgb, var(--c-light) 35%, #FFFFFF);
+  --primary-tint: var(--c-light);
   --accent: var(--c-dark); --grad: var(--c-dark); --grad-soft: var(--primary-tint); --tab-on: var(--c-dark); --tab-ink: #8A8D92;
   --mint: #F5F5F2; --mint-ink: #15171A; --sun: #F5F5F2; --sun-ink: #15171A; --peach: #F5F5F2; --peach-ink: #15171A; --lilac: #F5F5F2;
   --lens-bg: transparent; --pop-bg: #15171A;
   --ui-btn: var(--c-dark); --ui-btn-ink: #FFFFFF; --ui-sel: var(--c-dark); --ui-link: var(--c-dark);
 }
 html[data-theme='dark'], html[data-theme='dark'][data-lang] {
-  --bg: #101214; --bg-2: #16191C; --surface: #181B1E; --surface-2: #202428; --surface-solid: #181B1E;
+  --bg: #17191C; --bg-2: #1C1F23; --surface: #202328; --surface-2: #282C31; --surface-solid: #202328;
   --text: #EDEEEF; --muted: #9A9EA3; --line: #2A2E33;
-  --primary: var(--c-light); --primary-2: color-mix(in srgb, var(--c-light) 85%, #000); --on-primary: var(--c-dark);
-  --primary-tint: color-mix(in srgb, var(--c-light) 10%, #181B1E);
-  --accent: var(--c-light); --grad: var(--c-light); --grad-soft: var(--primary-tint); --tab-on: var(--c-light); --tab-ink: #7E8288;
+  --primary: var(--c-main); --primary-2: color-mix(in srgb, var(--c-main) 85%, #000); --on-primary: #FFFFFF;
+  --primary-tint: color-mix(in srgb, var(--c-main) 18%, #1C1F23);
+  --accent: var(--c-main); --grad: var(--c-main); --grad-soft: var(--primary-tint); --tab-on: color-mix(in srgb, var(--c-main) 75%, #FFFFFF); --tab-ink: #868B92;
   --mint: #202428; --mint-ink: #EDEEEF; --sun: #202428; --sun-ink: #EDEEEF; --peach: #202428; --peach-ink: #EDEEEF; --lilac: #202428;
-  --ui-btn: var(--c-light); --ui-btn-ink: var(--c-dark); --ui-sel: var(--c-light); --ui-link: var(--c-light);
+  --ui-btn: var(--c-main); --ui-btn-ink: #FFFFFF; --ui-sel: var(--c-main); --ui-link: color-mix(in srgb, var(--c-main) 75%, #FFFFFF);
 }
 
 /* Tugmalar — tekis, soyasiz */
@@ -499,14 +506,14 @@ input[type='range'], .setting input[type='range'] { accent-color: var(--ui-sel);
 
 /* Darslar xaritasi */
 .lunit:not(.locked) .lunit-card, html[data-theme] .lunit:not(.locked) .lunit-card { background: var(--c-dark) !important; color: #FFFFFF !important; }
-html[data-theme='dark'] .lunit:not(.locked) .lunit-card { background: color-mix(in srgb, var(--c-dark) 70%, #2a2a2a) !important; }
+
 .lunit-card .lunit-btn { background: rgba(255,255,255,.12) !important; color: #FFFFFF !important; }
 .lunit-card .lunit-progress { background: rgba(255,255,255,.18) !important; }
-.lunit-card .lunit-progress span { background: var(--c-light) !important; }
+.lunit-card .lunit-progress span { background: #FFFFFF !important; }
 .lnode-btn, html[data-theme] .lnode-btn { background: var(--ui-sel) !important; box-shadow: none !important; }
 .lnode-face, .lnode-face .ic { color: var(--ui-btn-ink) !important; }
-.lnode.done .lnode-btn { background: var(--ui-sel) !important; box-shadow: none !important; }
-.lnode.next .lnode-btn { background: var(--ui-sel) !important; box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--c-pop) !important; }
+.lnode.done .lnode-btn { background: color-mix(in srgb, var(--c-main) 80%, #FFFFFF) !important; box-shadow: none !important; }
+.lnode.next .lnode-btn { background: var(--ui-sel) !important; box-shadow: 0 0 0 6px var(--primary-tint) !important; }
 .lnode.next .lnode-btn .lnode-face, .lnode.next .lnode-btn .lnode-face .ic { color: var(--ui-btn-ink) !important; }
 .lnode.locked .lnode-btn, html[data-theme] .lnode.locked .lnode-btn { background: var(--surface-2) !important; box-shadow: none !important; }
 .lnode.locked .lnode-face, .lnode.locked .lnode-face .ic { color: var(--muted) !important; }
@@ -520,7 +527,7 @@ html[data-theme='dark'] .lunit:not(.locked) .lunit-card { background: color-mix(
 .stat.streak, .stat.streak.on, html[data-theme] .stat.streak.on { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--line) !important; }
 .stat.streak b, .stat.streak.on b { color: var(--text) !important; }
 .stat.streak.on :is(svg, .ic) { color: var(--c-pop) !important; }
-.super-badge, .pf-chip.super { background: var(--text) !important; color: var(--bg) !important; }
+.super-badge, .pf-chip.super { background: var(--c-main) !important; color: #FFFFFF !important; }
 
 /* Profil statistikasi: bir xil neytral kartalar */
 .pf-stats .pf-stat, html[data-theme] .pf-stats .pf-stat, .pf-stats .pf-stat:nth-child(n) { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--line) !important; }
