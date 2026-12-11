@@ -6,7 +6,6 @@ import { playSfx, speak } from '../engine/audio';
 import { motionAllowed } from '../engine/motion';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
-import { AdSlot } from '../components/AdSlot';
 import { Ic, type IconName } from '../components/Icons';
 import { CoinIcon, FishIcon } from '../components/TopBarIcons';
 import type { SessionConfig } from './Session';
@@ -86,7 +85,6 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <Mascot mood="sleep" size={100} />
         <p className="muted">Tabriklaymiz! Siz C2 — eng yuqori darajaga yetdingiz.</p>
       </div>
-      <AdSlot />
       {order.map(({ u, ui }) => {
         const locked = !isLessonUnlocked(state, u.lessons[0].id);
         const done = u.lessons.filter((l) => state.lessonsDone[l.id]).length;

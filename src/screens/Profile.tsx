@@ -1,18 +1,12 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
-import { VideoShelf } from '../components/VideoShelf';
 import { Ic } from '../components/Icons';
 import { HoldButton, RangeValue } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
 import { DrawLine } from '../components/StripeFx';
-import { ReviewForm } from '../components/SocialProof';
-import { FingerIcon, PinSetupSheet } from '../components/PinLock';
-import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { Folder } from '../components/Folder';
-import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
-import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
 import { WeekStrip } from './Result';
@@ -60,7 +54,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
             <p className="muted">{`${sinceLabel} · ${targetMeta().name}`}</p>
             <div className="pf-chips">
               {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
-              <span className="pf-chip">{`${LEAGUES[state.league.tier].icon} ${LEAGUES[state.league.tier].name} liga`}</span>
               <span className="pf-chip"><Ic name="star" size={14} /> {`${state.xp} XP`}</span>
             </div>
           </div>
@@ -89,9 +82,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', '#f59e0b'],
           [<Ic name="star" size={22} />, state.xp, 'Jami XP', '#eab308'],
           [<Ic name="book" size={22} />, words, "O'rganilgan so'z", '#6366f1'],
-          [<Ic name="medal" size={22} />, state.longestStreak, 'Eng uzun seriya', '#f97316'],
-          [<Ic name="shield" size={22} />, state.perfectLessons, 'Xatosiz dars', '#ef4444'],
-          [LEAGUES[state.league.tier].icon, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
         ].map(([ico, val, label, c]) => (
           <div key={String(label)} className="pf-stat" style={{ ['--c' as string]: String(c) }}>
             <span className="pf-stat-ico">{ico}</span>
@@ -134,54 +124,12 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
       </section>
 
-      <Folder
-        className="ach-folder"
-        icon={<Ic name="trophy" size={22} />}
-        title="Yutuqlar"
-        summary={`${ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length} / ${ACHIEVEMENTS.length} ochilgan`}
-      >
-        {ACHIEVEMENTS.map((a) => {
-          const p = Math.min(a.goal, a.progress(state));
-          const done = !!state.achievements[a.id];
-          return (
-            <div key={a.id} className={`ach ${done ? 'done' : ''}`}>
-              <div className="ach-icon">{a.icon}</div>
-              <div className="ach-body">
-                <b>{a.title}</b>
-                <small>{a.desc}</small>
-                <div className="ach-bar">
-                  <i style={{ width: `${(p / a.goal) * 100}%` }} />
-                </div>
-              </div>
-              <span className="ach-count">
-                {p}/{a.goal}
-              </span>
-            </div>
-          );
-        })}
-      </Folder>
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
         <TargetSetting />
       <LanguageSetting />
         <ThemeSetting />
-        <PinSetting />
-        <label className="setting">
-          <span><Ic name="bolt" size={18} /> Yengil rejim (sekin telefonlar uchun)</span>
-          <input
-            type="checkbox"
-            defaultChecked={document.documentElement.classList.contains('lite')}
-            onChange={(e) => {
-              document.documentElement.classList.toggle('lite', e.target.checked);
-              try {
-                localStorage.setItem('salut.lite', e.target.checked ? '1' : '0');
-              } catch {
-                /* e'tiborsiz */
-              }
-            }}
-          />
-        </label>
         <label className="setting">
           <span><Ic name="speaker" size={18} /> Ovoz effektlari</span>
           <input type="checkbox" checked={state.settings.sound} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, sound: e.target.checked } }))} />
@@ -212,12 +160,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           </div>
         </div>
       </div>
-      <h2 className="section-title">Fikringiz</h2>
-      <div className="panel rv-profile">
-        <ReviewForm />
-      </div>
-
-      <VideoShelf title="Ilova haqida videolar" />
       {/* Android telefonda (ilovaning o'zida va Telegram ichida emas) — APK'ni yuklab olish. */}
       {/Android/i.test(navigator.userAgent) && !window.AndroidAuth && !window.Telegram?.WebApp?.initData && (
         <a className="btn btn-ghost btn-lg about-link" href="./download/Voila.apk" download>
@@ -308,88 +250,6 @@ function ThemeSetting() {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-const APP_NAME = 'Safar AI';
-
-/** Shaxsiy PIN: qo'yilsa, ilova ochilganda «OTP» uslubidagi qulf ekrani PIN so'raydi. */
-function PinSetting() {
-  const [on, setOn] = useState(hasPin);
-  const [sheet, setSheet] = useState<null | 'set' | 'change' | 'off'>(null);
-  const verifyCurrent = async (pin: string): Promise<true | string> => {
-    const r = await verifyPin(pin);
-    return r.ok ? true : r.waitMs ? `Juda ko'p urinish. ${Math.ceil(r.waitMs / 1000)} soniya kuting.` : "Noto'g'ri PIN.";
-  };
-  return (
-    <>
-    <div className="setting pin-setting">
-      <span>
-        <Ic name="lock" size={18} /> Kirish paroli (PIN)
-        <br />
-        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
-      </span>
-      {on ? (
-        <span className="pin-actions">
-          <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
-          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
-        </span>
-      ) : (
-        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
-      )}
-      {sheet && (
-        <PinSetupSheet
-          mode={sheet}
-          verifyCurrent={verifyCurrent}
-          save={setPin}
-          remove={() => {
-            clearPin();
-            disableBio();
-          }}
-          onClose={() => {
-            setSheet(null);
-            setOn(hasPin());
-          }}
-        />
-      )}
-    </div>
-    {on && <BioSetting />}
-    </>
-  );
-}
-
-/** Barmoq izi / Face ID: PIN yoqilgan bo'lsa, qulfni bir tegishda ochish (PIN zaxira bo'lib qoladi). */
-function BioSetting() {
-  const [can, setCan] = useState(false);
-  const [bio, setBio] = useState(bioEnabled);
-  const [msg, setMsg] = useState('');
-  useEffect(() => {
-    void bioAvailable().then(setCan);
-  }, []);
-  if (!can) return null;
-  const label = bioLabel();
-  const toggle = async () => {
-    setMsg('');
-    if (bio) {
-      disableBio();
-      setBio(false);
-      return;
-    }
-    const r = await enableBio(APP_NAME);
-    if (r === true) setBio(true);
-    else setMsg(r);
-  };
-  return (
-    <div className="setting pin-setting">
-      <span>
-        <FingerIcon size={18} /> {label} bilan ochish
-        <br />
-        <small className="muted">{msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
-      </span>
-      <button type="button" className={`btn small ${bio ? 'btn-text' : 'btn-primary'}`} onClick={() => void toggle()}>
-        {bio ? "O'chirish" : 'Yoqish'}
-      </button>
     </div>
   );
 }

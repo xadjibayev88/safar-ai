@@ -1,8 +1,8 @@
 import { motionAllowed } from './engine/motion';
-import { BoltIcon, CoinIcon, FishIcon } from './components/TopBarIcons';
+import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { grantSuperFreeze, LEAGUES, MAX_HEARTS, msToNextHeart, streakActiveToday } from './engine/game';
+import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
 import { useStore } from './state/store';
 import { useAccount } from './state/account';
@@ -16,7 +16,6 @@ import { WeekStrip } from './screens/Result';
 import { Mascot } from './components/Mascot';
 import { TabIcon } from './components/TabIcons';
 import { RewardedButton } from './components/RewardedButton';
-import { QuestsCard } from './components/Quests';
 import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
 import { TabBar, type TabItem } from './components/TabBar';
@@ -25,17 +24,14 @@ import { startScrollReveal } from './engine/motion';
 // Og'ir sahifalar alohida yuklanadi (birinchi ochilish tezroq), bo'sh paytda oldindan olib qo'yiladi.
 const loaders = {
   Tutor: () => import('./screens/Tutor').then((m) => ({ default: m.Tutor })),
-  Leagues: () => import('./screens/Leagues').then((m) => ({ default: m.Leagues })),
   Profile: () => import('./screens/Profile').then((m) => ({ default: m.Profile })),
-  Shop: () => import('./screens/Shop').then((m) => ({ default: m.Shop })),
   About: () => import('./screens/About').then((m) => ({ default: m.About })),
   Admin: () => import('./screens/Admin').then((m) => ({ default: m.Admin })),
   Session: () => import('./screens/Session').then((m) => ({ default: m.Session })),
 };
 const Tutor = lazy(loaders.Tutor);
-const Leagues = lazy(loaders.Leagues);
 const Profile = lazy(loaders.Profile);
-const Shop = lazy(loaders.Shop);
+const SuperOnly = lazy(() => import('./screens/Super').then((m) => ({ default: m.SuperPage })));
 const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
 const Session = lazy(loaders.Session);
@@ -83,9 +79,8 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'learn' && <Learn onStart={onStart} />}
       {id === 'tutor' && <Tutor />}
       {id === 'practice' && <Practice onStart={onStart} />}
-      {id === 'leagues' && <Leagues />}
       {id === 'profile' && <Profile onManageAiConsent={onManageAiConsent} />}
-      {id === 'shop' && <Shop />}
+      {id === 'shop' && <SuperOnly />}
       {id === 'about' && <About />}
       {id === 'admin' && <Admin />}
     </Suspense>
@@ -141,11 +136,9 @@ import { stopSpeaking } from './engine/audio';
 type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'learn', label: 'Darslar', icon: '🚇' },
-  { id: 'tutor', label: 'Ustoz', icon: '💬' },
-  { id: 'practice', label: 'Mashq', icon: '🏋️' },
-  { id: 'leagues', label: 'Turnir', icon: '🗼' },
-  { id: 'shop', label: "Do'kon", icon: '🛍️' },
+  { id: 'learn', label: 'Darslar', icon: '📘' },
+  { id: 'practice', label: "So'zlar", icon: '🗂️' },
+  { id: 'tutor', label: 'Gaplashish', icon: '💬' },
   { id: 'profile', label: 'Profil', icon: '👤' },
 ];
 
@@ -153,7 +146,7 @@ const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
-  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' ? h : 'learn';
+  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'shop' ? h : 'learn';
 }
 
 export function App() {
@@ -167,7 +160,7 @@ export function App() {
   // Asosiy bo'limlar foydalanuvchi bo'sh turganda birma-bir oldindan chizib qo'yiladi (yashirin) —
   // keyin pastki menyudan o'tish faqat ko'rsatish bo'ladi, qotmaydi (ayniqsa Android ilovada).
   useEffect(() => {
-    const order: Tab[] = ['tutor', 'practice', 'leagues', 'shop', 'profile', 'learn'];
+    const order: Tab[] = ['practice', 'tutor', 'profile', 'learn'];
     const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     let i = 0;
     let timer = 0;
@@ -325,7 +318,7 @@ export function App() {
       </nav>
 
       <div className="main">
-        <TopBar onShop={() => go('shop')} onProfile={() => go('profile')} />
+        <TopBar onProfile={() => go('profile')} />
         <div className="content">
             {visited.map((id) => (
               <Pane key={id} id={id} on={id === tab} dir={dir} onStart={stableStart} onManageAiConsent={openAiConsent} />
@@ -356,9 +349,6 @@ export function App() {
             <button type="button" className="btn btn-primary btn-lg" onClick={() => { setBlocked(false); setSession({ kind: 'practice', mode: 'smart' }); }}>
               Mashq qilish (+1 🐟)
             </button>
-            <button type="button" className="btn btn-text" onClick={() => { setBlocked(false); go('shop'); }}>
-              Do'konga o'tish
-            </button>
           </div>
         </div>
       )}
@@ -386,9 +376,8 @@ function useScrolledPast(px: number): boolean {
   return past;
 }
 
-function TopBar({ onShop, onProfile }: { onShop: () => void; onProfile: () => void }) {
+function TopBar({ onProfile }: { onProfile: () => void }) {
   const { state } = useStore();
-  const { premium } = useAccount();
   const active = streakActiveToday(state);
   const compact = useScrolledPast(28);
   const glass = false; // Safar «D · Yumshoq»: tekis panel, shishasiz
@@ -406,12 +395,6 @@ function TopBar({ onShop, onProfile }: { onShop: () => void; onProfile: () => vo
       <button type="button" className={`stat streak ${active ? 'on' : ''}`} title="Kunlik seriya" onClick={onProfile}>
         <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><CountUp value={state.streak} /></b>
       </button>
-      <button type="button" className="stat gems" title="Tangalar" onClick={onShop}>
-        <span className="ico-anim ico-coin"><CoinIcon /></span> <b><CountUp value={state.gems} /></b>
-      </button>
-      <button type="button" className="stat heart" title="Baliqchalar (xato qilsangiz kamayadi)" onClick={onShop}>
-        <span className={`ico-anim ico-fish ${state.unlimitedHearts || premium || state.hearts > 0 ? 'on' : ''}`}><FishIcon full={state.unlimitedHearts || premium || state.hearts > 0} /></span> <b>{state.unlimitedHearts || premium ? '∞' : state.hearts}</b>
-      </button>
     </header>
   );
 }
@@ -420,20 +403,9 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
   const { state } = useStore();
   const todayXp = state.xpByDay[dayKey()] ?? 0;
   const p = Math.min(1, todayXp / state.dailyGoal);
-  const lg = LEAGUES[state.league.tier];
   return (
     <>
-      <TopBar onShop={() => onGo('shop')} onProfile={() => onGo('profile')} />
-      <div className="panel" onClick={() => onGo('leagues')}>
-        <div className="panel-h">
-          <b>{`${lg.icon} ${lg.name} liga`}</b>
-          <span className="link">Ko'rish</span>
-        </div>
-        <div className="panel-row">
-          <span className="panel-big">{lg.icon}</span>
-          <span className="muted">Bu hafta {state.league.weeklyXp} XP to'pladingiz</span>
-        </div>
-      </div>
+      <TopBar onProfile={() => onGo('profile')} />
       <div className="panel">
         <div className="panel-h">
           <b>Kunlik maqsad</b>
@@ -454,18 +426,6 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
           <span className="muted"><Ic name="shield" size={16} /> {state.streakFreezes}</span>
         </div>
         <WeekStrip />
-      </div>
-      {state.hearts < MAX_HEARTS && !state.unlimitedHearts && (
-        <div className="panel">
-          <div className="panel-h">
-            <b>Baliqchalar</b>
-            <span className="muted">{Math.ceil((msToNextHeart(state) ?? 0) / 60000)} daq.</span>
-          </div>
-          <div className="hearts-row">{Array.from({ length: MAX_HEARTS }, (_, i) => (i < state.hearts ? '🐟' : '▫️')).join(' ')}</div>
-        </div>
-      )}
-      <div className="panel quests-panel">
-        <QuestsCard />
       </div>
       <div className="panel tip">
         <Mascot mood="happy" size={64} />

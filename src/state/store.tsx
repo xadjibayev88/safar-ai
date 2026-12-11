@@ -13,13 +13,13 @@ function load(): GameState {
       const parsed = JSON.parse(raw) as Partial<GameState>;
       if (parsed.version === 1) {
         const base = initialState();
-        return { ...base, ...parsed, unlimitedHearts: false, settings: { ...base.settings, ...parsed.settings }, league: { ...base.league, ...parsed.league } } as GameState;
+        return { ...base, ...parsed, unlimitedHearts: true, settings: { ...base.settings, ...parsed.settings }, league: { ...base.league, ...parsed.league } } as GameState;
       }
     }
   } catch {
     /* buzilgan ma'lumot — yangidan boshlaymiz */
   }
-  return initialState();
+  return { ...initialState(), unlimitedHearts: true };
 }
 
 function save(s: GameState) {

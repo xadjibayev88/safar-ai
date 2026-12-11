@@ -444,7 +444,6 @@ export function buildPath(unitIndex: number): PathNode[] {
   const nodes: PathNode[] = [];
   u.lessons.forEach((l, i) => {
     nodes.push({ type: 'lesson', id: l.id, unitIndex, lessonIndex: i, title: l.title });
-    if (i === 1) nodes.push({ type: 'chest', id: `${u.id}-chest`, unitIndex });
   });
   nodes.push({ type: 'review', id: `${u.id}-review`, unitIndex });
   return nodes;

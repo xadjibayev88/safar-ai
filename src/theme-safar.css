@@ -1,28 +1,29 @@
 /* ==========================================================
    Safar AI — «D · Yumshoq» dizayn tizimi (2026-12-11, egasi tanlagan).
-   Oq fon, binafsha asosiy rang, yumshoq rangli kartalar, katta tugmalar,
+   Krem fon; ranglar egasi bergan uchlik (2026-12-11): o'rmon yashili #005C47 (asosiy),
+   mandarin #FD550A (urg'u), och sariq #E0F354 (ta'kid), yumshoq rangli kartalar, katta tugmalar,
    Plus Jakarta Sans. Shisha, aurora va gradientlar yo'q.
    Bu fayl styles.css dan KEYIN yuklanadi va uning ustidan yozadi.
    ========================================================== */
 
 :root,
 html[data-theme='light'] {
-  --bg: #FAFAFC;
-  --bg-2: #F1F0F5;
+  --bg: #FAF8F1;
+  --bg-2: #F1EEE4;
   --surface: #FFFFFF;
-  --surface-2: #F1F0F5;
+  --surface-2: #F3F1EA;
   --surface-solid: #FFFFFF;
-  --text: #1E1B2E;
-  --muted: #6B6880;
-  --line: #ECEAF2;
-  --primary: #5B3DF5;
-  --primary-2: #4B32D6;
-  --primary-tint: #EFEBFF;
+  --text: #12211C;
+  --muted: #5E6B66;
+  --line: #E7E4DA;
+  --primary: #005C47;
+  --primary-2: #00473A;
+  --primary-tint: #E2EFEA;
   --on-primary: #FFFFFF;
-  --accent: #5B3DF5;
+  --accent: #FD550A;
   --teal: #0E7C66;
-  --grad: #5B3DF5;
-  --grad-soft: #EFEBFF;
+  --grad: #005C47;
+  --grad-soft: #E2EFEA;
   --success: #1F9D5B;
   --success-bg: #E6F7EE;
   --success-text: #145C37;
@@ -32,52 +33,56 @@ html[data-theme='light'] {
   --gold: #C27C00;
   --coin: #9A4A00;
   --coffee: #9A4A00;
-  --sunset: #5B3DF5;
-  --candy: #5B3DF5;
-  --mint: #DDF5E8;
-  --mint-ink: #1F6B45;
-  --sun: #FFF1C9;
-  --sun-ink: #7A5A00;
-  --peach: #FFE9D6;
-  --peach-ink: #9A4A00;
-  --lilac: #E9E4FF;
-  --glass-edge: #ECEAF2;
+  --sunset: #FD550A;
+  --candy: #FD550A;
+  --mint: #E2EFEA;
+  --mint-ink: #005C47;
+  --sun: #EEF9A8;
+  --sun-ink: #3D4A00;
+  --peach: #FFE4D6;
+  --peach-ink: #B53A00;
+  --lilac: #F3FAC9;
+  --glass-edge: #E7E4DA;
   --glass-hi: #FFFFFF;
-  --shadow-1: 0 1px 2px rgba(30, 27, 46, 0.04);
-  --shadow-2: 0 8px 24px rgba(30, 27, 46, 0.08);
+  --shadow-1: 0 1px 2px rgba(18, 33, 28, 0.04);
+  --shadow-2: 0 8px 24px rgba(18, 33, 28, 0.08);
   --r-card: 22px;
   --r-item: 18px;
   --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --pop-bg: #1E1B2E;
+  --pop-bg: #12211C;
   --pop-text: #FFFFFF;
   --lg-bg: #FFFFFF;
-  --lg-edge: #ECEAF2;
-  --lg-shadow: 0 1px 2px rgba(30, 27, 46, 0.04);
+  --lg-edge: #E7E4DA;
+  --lg-shadow: 0 1px 2px rgba(18, 33, 28, 0.04);
   --lg-blur: none;
-  --lens-bg: #EFEBFF;
+  --lens-bg: #E0F354;
   --lens-shadow: none;
-  --tab-ink: #6B6880;
-  --tab-on: #5B3DF5;
+  --tab-ink: #5E6B66;
+  --tab-on: #005C47;
+  --orange: #FD550A;
+  --orange-ink: #FFFFFF;
+  --lime: #E0F354;
+  --lime-ink: #00473A;
   color-scheme: light;
 }
 
 html[data-theme='dark'] {
-  --bg: #14121F;
-  --bg-2: #1C1A2A;
-  --surface: #1E1B2E;
-  --surface-2: #26233A;
-  --surface-solid: #1E1B2E;
-  --text: #F3F1FA;
-  --muted: #A9A5BF;
-  --line: #2E2B42;
-  --primary: #8B74FF;
-  --primary-2: #7A61FF;
-  --primary-tint: #2A2450;
+  --bg: #0D1714;
+  --bg-2: #13201C;
+  --surface: #152520;
+  --surface-2: #1D302A;
+  --surface-solid: #152520;
+  --text: #F1F6F3;
+  --muted: #9DB0A8;
+  --line: #26392F;
+  --primary: #2FBF94;
+  --primary-2: #24A37E;
+  --primary-tint: #173A30;
   --on-primary: #FFFFFF;
-  --accent: #8B74FF;
-  --grad: #8B74FF;
-  --grad-soft: #2A2450;
+  --accent: #FF7A3D;
+  --grad: #2FBF94;
+  --grad-soft: #173A30;
   --success: #3CC47C;
   --success-bg: #173326;
   --success-text: #7FE0AA;
@@ -88,21 +93,25 @@ html[data-theme='dark'] {
   --coin: #F2B94B;
   --mint: #173326;
   --mint-ink: #7FE0AA;
-  --sun: #3A3014;
-  --sun-ink: #F2D27A;
-  --peach: #3B2618;
-  --peach-ink: #FFB87A;
-  --lilac: #2A2450;
-  --glass-edge: #2E2B42;
+  --sun: #2E3510;
+  --sun-ink: #E0F354;
+  --peach: #3A2014;
+  --peach-ink: #FF9A6A;
+  --lilac: #2A3312;
+  --glass-edge: #26392F;
   --shadow-1: none;
   --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --lg-bg: #1E1B2E;
-  --lg-edge: #2E2B42;
+  --lg-bg: #152520;
+  --lg-edge: #26392F;
   --lg-shadow: none;
   --lens-bg: #2A2450;
   --tab-ink: #A9A5BF;
   --tab-on: #B3A3FF;
   color-scheme: dark;
+  --orange: #FF7A3D;
+  --orange-ink: #12211C;
+  --lime: #E0F354;
+  --lime-ink: #12211C;
 }
 
 /* ---------- Fon: tekis, aurorasiz ---------- */
@@ -132,7 +141,7 @@ html[data-theme] :is(.line, .panel, .pcard, .word-list, .board, .scard, .xp-char
 }
 .panel.tip { background: var(--lilac) !important; border-color: transparent !important; }
 .sheet, html[data-theme] .sheet { background: var(--surface) !important; color: var(--text); border-radius: 28px 28px 0 0; }
-.modal-back, html[data-theme] .modal-back { background: rgba(30, 27, 46, 0.36); }
+.modal-back, html[data-theme] .modal-back { background: rgba(18, 33, 28, 0.36); }
 
 /* ---------- Tugmalar: tekis, katta, 16px burchak ---------- */
 .btn { border-radius: 16px; font-weight: 800; min-height: 48px; letter-spacing: -0.005em; }
@@ -162,7 +171,7 @@ html[data-theme] .btn-gem, html[data-theme] .btn-ghost {
 }
 .setting input[type='checkbox']::before {
   content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
-  background: #FFFFFF; box-shadow: 0 1px 3px rgba(30, 27, 46, 0.25); transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
+  background: #FFFFFF; box-shadow: 0 1px 3px rgba(18, 33, 28, 0.25); transition: transform 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .setting input[type='checkbox']:checked { background: var(--primary); }
 .setting input[type='checkbox']:checked::before { transform: translateX(20px); }
@@ -174,7 +183,7 @@ html[data-theme] .btn-gem, html[data-theme] .btn-ghost {
 /* Segmentli tanlov (masalan: Kunduzgi / Tungi) */
 .seg, html[data-theme] .seg { background: var(--surface-2) !important; border-radius: 14px; padding: 4px; border: none; }
 .seg button { border-radius: 10px; font-weight: 700; min-height: 40px; }
-.seg button.on, html[data-theme] .seg button.on { background: var(--surface) !important; color: var(--primary) !important; box-shadow: 0 1px 3px rgba(30, 27, 46, 0.1) !important; border-color: transparent !important; }
+.seg button.on, html[data-theme] .seg button.on { background: var(--surface) !important; color: var(--primary) !important; box-shadow: 0 1px 3px rgba(18, 33, 28, 0.1) !important; border-color: transparent !important; }
 
 /* ---------- Tanlovlar va javoblar ---------- */
 .choice, .option, .pick-card, .match-card { border-width: 2px !important; border-radius: var(--r-item); }
@@ -269,11 +278,11 @@ html[data-theme] .result-foot { background: linear-gradient(transparent, var(--b
 
 /* Qo'ng'iroq ekranlari ham yorug' mavzuga bo'ysunadi */
 html[data-theme='light'] :is(.call, .live-call) {
-  --text: #1E1B2E; --muted: #6B6880; --line: #ECEAF2; --surface: #FFFFFF; --primary: #5B3DF5; --on-primary: #FFFFFF;
-  --glass-edge: #ECEAF2; --glass-hi: #FFFFFF; color: var(--text);
+  --text: #12211C; --muted: #5E6B66; --line: #E7E4DA; --surface: #FFFFFF; --primary: #005C47; --on-primary: #FFFFFF;
+  --glass-edge: #E7E4DA; --glass-hi: #FFFFFF; color: var(--text);
 }
 html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, .accent-key, .speaker-slow) {
-  background: #FFFFFF !important; border-color: #ECEAF2 !important; color: #1E1B2E;
+  background: #FFFFFF !important; border-color: #E7E4DA !important; color: #12211C;
 }
 
 /* ---------- Bildirishnomalar ---------- */
@@ -287,12 +296,12 @@ html[data-theme='light'] :is(.call, .live-call) :is(.mic-lang-pill, .sub-tutor, 
 input[type='checkbox'], html[data-theme] input[type='checkbox'] {
   background: var(--line) !important; border: none !important; box-shadow: none !important;
 }
-input[type='checkbox']::before { top: 3px !important; left: 3px !important; background: #FFFFFF !important; box-shadow: 0 1px 3px rgba(30, 27, 46, 0.25) !important; }
+input[type='checkbox']::before { top: 3px !important; left: 3px !important; background: #FFFFFF !important; box-shadow: 0 1px 3px rgba(18, 33, 28, 0.25) !important; }
 input[type='checkbox']:checked, html[data-theme] input[type='checkbox']:checked { background: var(--primary) !important; }
 input[type='checkbox']::after { filter: hue-rotate(0deg); }
 
-/* Pastki menyu: faol bo'lim — och binafsha tabletka, sakrashlarsiz */
-.tab-pill-body { background: var(--primary-tint) !important; box-shadow: none !important; animation: none !important; border-radius: 16px; }
+/* Pastki menyu: faol bo'lim — och sariq tabletka, sakrashlarsiz */
+.tab-pill-body { background: var(--lime) !important; box-shadow: none !important; animation: none !important; border-radius: 16px; }
 .tm-pill .tab.active, .tab.active { color: var(--tab-on) !important; }
 .drop-tint, .tab-bulge, .bulge-ripple, .fill-dot, .flip-tile, .seesaw-pivot { display: none !important; }
 .topbar-spacer { flex: 1; }
@@ -369,3 +378,13 @@ input[type='checkbox']::after { filter: hue-rotate(0deg); }
 .vpay-badge { background: var(--primary) !important; color: #FFFFFF !important; box-shadow: none !important; }
 .topbar.compact, .main > .topbar.compact { box-shadow: 0 1px 0 var(--line) !important; }
 .setting .btn { white-space: nowrap; min-height: 40px; padding: 8px 14px; font-size: 14px; border-radius: 12px; }
+
+/* ---------- Uch rang urg'ulari (egasi palitrasi) ---------- */
+.stat.streak.on, html[data-theme] .stat.streak.on { background: var(--orange) !important; color: var(--orange-ink) !important; }
+.stat.streak.on b { color: var(--orange-ink) !important; }
+.progress-fill, .progress-fill.gold, .xp-bar.goal { background: var(--orange) !important; }
+.lnode.next .lnode-btn { background: var(--orange) !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--orange) 22%, transparent), 0 5px 0 #C93F00 !important; }
+.lunit-progress span { background: var(--lime) !important; }
+.super-badge, .pf-chip.super { background: var(--lime) !important; color: var(--lime-ink) !important; }
+.combo { color: var(--accent); }
+.panel.tip { background: var(--lilac) !important; }
