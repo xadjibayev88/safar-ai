@@ -4,6 +4,7 @@ import { Ic } from './components/Icons';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
+import { StreakPop } from './components/fx2/StreakPop';
 import { useStore } from './state/store';
 import { useAccount } from './state/account';
 import { Learn } from './screens/Learn';
@@ -392,9 +393,9 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
           <BoltIcon /> <b>2x</b>
         </span>
       )}
-      <button type="button" className={`stat streak ${active ? 'on' : ''}`} title="Kunlik seriya" onClick={onProfile}>
+      <StreakPop className={`stat streak ${active ? 'on' : ''}`}>
         <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><CountUp value={state.streak} /></b>
-      </button>
+      </StreakPop>
     </header>
   );
 }

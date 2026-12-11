@@ -25,11 +25,14 @@ import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
 import './styles.css';
 import './theme-safar.css';
+import './redesign.css';
 import { initTheme } from './engine/theme';
+import { installRipple } from './engine/ripple';
 import { targetLang } from './langs';
 import { initI18n } from './i18n';
 
 initTheme();
+installRipple();
 // Har til o'z rang palitrasini oladi (theme-safar.css, html[data-lang]).
 document.documentElement.dataset.lang = targetLang();
 installSheetDrag();

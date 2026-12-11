@@ -12,6 +12,7 @@ import { useStore } from '../state/store';
 import { WeekStrip } from './Result';
 import { AccountCard } from '../components/AccountCard';
 import { Avatar, AvatarPicker } from '../components/Avatar';
+import { FlipStat } from '../components/fx2/FlipStat';
 import { useAccount } from '../state/account';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
@@ -79,15 +80,11 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <h2 className="section-title">Statistika</h2>
       <div className="pf-stats">
         {[
-          [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', '#f59e0b'],
-          [<Ic name="star" size={22} />, state.xp, 'Jami XP', '#eab308'],
-          [<Ic name="book" size={22} />, words, "O'rganilgan so'z", '#6366f1'],
-        ].map(([ico, val, label, c]) => (
-          <div key={String(label)} className="pf-stat" style={{ ['--c' as string]: String(c) }}>
-            <span className="pf-stat-ico">{ico}</span>
-            <b>{val}</b>
-            <small>{label}</small>
-          </div>
+          [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', 'Har kuni kamida bitta dars qiling — seriya uzilmaydi.'],
+          [<Ic name="star" size={22} />, state.xp, 'Jami ball', "Har to'g'ri javob va tugatilgan dars ball beradi."],
+          [<Ic name="book" size={22} />, words, "O'rganilgan so'z", "«So'zlar» bo'limida takrorlab, xotirada mustahkamlang."],
+        ].map(([ico, val, label, tip]) => (
+          <FlipStat key={String(label)} ico={ico} val={val as number} label={String(label)} tip={String(tip)} />
         ))}
       </div>
 

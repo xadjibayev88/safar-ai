@@ -4,6 +4,7 @@ import { wordRecall } from '../engine/game';
 import { speak, ttsSupported } from '../engine/audio';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
+import { WordOfDay } from '../components/fx2/WordOfDay';
 import type { SessionConfig } from './Session';
 import { SwipeRow, UndoStrip } from '../components/SwipeRow';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -69,7 +70,8 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
 
   return (
     <div className="page">
-      <h1 className="page-title">Mashq</h1>
+      <h1 className="page-title">So'zlar</h1>
+      <WordOfDay />
       {disabled && (
         <div className="empty">
           <Mascot mood="think" size={120} />
@@ -104,18 +106,17 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
           <small>Unutilayotgan so'zlarni mustahkamlang</small>
         </span>
         <span className="pr-main-go">
-          <em>+1 🐟</em>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
         </span>
       </button>
       <div className="pr-grid">
-        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#FF6B9A', ['--c2' as string]: '#FFD23F' }} disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
+        <button type="button" className="pr-tile" disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
           <span className="pr-tile-icon"><Ic name="target" size={30} /></span>
           {mistakes > 0 && <span className="pr-badge">{mistakes}</span>}
           <b>Xatolar ustida ishlash</b>
           <small>{mistakes ? `${mistakes} ta xato kutmoqda` : "Hozircha xato yo'q"}</small>
         </button>
-        <button type="button" className="pr-tile" style={{ ['--c' as string]: '#9B5CFF', ['--c2' as string]: '#7FE3FF' }} disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
+        <button type="button" className="pr-tile" disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
           <span className="pr-tile-icon"><Ic name="headphones" size={30} /></span>
           <b>Tinglash mashqi</b>
           <small>{ttsSupported() ? "Quloqni chet tili nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
