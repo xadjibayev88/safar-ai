@@ -1,6 +1,7 @@
 // Safar AI: qaysi tilni o'rganishni tanlash (birinchi ochilishda va Profil'dan).
 import { setTargetLang, targetLang, TARGET_ORDER, TARGETS, type TargetLang } from '../langs';
 import './target-picker.css';
+import { Plane3D } from './plane3d/Plane3D';
 
 export function TargetPicker({ onClose }: { onClose?: () => void }) {
   const current = targetLang();
@@ -12,6 +13,7 @@ export function TargetPicker({ onClose }: { onClose?: () => void }) {
   return (
     <div className="tp" data-no-i18n>
       <div className="tp-head">
+        <Plane3D mood="cheer" size={150} className="tp-plane" />
         <div className="tp-brand">Safar <b>AI</b></div>
         <h1>Qaysi tilni o'rganamiz?</h1>
         <p>Chet elda ishlash va yashash uchun — o'zbek tilida, AI ustoz bilan.</p>

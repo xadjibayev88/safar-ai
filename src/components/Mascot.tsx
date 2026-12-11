@@ -1,4 +1,5 @@
-// Vivi — ilovaning original maskoti: yoqimtoy parijlik mushukcha.
+// Safar AI maskoti — Samolyotcha (3D, ./plane3d). Eski Vivi (mushukcha) SVG chizmasi ovozli suhbat «cue» rejimi uchun qoldi.
+import { Plane3D } from './plane3d/Plane3D';
 import type { CSSProperties } from 'react';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../shared/vivi-cue';
 
@@ -105,7 +106,22 @@ function SpeakingMouth({ level }: { level: number }) {
   );
 }
 
-export function Mascot({
+export function Mascot(props: { mood?: Mood; size?: number; className?: string; cue?: unknown; level?: number }) {
+  // Ovozli suhbatdagi cue'lar ham 3D samolyotga: kayfiyat cue yuzidan olinadi.
+  const mood: Mood = props.cue !== undefined ? moodForCue(props.cue) : props.mood ?? 'happy';
+  return <Plane3D mood={mood} size={props.size ?? 120} level={props.level ?? 0} className={props.className ?? ''} />;
+}
+
+function moodForCue(cue: unknown): Mood {
+  const f = validateViviCue(cue).face as string;
+  if (/sad|worr|cry|oops/.test(f)) return 'sad';
+  if (/think|curious|listen/.test(f)) return 'think';
+  if (/sleep|tired/.test(f)) return 'sleep';
+  if (/cheer|excit|proud|laugh|surpris|wow/.test(f)) return 'cheer';
+  return 'happy';
+}
+
+export function ViviMascot({
   mood = 'happy',
   size = 120,
   className = '',
