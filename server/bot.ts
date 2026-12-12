@@ -1,4 +1,4 @@
-// Voilà Telegram to'lov boti: tariflar → karta raqami → chek (rasm/PDF) → admin ✅/❌ → Super faollashadi.
+// Safar AI Telegram boti: tariflar → karta raqami → chek (rasm/PDF) → admin ✅/❌ → Super faollashadi.
 // Long polling (webhook shart emas). Faqat TELEGRAM_BOT_TOKEN bo'lsa ishga tushadi.
 // Hisob bog'lash: ilovadagi «Telegram orqali to'lash» → t.me/<bot>?start=pay_<kod> (kod 30 daqiqa amal qiladi).
 // Kodsiz kirgan foydalanuvchi uchun Telegram hisobi ochiladi (ilovaga «Telegram bilan kirish» orqali shu hisob bilan kiradi).
@@ -18,8 +18,8 @@ type From = { id: number; first_name?: string; last_name?: string; username?: st
 const env = (k: string) => (process.env[k] ?? '').trim();
 const som = (n: number) => n.toLocaleString('ru-RU').replace(/ /g, ' ');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const BRAND = 'Voilà!';
-const appUrl = () => env('PUBLIC_URL') || 'https://voila-fr.up.railway.app';
+const BRAND = 'Safar AI';
+const appUrl = () => env('PUBLIC_URL') || env('PUBLIC_ORIGIN') || 'https://safar-ai-production-e24b5fdc.up.railway.app';
 
 // ---------- Hisob bog'lash ----------
 
@@ -93,36 +93,16 @@ function welcomeText(name: string): string {
   return [
     `Assalomu alaykum, <b>${esc(name)}</b>! 👋`,
     "",
-    "Fransuz tilini oylab o'rgansangiz ham, nega hali erkin gapira olmaysiz? 🤔",
+    "<b>Safar AI</b> — chet elda ishlash va yashash uchun tillarni o'zbek tilida o'rgatadi:",
+    "🇩🇪 nemis · 🇬🇧 ingliz · 🇷🇺 rus · 🇵🇱 polyak · 🇯🇵 yapon · 🇫🇷 fransuz",
     "",
-    "Ko'pchilik til o'rganishda eng qimmatli narsasi — <b>VAQTINI</b> yo'qotadi:",
-    "❌ Grammatika jadvallarini quruq yodlash bilan soatlab vaqt ketadi;",
-    "❌ Yodlangan so'zlar 3 kunda unutiladi, chunki amaliyotda ishlatilmaydi;",
-    "❌ Gapirishga kelganda esa sherik yo'q yoki xato qilishdan qo'rquv to'sqinlik qiladi.",
+    "📚 <b>Darslar A1 dan C2 gacha — bepul.</b> Ish, hujjatlar, shifokor, ijara va bank mavzulari.",
+    "🗣 <b>AI ustoz bilan gaplashish</b> — ish suhbati va kundalik vaziyatlarni mashq qiling.",
+    "🧭 <b>Migrant markazi</b> — rasmiy xatni suratga oling, AI o'zbekchaga tarjima qilib, nima qilish kerakligini aytadi. Ish e'lonini firibgarlikka tekshiradi.",
+    "🎓 <b>Imtihonlar</b> — Goethe, IELTS, JLPT, JFT-Basic, polyak B1 va boshqalarga tayyorlov.",
+    "🆘 <b>Zarur iboralar</b> — internetsiz ham ishlaydi.",
     "",
-    "Bizning maqsadimiz — <b>fransuz tilini qiziqarli va vaqtingizni tejaydigan qilish!</b> 🚀",
-    "",
-    "<b>Voilà!</b> da hammasi yangicha ishlaydi:",
-    "",
-    "🗺 <b>1. O'yin tariqasidagi darslar — bepul</b>",
-    "A1 dan C2 gacha 50 ta liniya: pastdan tepaga boriladigan xarita, yulduzlar, Sirli qutilar, mashq va diktant — so'zlar o'zi yodda qoladi.",
-    "",
-    "🏆 <b>2. Haftalik turnir</b>",
-    "20 kishilik guruhlarda XP yig'ing: Kurtak ligasidan Afsonagacha ko'tariling, kunlik seriyani uzmang 🔥",
-    "",
-    "🐱 <b>3. Vivi AI — jonli ustoz (Super)</b>",
-    "Vivi bilan istalgan mavzuda ovozli va matnli gaplashasiz, Gemini Live'da real vaqtda. U xatolaringizni hazil bilan (ba'zan qattiq 😼) to'g'rilaydi.",
-    "",
-    "🎭 <b>4. Har xil xarakterlar</b>",
-    "Romantik Vivi 💘, qattiqqo'l Professor, hazilkash yoki 18+ «bezori» Vivi — kim bilan o'rganishni o'zingiz tanlaysiz.",
-    "",
-    "🌐 Ilova 12 tilda: o'zbek, rus, ingliz, qozoq, qirg'iz, tojik, turk va boshqalar.",
-    "",
-    "Vaqtingizni qadrlang va tilni zamonaviy texnologiyalar bilan oson o'rganing! 💡",
-    "",
-    `💎 <b>1 oylik to'liq Super imkoniyat</b> — atigi <b>${som(priceUzs('month'))} so'm</b> (bitta kitob narxida).`,
-    "",
-    "Hoziroq birinchi darsni bepul sinab ko'ring: 👇",
+    "Birinchi darsni hoziroq boshlang 👇",
   ].join('\n');
 }
 
@@ -136,13 +116,12 @@ function plansText(): string {
     return `${id === 'month' ? '🔥' : '▫️'} <b>${PLANS[id].label}</b> — ${old > now ? `<s>${som(old)}</s> ` : ''}<b>${som(now)} so'm</b>${off}\n     ≈ kuniga ${som(perDay)} so'm${id === 'month' ? ' · <i>eng ommabop</i>' : ''}`;
   });
   return [
-    '💎 <b>Voilà Super</b> — fransuz tilini Vivi bilan cheksiz o\'rgan!',
+    '💎 <b>Safar AI Super</b> — AI ustoz bilan cheksiz mashq!',
     '',
-    '🐱 Vivi AI — faqat Super\'da: ovozli va matnli suhbat, xatolar tahlili',
+    '🗣 AI ustoz — ovozli va matnli suhbat, xatolar tahlili',
     '⚡ Gemini Live — jonli suhbat, 30 daqiqalik sessiyalar',
     '💬 Cheksiz xabarlar',
-    '🐟 Cheksiz baliqcha — xato qilsangiz ham darsdan chiqmaysiz',
-    '🚫 Reklamasiz',
+        '🚫 Reklamasiz',
     '🔥 Uzilgan seriyani bepul tiklash',
     '',
     `💸 ${esc(anchor.label)}: <s>${som(anchor.uzs)} so'm</s>`,
@@ -254,7 +233,7 @@ function menuKb(admin: boolean) {
 
 function helpText(): string {
   return [
-    '🐱 <b>Voilà! bot — yordam</b>',
+    '🧭 <b>Safar AI bot — yordam</b>',
     '',
     '🚀 /start — asosiy menyu va ilovaga kirish',
     "💎 /plans — Super tariflari va to'lov",
@@ -263,7 +242,6 @@ function helpText(): string {
     '',
     "💳 To'lov: tarifni tanlang → kartaga o'tkazing → chek rasmini shu yerga yuboring. Admin tekshirgach Super o'zi yoqiladi.",
     '',
-    `📸 Instagram: <a href="https://www.instagram.com/voila_ai.uz/">@voila_ai.uz</a> — Reels, darslar va yangiliklar`,
   ].join('\n');
 }
 
@@ -307,7 +285,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     const chat = chatOfUser(userId);
     if (!chat) return;
     const text = approve
-      ? `🎉 <b>To'lov tasdiqlandi!</b>\n💎 Super faollashdi — ${esc(meText(userId).split('\n').slice(2).join(' '))}\n\nIlovani oching: Vivi AI, Gemini Live va cheksiz baliqcha endi siz uchun ochiq!`
+      ? `🎉 <b>To'lov tasdiqlandi!</b>\n💎 Super faollashdi — ${esc(meText(userId).split('\n').slice(2).join(' '))}\n\nIlovani oching: AI ustoz va barcha Super imkoniyatlari endi siz uchun ochiq!`
       : "❌ Chek tasdiqlanmadi. Summa yoki chek noto'g'ri bo'lishi mumkin. Savol bo'lsa shu yerga yozing.";
     const extra = { reply_markup: approve ? { inline_keyboard: [[{ text: '📱 Ilovani ochish', url: appUrl() }]] } : mainKb() };
     if (!approve) return void (await send(chat, text, extra).catch(() => {}));
@@ -575,9 +553,9 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
     const me = (await tg('getMe', {}).catch(() => null)) as { username?: string } | null;
     if (me?.username) username = me.username;
     const url = appUrl();
-    await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Voilà App 🚀', web_app: { url } } }).catch(() => {});
-    await tg('setMyShortDescription', { short_description: "Voilà! — fransuz tilini o'yin tariqasida o'rganing 🇫🇷 A1→C2. Vivi AI ustoz — Super'da 🐱" }).catch(() => {});
-    await tg('setMyDescription', { description: "🇫🇷 Voilà! — fransuz tilini o'zbek tilida o'rganing.\n\n🗺 O'yin tariqasida darslar A1→C2 — bepul\n🏆 Haftalik turnir va kunlik seriya\n🐱 Vivi AI va Gemini Live — Super obunada\n💎 Super: 1 hafta, 1 oy yoki 3 oy — Payme, Click, karta yoki Visa\n📸 Instagram: @voila_ai.uz\n\nBoshlash uchun «Start» ni bosing 👇" }).catch(() => {});
+    await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Safar AI 🚀', web_app: { url } } }).catch(() => {});
+    await tg('setMyShortDescription', { short_description: "Safar AI — chet elda ishlash uchun tillar o'zbek tilida: nemis, ingliz, rus, polyak, yapon, fransuz. AI ustoz va migrant markazi." }).catch(() => {});
+    await tg('setMyDescription', { description: "🧭 Safar AI — chet elda ishlash va yashash uchun tillar, o'zbek tilida.\n\n🇩🇪 🇬🇧 🇷🇺 🇵🇱 🇯🇵 🇫🇷 Darslar A1→C2 — bepul\n🗣 AI ustoz bilan gaplashish va ish suhbati mashqi\n📄 Hujjat yordamchisi: rasmiy xat tarjimasi va muddati\n🔍 Ish e'loni va shartnomani firibgarlikka tekshirish\n🎓 Goethe, IELTS, JLPT, JFT-Basic, polyak B1 tayyorlov\n\nBoshlash uchun «Start» ni bosing 👇" }).catch(() => {});
     await tg('setMyCommands', { commands: [{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }] }).catch(() => {});
     // Admin chatida qo'shimcha /stats buyrug'i va doimiy «📊 Statistika» tugmasi (boshqalar ko'rmaydi).
     for (const chat of adminChats()) {
