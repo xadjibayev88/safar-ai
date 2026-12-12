@@ -72,6 +72,14 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   return (
     <div className="page">
       <h1 className="page-title">So'zlar</h1>
+      <a className="ph-entry" href="#/help">
+        <span className="ph-entry-ic" aria-hidden="true">🧭</span>
+        <span>
+          <b>Migrant markazi</b>
+          <small>Hujjat tarjimasi, ish e'loni tekshiruvi, imtihonlar, mamlakat va kasb so'zlari</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </a>
       <a className="ph-entry" href="#/phrases">
         <span className="ph-entry-ic" aria-hidden="true">🆘</span>
         <span>

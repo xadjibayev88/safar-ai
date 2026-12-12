@@ -60,7 +60,7 @@ export function chatBody(prompt: AiPrompt, model: string): Record<string, unknow
     // Tejash: Claude'ga faqat oxirgi CLAUDE_HISTORY_TURNS ta xabar (joriy xabar bilan) yuboriladi.
     ...prompt.contents.slice(-CLAUDE_HISTORY_TURNS).map((c) => ({
       role: c.role === 'model' ? 'assistant' : 'user',
-      content: c.parts.map((p) => p.text).join('\n'),
+      content: c.parts.map((p) => ('text' in p ? p.text : '[rasm]')).join('\n'),
     })),
   ];
   const maxTokens = typeof gc.maxOutputTokens === 'number' ? gc.maxOutputTokens : 1024;

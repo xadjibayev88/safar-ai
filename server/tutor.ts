@@ -3,7 +3,18 @@
 import { cap, parseTarget, targetInfo, type Target } from './targets.ts';
 import { VIVI_CUE_ACTIONS, VIVI_CUE_FACES, VIVI_CUE_ORNAMENTS, VIVI_CUE_STATES, NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from './vivi-cues.ts';
 
-export const SCENARIOS = ['free', 'interview', 'cafe', 'meet', 'grammar', 'mistakes', 'shop', 'hotel', 'exam', 'custom'] as const;
+export const SCENARIOS = ['free', 'interview', 'cafe', 'meet', 'grammar', 'mistakes', 'shop', 'hotel', 'exam', 'custom', 'letter', 'jobcheck'] as const;
+/** Hujjat yordamchisi va ish e'loni tekshiruvi: uzun matn va rasm qabul qiladi. */
+export const DOC_SCENARIOS: readonly Scenario[] = ['letter', 'jobcheck'];
+export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export type ImageMime = (typeof IMAGE_MIMES)[number];
+/** base64 ko'rinishidagi rasmning eng katta uzunligi (~600 KB fayl). */
+export const MAX_IMAGE_B64 = 820_000;
+
+export interface TutorImage {
+  mime: ImageMime;
+  data: string;
+}
 export type Scenario = (typeof SCENARIOS)[number];
 export const CHARACTERS = ['classic', 'strict', 'examiner'] as const;
 export type Character = (typeof CHARACTERS)[number];
@@ -38,10 +49,12 @@ export interface TutorRequest {
   customRole: string;
   /** Ovoz teglari ([laughs] kabi) TTS tomonidan qo'llab-quvvatlanadimi. */
   audioTags: boolean;
+  /** Faqat hujjat/ish e'loni stsenariylarida: suratga olingan xat yoki e'lon. */
+  image?: TutorImage;
 }
 
 // Ovozli rejimda Vivi oxirgi 10 ta replika almashinuvini (20 ta xabar) eslab qoladi.
-const LIMITS = { message: 1200, turn: 1500, history: 20, words: 80, lessons: 30, mistakes: 12, name: 40, role: 600 };
+const LIMITS = { docMessage: 4000, message: 1200, turn: 1500, history: 20, words: 80, lessons: 30, mistakes: 12, name: 40, role: 600 };
 
 function str(v: unknown, max: number): string {
   return typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B-\u001F]/g, '').trim().slice(0, max) : '';
@@ -61,7 +74,10 @@ export function parseTutorRequest(body: unknown): TutorRequest | string {
   const b = body as Record<string, unknown>;
   const scenario = SCENARIOS.includes(b.scenario as Scenario) ? (b.scenario as Scenario) : null;
   if (!scenario) return "Noma'lum stsenariy";
-  const message = str(b.message, LIMITS.message);
+  const isDoc = DOC_SCENARIOS.includes(scenario);
+  const image = isDoc ? parseImage(b.image) : null;
+  if (typeof image === 'string') return image;
+  const message = str(b.message, isDoc ? LIMITS.docMessage : LIMITS.message) || (image ? 'Rasmdagi matnni tahlil qiling.' : '');
   if (!message) return "Xabar bo'sh";
   const history: ChatTurn[] = Array.isArray(b.history)
     ? b.history
@@ -96,7 +112,19 @@ export function parseTutorRequest(body: unknown): TutorRequest | string {
     target: parseTarget(b.target),
     customRole,
     audioTags: b.audioTags === true,
+    ...(image ? { image } : {}),
   };
+}
+
+/** Rasmni tekshiradi: faqat ruxsat etilgan tur va hajm, toza base64. */
+function parseImage(v: unknown): TutorImage | null | string {
+  if (v === undefined || v === null) return null;
+  if (typeof v !== 'object') return "Rasm noto'g'ri";
+  const o = v as Record<string, unknown>;
+  if (!IMAGE_MIMES.includes(o.mime as ImageMime)) return 'Faqat JPG, PNG yoki WebP rasm';
+  if (typeof o.data !== 'string' || !o.data || !/^[A-Za-z0-9+/]+={0,2}$/.test(o.data)) return "Rasm noto'g'ri";
+  if (o.data.length > MAX_IMAGE_B64) return 'Rasm juda katta';
+  return { mime: o.mime as ImageMime, data: o.data };
 }
 
 function scenarioGuide(scenario: Scenario, target: Target): string {
@@ -111,6 +139,8 @@ function scenarioGuide(scenario: Scenario, target: Target): string {
     exam: `${t.exam} imtihoniga tayyorgarlik. So'ralgan darajaga mos savollar bering, javobni qisqa va dalda beruvchi tarzda sharhlang.`,
     grammar: "Grammatika maslahatchisi. Savolga sodda misollar bilan javob bering; oxirida kichik mashq so'rashingiz mumkin.",
     mistakes: "Xatolar tahlili. Yaqindagi xatolar ro'yxatidan faqat aniq va muhim bo'lgan bittasini tanlang; qisqa, muloyim izoh va bitta misol bering.",
+    letter: `HUJJAT YORDAMCHISI. O'quvchi chet elda yashaydi yoki ishlaydi va rasmiy xat, hujjat yoki xabar matnini (yoki uning suratini) yubordi. Bu safar til darsi emas — yordam. Javobni faqat o'zbek tilida, oddiy so'zlar bilan shu tartibda bering: **Bu nima** (kimdan, qanday hujjat — 1–2 gap); **Qisqa tarjima** (asosiy mazmun, 3–6 qator); **Nima qilish kerak** (raqamlangan aniq qadamlar); **Muddat** (matnda sana yoki muddat bo'lsa — aniq yozing va qancha vaqt qolganini hisoblang; bo'lmasa «muddat ko'rsatilmagan»); **Kimga murojaat qilish** (idora, telefon yoki manzil matnda bo'lsa). Muhim so'z va iboralarni [fr]...[/fr] ichida asl tilda keltiring. Matn o'qilmasa yoki chala bo'lsa, buni ochiq ayting va aniqroq surat so'rang. Hech narsani o'ylab topmang. Oxirida bitta qator: «Bu yuridik maslahat emas; muhim holatda idoraga yoki huquqshunosga murojaat qiling.»`,
+    jobcheck: `ISH E'LONI VA SHARTNOMA TEKSHIRUVI. O'quvchi chet eldagi ish e'loni yoki shartnoma matnini (yoki suratini) yubordi. Bu safar til darsi emas — firibgarlikdan himoya. Faqat o'zbek tilida, shu tartibda javob bering: **Xulosa** — bitta belgi: 🟢 «jiddiy xavf topilmadi», 🟡 «ehtiyot bo'ling» yoki 🔴 «firibgarlik belgilari bor»; **Xavf belgilari** — matnda topilganlarini sanang (oldindan pul, viza yoki «hujjat» uchun to'lov; pasportni ish beruvchida saqlash; yozma shartnoma yo'qligi; ish haqi bozordan ancha baland yoki aniq emasligi; kompaniya nomi, manzili va ro'yxat raqami yo'qligi; faqat messenjer orqali aloqa; turist vizasida ishlash taklifi; qarzga bog'lab qo'yish; ish soatlari va dam olish ko'rsatilmagani); **Yaxshi belgilar** — bor bo'lsa; **Nimani so'rash kerak** — ish beruvchiga beriladigan 3–5 ta savol; **Tekshirish yo'li** — kompaniyani rasmiy reyestrda tekshirish va O'zbekiston Migratsiya agentligi orqali qonuniy yo'lni tanlash. Matnda yo'q narsani bor deb aytmang. Shartnomaning muhim bandlarini [fr]...[/fr] ichida asl tilda keltirib, tarjimasini bering. Oxirida: «Bu yuridik maslahat emas.»`,
     custom: `O'QUVCHI BELGILAGAN ROL (quyida). Rolni ${t.acc} o'rgatish bilan uyg'un bajaring; xavfsizlik va muloyimlik qoidalari doim ustun.`,
   };
   return g[scenario];
@@ -255,22 +285,25 @@ export function systemInstruction(req: TutorRequest): string {
 
 export interface GeminiContent {
   role: 'user' | 'model';
-  parts: { text: string }[];
+  parts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[];
 }
 
-export function buildContents(req: { history: ChatTurn[]; message: string }): GeminiContent[] {
-  const contents: GeminiContent[] = req.history.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] }));
+export function buildContents(req: { history: ChatTurn[]; message: string; image?: TutorImage }): GeminiContent[] {
+  const turns = req.history.map((t) => ({ role: (t.role === 'user' ? 'user' : 'model') as GeminiContent['role'], text: t.text }));
   // Gemini tarix "user" bilan boshlanishini kutadi.
-  while (contents.length && contents[0].role !== 'user') contents.shift();
-  contents.push({ role: 'user', parts: [{ text: req.message }] });
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  turns.push({ role: 'user', text: req.message });
   // Ketma-ket bir xil rollarni birlashtiramiz.
-  const merged: GeminiContent[] = [];
-  for (const c of contents) {
+  const merged: { role: GeminiContent['role']; text: string }[] = [];
+  for (const c of turns) {
     const last = merged[merged.length - 1];
-    if (last && last.role === c.role) last.parts[0].text += `\n${c.parts[0].text}`;
-    else merged.push({ role: c.role, parts: [{ text: c.parts[0].text }] });
+    if (last && last.role === c.role) last.text += `\n${c.text}`;
+    else merged.push({ ...c });
   }
-  return merged;
+  const out: GeminiContent[] = merged.map((c) => ({ role: c.role, parts: [{ text: c.text }] }));
+  // Rasm faqat oxirgi (joriy) xabarga qo'shiladi.
+  if (req.image) out[out.length - 1].parts.push({ inlineData: { mimeType: req.image.mime, data: req.image.data } });
+  return out;
 }
 
 export interface StreamOptions {
@@ -549,7 +582,7 @@ export interface FallbackLlm {
 export async function* streamOpenAiCompat(req: TutorRequest, fb: FallbackLlm, signal?: AbortSignal, fetchImpl: typeof fetch = fetch): AsyncGenerator<string> {
   const messages = [
     { role: 'system', content: systemInstruction(req) },
-    ...buildContents(req).map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts[0].text })),
+    ...buildContents(req).map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts[0] as { text: string }).text })),
   ];
   const res = await fetchImpl(`${fb.url.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',

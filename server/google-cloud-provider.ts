@@ -7,6 +7,7 @@ import {
   type SynthesisResult,
   type TranscriptionRequest,
   type TranscriptionResult,
+  isImagePart,
 } from './ai-provider.ts';
 
 export const GOOGLE_CLOUD_PLATFORM_SCOPE = 'https://www.googleapis.com/auth/cloud-platform' as const;
@@ -204,8 +205,9 @@ function promptPayload(prompt: AiPrompt, jsonMode: boolean): JsonRecord {
       throw new AiProviderError('provider_unavailable');
     }
     const parts = (rawParts as AiPrompt['contents'][number]['parts']).map((part) => {
-      if (!part || typeof part.text !== 'string') throw new AiProviderError('provider_unavailable');
-      return { text: part.text };
+      if (part && isImagePart(part)) return { inlineData: { mimeType: part.inlineData.mimeType, data: part.inlineData.data } };
+      if (!part || typeof (part as { text?: unknown }).text !== 'string') throw new AiProviderError('provider_unavailable');
+      return { text: (part as { text: string }).text };
     });
     return { role: content.role, parts };
   });

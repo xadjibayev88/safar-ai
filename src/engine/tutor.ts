@@ -7,6 +7,12 @@ import { targetLang } from '../langs';
 import { ROLES } from '../data/characters';
 
 export type Scenario = 'free' | 'interview' | 'cafe' | 'meet' | 'grammar' | 'mistakes';
+/** Migrant markazidagi AI yordamchilar (alohida ekranda, suhbat sahnalari ro'yxatida emas). */
+export type HelperScenario = 'exam' | 'letter' | 'jobcheck';
+export interface TutorImage {
+  mime: 'image/jpeg' | 'image/png' | 'image/webp';
+  data: string;
+}
 
 export interface ChatMessage {
   id: string;
@@ -102,7 +108,7 @@ export const TUTOR_RETRY_DELAY_MS = 1200;
 
 /** /api/tutor ga so'rov yuboradi va matn bo'laklarini onDelta orqali uzatadi. */
 export async function askTutor(
-  payload: { scenario: Scenario; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string },
+  payload: { scenario: Scenario | HelperScenario; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string; image?: TutorImage },
   onDelta: (text: string) => void,
   signal?: AbortSignal,
   onCue?: (cue: ViviCue) => void,

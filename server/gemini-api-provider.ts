@@ -2,12 +2,14 @@
 // (Gemini audio understanding) and speech synthesis (Gemini TTS). The key stays on the server only.
 import {
   AiProviderError,
+  type AiPart,
   type AiPrompt,
   type AiProvider,
   type SynthesisRequest,
   type SynthesisResult,
   type TranscriptionRequest,
   type TranscriptionResult,
+  isImagePart,
 } from './ai-provider.ts';
 import { pcmToWav } from './google-cloud-provider.ts';
 import type { AiKeyProblemDetail } from './ai-alerts.ts';
@@ -82,7 +84,7 @@ function promptBody(prompt: AiPrompt): Record<string, unknown> {
   if (!generationConfig.thinkingConfig) generationConfig.thinkingConfig = { thinkingLevel: 'minimal' };
   return {
     ...(prompt.systemInstruction ? { systemInstruction: { parts: [{ text: prompt.systemInstruction }] } } : {}),
-    contents: prompt.contents.map((c) => ({ role: c.role, parts: c.parts.map((part: { readonly text: string }) => ({ text: part.text })) })),
+    contents: prompt.contents.map((c) => ({ role: c.role, parts: c.parts.map((part: AiPart) => (isImagePart(part) ? { inlineData: { mimeType: part.inlineData.mimeType, data: part.inlineData.data } } : { text: part.text })) })),
     generationConfig,
     ...(prompt.safetySettings ? { safetySettings: prompt.safetySettings } : {}),
   };

@@ -28,8 +28,13 @@ o'rganiladi va o'z dizayn va kodimiz bilan qayta quriladi — kod va kontent 100
 3. **Yangi dizayn va brend:** Safar AI logosi, ranglar, maskot, asosiy ekranlar; investor demo sifati.
 4. **Kurslar (A1–C2 tayyor, 2026-12-12):** 23 mavzu × 2 dars (B1–C2: ishda muloqot, mehnat huquqlari, oila va maktab, malaka, rasmiy xatlar, yangiliklar, muzokara, huquq va idoralar, iboralar, notiqlik; `course-<til>-b.ts`), `src/data/course-build.ts` orqali; yapon kana bilan, ostida avtomatik romaji (`src/engine/romaji.ts`), javob romaji bilan ham qabul qilinadi. Keyingisi: imtihon modullari (Goethe, IELTS, JLPT, TRKI). nemis → ingliz → rus → polyak → yapon. Har biri A1–A2, mavzular: ish suhbati, xavfsizlik, hujjatlar,
    shifokor, uy-joy, transport, pul o'tkazmalari. Har bir dars tekshiruvdan o'tadi.
-5. **Migrantlar uchun maxsus:** imtihonga tayyorlov (Goethe A1/B1, IELTS Life Skills, JLPT N5, JFT-Basic), ish suhbati
-   simulyatori, «hujjatlar yo'riqnomasi».
+5. **Migrant markazi (tayyor, 2026-12-12):** «So'zlar» → «Migrant markazi» (`src/screens/Helper.tsx`):
+   hujjat yordamchisi (xat matni yoki surati → o'zbekcha tarjima, qadamlar, muddat; `letter` stsenariysi, rasm Gemini'ga
+   `inlineData` bo'lib boradi), ish e'loni/shartnoma tekshiruvi (`jobcheck`, 🟢🟡🔴 xulosa + internetsiz 7 ta xavf belgisi),
+   imtihonlar (Goethe/telc/ÖSD, IELTS, TCF/TEF/DELF, migrant imtihoni/TRKI, JLPT/JFT-Basic, polyak B1 — AI bilan mashq),
+   12 mamlakat yo'riqnomasi (ro'yxat, bank, sug'urta, soliq raqami; `src/data/migrant-guide.ts`) va 5 kasb lug'ati
+   (`src/data/jobs-vocab.ts`). Yo'riqnoma faktlari investor demosidan oldin fact-checker bilan tekshirilishi kerak.
+   Keyingi: pul o'tkazish (litsenziyali hamkor orqali) va aviachipta (hamkorlik dasturi orqali).
 6. **Investor paketi:** pitch-deck, demo video, asosiy ko'rsatkichlar.
 
 Manbalar: gazeta.uz (2026-08-18), techcrunch.com (Praktika, 2024-05-22), blog.duolingo.com (Video Call),

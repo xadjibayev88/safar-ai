@@ -38,9 +38,20 @@ export interface AiTextPart {
   readonly text: string;
 }
 
+/** Rasm bo'lagi (hujjat yordamchisi): faqat Gemini provayderlari qabul qiladi. */
+export interface AiImagePart {
+  readonly inlineData: { readonly mimeType: string; readonly data: string };
+}
+
+export type AiPart = AiTextPart | AiImagePart;
+
+export function isImagePart(part: AiPart): part is AiImagePart {
+  return typeof (part as AiImagePart).inlineData === 'object' && (part as AiImagePart).inlineData !== null;
+}
+
 export interface AiContent {
   readonly role: 'user' | 'model';
-  readonly parts: readonly AiTextPart[];
+  readonly parts: readonly AiPart[];
 }
 
 export interface AiPrompt {

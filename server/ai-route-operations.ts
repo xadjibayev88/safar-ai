@@ -78,7 +78,9 @@ function tutorPrompt(request: TutorRequest): AiPrompt {
     systemInstruction: systemInstruction(request),
     contents: Object.freeze(buildContents(request).map((item) => Object.freeze({
       role: item.role,
-      parts: Object.freeze(item.parts.map((part) => Object.freeze({ text: part.text }))),
+      parts: Object.freeze(item.parts.map((part) => Object.freeze('inlineData' in part
+        ? { inlineData: Object.freeze({ mimeType: part.inlineData.mimeType, data: part.inlineData.data }) }
+        : { text: part.text }))),
     }))),
     generationConfig: Object.freeze(generationConfig),
     safetySettings: SAFETY,
@@ -124,14 +126,15 @@ const disabledLiveOperation: AiRouteOperation = Object.freeze({
  */
 export function createAiRouteOperations(options: { readonly geminiAudioHints?: boolean } = {}): Readonly<Record<AiRouteKey, AiRouteOperation>> {
   const tutor = operation<TutorRequest>({
-    maxBodyBytes: 64 * 1024,
+    // Hujjat yordamchisi rasm yuborishi mumkin (~600 KB gacha); oddiy suhbat baribir kichik.
+    maxBodyBytes: 900 * 1024,
     parse: parseTutorRequest,
     minimize: tutorPrompt,
     estimateUsage: (input) => withUsage(
       textLength(input.message) + input.history.reduce((sum, turn) => sum + textLength(turn.text), 0)
         + input.context.words.reduce((sum, word) => sum + textLength(word), 0)
         + input.context.mistakes.reduce((sum, mistake) => sum + textLength(mistake), 0)
-        + textLength(input.context.memory) + 900,
+        + textLength(input.context.memory) + 900 + (input.image ? 1800 : 0),
     ),
     formatResult: (result) => {
       try {

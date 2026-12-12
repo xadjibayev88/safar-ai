@@ -53,8 +53,8 @@ describe('prompt', () => {
     const c = buildContents(r);
     expect(c[0].role).toBe('user');
     expect(c.map((x) => x.role)).toEqual(['user', 'model', 'user']);
-    expect(c[0].parts[0].text).toBe('a\nb');
-    expect(c.at(-1)!.parts[0].text).toBe('Salom!');
+    expect((c[0].parts[0] as { text: string }).text).toBe('a\nb');
+    expect((c.at(-1)!.parts[0] as { text: string }).text).toBe('Salom!');
   });
 });
 
@@ -373,5 +373,44 @@ describe('Safar AI: maqsad tili har so\'rovda', () => {
 
   it("[fr] tegi barcha tillar uchun bir xil qoladi", () => {
     for (const t of ['de', 'en', 'ru', 'ja', 'pl', 'fr']) expect(sys(t)).toContain('[fr]');
+  });
+});
+
+describe('hujjat yordamchisi va ish e\'loni tekshiruvi', () => {
+  const img = { mime: 'image/jpeg', data: 'QUJDRA==' };
+
+  it('accepts long letters and a photo only in document scenarios', () => {
+    const long = 'Sehr geehrter Herr Karimov, '.repeat(100);
+    const r = parseTutorRequest({ ...base, scenario: 'letter', message: long, image: img }) as TutorRequest;
+    expect(r.message.length).toBeGreaterThan(1200);
+    expect(r.image).toEqual(img);
+    const free = parseTutorRequest({ ...base, message: long, image: img }) as TutorRequest;
+    expect(free.message.length).toBe(1200);
+    expect(free.image).toBeUndefined();
+  });
+
+  it('allows a photo without text', () => {
+    const r = parseTutorRequest({ ...base, scenario: 'jobcheck', message: '', image: img }) as TutorRequest;
+    expect(r.message).toBe('Rasmdagi matnni tahlil qiling.');
+  });
+
+  it('rejects bad or oversized images', () => {
+    expect(parseTutorRequest({ ...base, scenario: 'letter', image: { mime: 'image/gif', data: 'QUJD' } })).toBe('Faqat JPG, PNG yoki WebP rasm');
+    expect(parseTutorRequest({ ...base, scenario: 'letter', image: { mime: 'image/png', data: 'not base64!' } })).toBe("Rasm noto'g'ri");
+    expect(parseTutorRequest({ ...base, scenario: 'letter', image: { mime: 'image/png', data: 'A'.repeat(900_000) } })).toBe('Rasm juda katta');
+  });
+
+  it('attaches the photo to the last user turn', () => {
+    const r = parseTutorRequest({ ...base, scenario: 'letter', image: img }) as TutorRequest;
+    const c = buildContents(r);
+    expect(c.at(-1)!.parts[1]).toEqual({ inlineData: { mimeType: 'image/jpeg', data: 'QUJDRA==' } });
+  });
+
+  it('gives each document scenario its own instructions in Uzbek', () => {
+    const letter = systemInstruction(parseTutorRequest({ ...base, scenario: 'letter' }) as TutorRequest);
+    expect(letter).toContain('HUJJAT YORDAMCHISI');
+    expect(letter).toContain('Muddat');
+    const job = systemInstruction(parseTutorRequest({ ...base, scenario: 'jobcheck' }) as TutorRequest);
+    expect(job).toContain('pasportni ish beruvchida saqlash');
   });
 });

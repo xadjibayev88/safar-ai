@@ -629,3 +629,30 @@ html[data-lang='en'] .ph-docs li > svg { color: var(--c-on); }
 
 /* «Hozirgi darsga» tugmasi: tekis, til rangida (binafsha gradientsiz). */
 html .lmap-down { background: var(--c-main) !important; color: var(--c-on, #fff) !important; box-shadow: none !important; background-image: none !important; }
+
+/* ===== Migrant markazi (Helper) ===== */
+.hp-desk { display: flex; flex-direction: column; gap: 10px; }
+.hp-intro { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.hp-starter { align-self: flex-start; }
+.hp-thread { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+.hp-msg { padding: 10px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hp-msg.user { align-self: flex-end; max-width: 88%; background: var(--c-main); color: var(--c-on, #fff); }
+.hp-msg.tutor { align-self: stretch; background: var(--bg, #F4F5F7); border: 1px solid var(--line); color: var(--text); }
+.hp-msg.err { border-color: #E0525E; color: #B3263A; }
+.hp-typing { color: var(--muted); }
+.hp-input { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--text); font: inherit; font-size: 15px; }
+.hp-input:focus { outline: 2px solid var(--c-main); outline-offset: 1px; }
+.hp-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.hp-photo { position: relative; align-self: flex-start; }
+.hp-photo img { display: block; max-width: 160px; max-height: 160px; border-radius: 12px; border: 1px solid var(--line); object-fit: cover; }
+.hp-photo-x { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.hp-note { margin: 0; font-size: 13px; color: #B3263A; }
+.hp-legal { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.hp-exam { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.hp-exam h2 { margin: 0; }
+.hp-exam p { margin: 0; font-size: 14px; line-height: 1.45; }
+.hp-level { font-weight: 700; color: var(--c-main); }
+.hp-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hp-steps .ph-card { margin: 0; }
+.hp-steps h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
+.hp-steps p { margin: 0; font-size: 14px; line-height: 1.5; }
