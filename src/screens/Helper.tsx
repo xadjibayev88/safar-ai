@@ -13,12 +13,12 @@ import { COUNTRY_GUIDES, EXAMS, GUIDE_TITLES, JOB_RED_FLAGS, type GuideStep } fr
 
 type Section = 'letter' | 'jobcheck' | 'exam' | 'country' | 'words';
 
-const SECTIONS: readonly { id: Section; title: string; icon: string }[] = [
-  { id: 'letter', title: 'Hujjat', icon: '📄' },
-  { id: 'jobcheck', title: "Ish e'loni", icon: '🔍' },
-  { id: 'exam', title: 'Imtihon', icon: '🎓' },
-  { id: 'country', title: 'Mamlakat', icon: '🏠' },
-  { id: 'words', title: "Kasb so'zlari", icon: '🧰' },
+const SECTIONS: readonly { id: Section; title: string }[] = [
+  { id: 'letter', title: 'Hujjat' },
+  { id: 'jobcheck', title: "Ish e'loni" },
+  { id: 'exam', title: 'Imtihon' },
+  { id: 'country', title: 'Mamlakat' },
+  { id: 'words', title: "Kasb so'zlari" },
 ];
 
 export function Helper() {
@@ -32,7 +32,7 @@ export function Helper() {
       <div className="plan-chips ph-topics" role="tablist" aria-label="Bo'limlar">
         {SECTIONS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={section === x.id} className={`plan-chip ${section === x.id ? 'on' : ''}`} onClick={() => setSection(x.id)}>
-            {x.icon} {x.title}
+            {x.title}
           </button>
         ))}
       </div>
@@ -185,7 +185,7 @@ function AiDesk({ scenario, intro, placeholder, photo = false, starter }: { scen
           <>
             <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
             <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
-              📷 Suratga olish
+              Suratga olish
             </button>
           </>
         )}
@@ -207,7 +207,7 @@ function AiDesk({ scenario, intro, placeholder, photo = false, starter }: { scen
 function RedFlags() {
   return (
     <section className="ph-card">
-      <h2>7 ta xavf belgisi</h2>
+      <h2>Xavf belgilari</h2>
       <ul className="ph-docs">
         {JOB_RED_FLAGS.map((f) => (
           <li key={f.title}>
@@ -281,9 +281,7 @@ function CountryGuide() {
       <ol className="hp-steps">
         {(Object.keys(GUIDE_TITLES) as GuideStep['id'][]).map((id) => (
           <li key={id} className="ph-card">
-            <h2>
-              <span aria-hidden="true">{GUIDE_TITLES[id].icon}</span> {GUIDE_TITLES[id].title}
-            </h2>
+            <h2>{GUIDE_TITLES[id].title}</h2>
             <p>{guide[id]}</p>
           </li>
         ))}
@@ -302,7 +300,7 @@ function JobWords() {
       <div className="plan-chips ph-topics" role="tablist" aria-label="Kasblar">
         {JOB_FIELDS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={field === x.id} className={`plan-chip ${field === x.id ? 'on' : ''}`} onClick={() => setField(x.id)}>
-            {x.icon} {x.title}
+            {x.title}
           </button>
         ))}
       </div>

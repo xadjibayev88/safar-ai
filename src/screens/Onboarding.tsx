@@ -127,7 +127,7 @@ export function Onboarding() {
           <LangPick />
           <Mascot mood="cheer" size={200} className="bounce-in" />
           <h1 className="brand">Safar AI</h1>
-          <p className="lead">{targetMeta().name}ni o'zbek tilida — bepul, qiziqarli va samarali.</p>
+          <p className="lead">{targetMeta().name} — chet elda ishlash va yashash uchun, o'zbek tilida</p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak(targetMeta().welcome); setStep(1); }}>
             Boshlash
           </button>

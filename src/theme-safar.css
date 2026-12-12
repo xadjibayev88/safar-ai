@@ -656,3 +656,64 @@ html .lmap-down { background: var(--c-main) !important; color: var(--c-on, #fff)
 .hp-steps .ph-card { margin: 0; }
 .hp-steps h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
 .hp-steps p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* =====================================================================
+   Sayqal qatlami (2026-12-12, egasi: «D'ni sayqallash»).
+   Bitta qoida to'plami: jim interfeys, bitta urg'u rangi (--c-main), 4px to'r,
+   bosh harfli yorliqlar yo'q, emoji o'rniga chiziqli ikonkalar, cheksiz «miltillash» yo'q.
+   ===================================================================== */
+
+/* Matn: hamma joyda oddiy registr, kichik yorliqlarda kenglik yo'q */
+body *:not(input):not(textarea) { text-transform: none !important; }
+small, .section-title, .lunit-text small, .plan-head small, .pr-hero-text small, .tline b, .ex-badge, .vh-sub, .lg-level, .gbub-head small { letter-spacing: 0 !important; }
+.lunit-text small, .plan-head small, .pr-hero-text small { font-weight: 600 !important; font-size: 12.5px !important; }
+.section-title { font-weight: 600 !important; }
+h1, h2, h3, .page-title { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Kirish ekrani paneli: binafsha gradient va dog'lar o'rniga til rangi, tekis */
+.authx-panel { background: var(--c-main) !important; background-image: none !important; color: var(--c-on, #fff) !important; box-shadow: none !important; }
+.authx-blob { display: none !important; }
+.authx-vivi { filter: none !important; }
+.authx-close { border-color: color-mix(in srgb, var(--c-on, #fff) 40%, transparent) !important; background: transparent !important; color: var(--c-on, #fff) !important; }
+.authx-ghost { border-color: var(--c-on, #fff) !important; color: var(--c-on, #fff) !important; background: transparent !important; font-weight: 600 !important; letter-spacing: 0 !important; border-radius: 12px !important; }
+.authx-inner h1, .authx-inner h2 { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--text) !important; }
+
+/* Statistika: rangli kartalar o'rniga oq kartalar, ikonkalar jim rangda */
+.pf-stats .pf-stat:nth-child(n) { background: var(--surface) !important; border: 1px solid var(--line) !important; color: var(--text) !important; border-radius: 16px; }
+.pf-stat svg, .pf-stat .ic { color: var(--muted) !important; }
+.pf-stat svg [fill^='url'], .pf-stat svg [stroke^='url'] { fill: none !important; stroke: currentColor !important; }
+.pf-stat b { font-variant-numeric: tabular-nums; }
+
+/* Bitta urg'u: Super belgisi va nishonlar jim, sarlavha ostida emas */
+.vpay-badge { background: var(--surface-2) !important; color: var(--text) !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+.vpay-perks li span { background: var(--surface-2) !important; color: var(--muted) !important; }
+.vpay-wave i { animation: none !important; }
+
+/* Harakat: sababsiz cheksiz animatsiyalar o'chadi (tirik holatlar — mikrofon, «yozmoqda» — qoladi) */
+.mascot-happy, .st-chest.active .st-dot, .stat.boost, .quest.done .quest-claim, .flame-big { animation: none !important; }
+.station.next .st-dot, .lnode.current, .lnode.next { box-shadow: none !important; }
+
+/* Ikonka qutilari: bir xil o'lcham va rang */
+.ph-entry-ic { color: var(--c-main); }
+html[data-lang='en'] .ph-entry-ic { color: var(--c-on); }
+.ph-entry-ic svg [fill^='url'], .ph-entry-ic svg [stroke^='url'] { fill: none !important; stroke: currentColor !important; }
+
+/* Tugmalar: bitta burchak radiusi (12px), sahifa orqaga tugmasi yengil matn */
+.btn, .btn-lg { border-radius: 12px; }
+.page-back { border: none !important; background: transparent !important; padding: 8px 0 !important; color: var(--muted) !important; font-weight: 600; }
+.plan-chip { border-radius: 10px !important; }
+
+/* Ikonkalar: bitta to'plam, bitta rang — gradient bo'yoqlar matn rangiga o'tadi */
+svg.ic [fill^='url'] { fill: currentColor !important; fill-opacity: .14; }
+svg.ic [stroke^='url'] { stroke: currentColor !important; }
+.ph-note svg.ic, .vpay-perks svg.ic, .pf-goal svg.ic { color: var(--muted); }
+
+/* Kirish formasi: tugma til rangida, tekis; havolalar jim */
+.authx-submit { background: var(--c-main) !important; background-image: none !important; color: var(--c-on, #fff) !important; box-shadow: none !important; border-radius: 12px !important; font-weight: 600 !important; }
+.authx-submit:disabled { opacity: .5; }
+.authx-legal a, .authx-legal button { color: var(--muted) !important; }
+.authx-inner input { border-radius: 12px !important; }
+
+/* Haftalik grafik: pushti miltillovchi nuqta o'rniga til rangi, harakatsiz */
+.pf-week [class*='dot'], .xp-chart [class*='dot'], .draw-line circle { animation: none !important; }
+.draw-line circle, .xp-chart circle { fill: var(--c-main) !important; stroke: var(--surface) !important; filter: none !important; }

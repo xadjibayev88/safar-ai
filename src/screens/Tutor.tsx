@@ -451,7 +451,7 @@ function ViviPaywall() {
     <div className="vpay">
       <div className="vpay-preview" aria-hidden="true">
         <div className="vpay-msg in">{targetMeta().welcome}</div>
-        <div className="vpay-msg out">Salom! Men Aliman 😊</div>
+        <div className="vpay-msg out">Salom, ismim Ali</div>
         <div className="vpay-msg in">{targetMeta().hello}</div>
         <div className="vpay-wave">
           {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 6) * 0.12}s` }} />)}
@@ -460,12 +460,12 @@ function ViviPaywall() {
       <div className="vpay-card">
         <div className="vpay-mascot">
           <Mascot mood="cheer" size={92} />
-          <span className="vpay-badge">SUPER</span>
+          <span className="vpay-badge">Super</span>
         </div>
         <h2>AI ustoz — Super a'zolari uchun</h2>
         <p className="muted">Ustoz bilan jonli ovozda va yozishib o'rganayotgan tilingizda gaplashish faqat Super obunada. Darslar esa bepul qoladi.</p>
         <ul className="vpay-perks">
-          <li><span><Ic name="bolt" size={20} /></span>Gemini Live — real vaqtda ovozli suhbat</li>
+          <li><span><Ic name="bolt" size={20} /></span>Ovozli suhbat — real vaqtda</li>
           <li><span><Ic name="chat" size={20} /></span>Cheksiz matnli suhbat va xatolar tahlili</li>
           <li><span><Ic name="brain" size={20} /></span>Ustoz sizni eslab qoladi va darajangizga moslashadi</li>
           <li><span><Ic name="globe" size={20} /></span>Tushuntirish o'z tilingizda</li>

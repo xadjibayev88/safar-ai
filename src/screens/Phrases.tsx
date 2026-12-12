@@ -23,11 +23,11 @@ export function Phrases() {
       <div className="plan-chips ph-topics" role="tablist" aria-label="Mavzular">
         {ESSENTIALS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={topic === x.id} className={`plan-chip ${topic === x.id ? 'on' : ''}`} onClick={() => setTopic(x.id)}>
-            {x.icon} {x.title}
+            {x.title}
           </button>
         ))}
         <button type="button" role="tab" aria-selected={topic === 'docs'} className={`plan-chip ${topic === 'docs' ? 'on' : ''}`} onClick={() => setTopic('docs')}>
-          📄 Hujjatlar
+          Hujjatlar
         </button>
       </div>
 
