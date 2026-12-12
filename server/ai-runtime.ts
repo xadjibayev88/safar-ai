@@ -2,10 +2,10 @@
 // the gated AI routes. Every value is explicit; anything missing keeps the provider unavailable.
 import type { AiPrompt, AiProvider, AiProviderName, SynthesisRequest, TranscriptionRequest } from './ai-provider.ts';
 import type { AiRouteKey } from './ai-routes.ts';
-import type { GoogleCloudProviderConfig } from './google-cloud-provider.ts';
+import { STT_DEFAULT_LOCATION, type GoogleCloudProviderConfig } from './google-cloud-provider.ts';
 import type { GeminiApiProviderConfig } from './gemini-api-provider.ts';
 
-/** Default Gemini TTS delivery note: warm, natural Tashkent Uzbek; French phrases in clear French. */
+/** Default Gemini TTS delivery note: warm, natural Tashkent Uzbek; target-language phrases in their native pronunciation. */
 /**
  * Ovoz uslubi ko'rsatmasi sukut bo'yicha YUBORILMAYDI: Gemini TTS uzun ko'rsatmani ham ovoz chiqarib o'qib
  * yuborardi (javobdan oldin 10–20 s inglizcha gap). Faqat VIVI_TTS_STYLE berilsa (va 'off' bo'lmasa) qo'shiladi.
@@ -16,7 +16,7 @@ function ttsStyle(env: NodeJS.ProcessEnv): string | undefined {
 }
 
 export const DEFAULT_TTS_STYLE =
-  "Read the following as Vivi, a warm, playful young tutor. Speak natural, fluent Tashkent Uzbek (Latin script) at a relaxed conversational pace with friendly intonation; pronounce any French words and sentences with clear native French pronunciation. Do not read this instruction aloud:";
+  "Read the following as Ustoz, a warm, friendly language tutor. Speak natural, fluent Tashkent Uzbek (Latin script) at a relaxed conversational pace with friendly intonation; pronounce any German, English, French, Russian, Japanese or Polish words and sentences with clear native pronunciation of that language. Do not read this instruction aloud:";
 
 function exactTrue(value: string | undefined): boolean {
   return value === 'true';
@@ -33,8 +33,13 @@ export function googleProviderConfigFromEnv(env: NodeJS.ProcessEnv): GoogleCloud
       model: env.VIVI_STT_MODEL ?? 'chirp_2',
       recognizer: env.VIVI_STT_RECOGNIZER ?? '_',
       locations: Object.freeze({
-        'uz-UZ': env.VIVI_STT_LOCATION_UZ ?? 'asia-southeast1',
-        'fr-FR': env.VIVI_STT_LOCATION_FR ?? 'europe-west4',
+        'uz-UZ': env.VIVI_STT_LOCATION_UZ ?? STT_DEFAULT_LOCATION['uz-UZ'],
+        'fr-FR': env.VIVI_STT_LOCATION_FR ?? STT_DEFAULT_LOCATION['fr-FR'],
+        'de-DE': env.VIVI_STT_LOCATION_DE ?? STT_DEFAULT_LOCATION['de-DE'],
+        'en-GB': env.VIVI_STT_LOCATION_EN ?? STT_DEFAULT_LOCATION['en-GB'],
+        'ru-RU': env.VIVI_STT_LOCATION_RU ?? STT_DEFAULT_LOCATION['ru-RU'],
+        'ja-JP': env.VIVI_STT_LOCATION_JA ?? STT_DEFAULT_LOCATION['ja-JP'],
+        'pl-PL': env.VIVI_STT_LOCATION_PL ?? STT_DEFAULT_LOCATION['pl-PL'],
       }),
       verified: exactTrue(env.VIVI_STT_VERIFIED),
     }),

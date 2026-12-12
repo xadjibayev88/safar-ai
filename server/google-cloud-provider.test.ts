@@ -247,6 +247,19 @@ describe('Google Cloud provider fake transport', () => {
     expect(String(fetchImpl.mock.calls[0][0])).toBe('https://europe-west4-speech.googleapis.com/v2/projects/voila-ai-project/locations/europe-west4/recognizers/_:recognize');
   });
 
+  it("Safar AI tillari: sozlangan GA mintaqasidan foydalanadi, boshqa mintaqani rad etadi", async () => {
+    const ok = jsonResponse({ results: [{ alternatives: [{ transcript: 'Hallo' }] }] });
+    const { provider, fetchImpl } = setup(ok, {
+      ...validConfig(),
+      speechToText: { ...validConfig().speechToText, locations: { 'de-DE': 'europe-west4', 'ja-JP': 'asia-southeast1' } },
+    });
+    await provider.transcribe({ audio: new Uint8Array([1, 2]), languageCode: 'de-DE' });
+    expect(String(fetchImpl.mock.calls[0][0])).toBe('https://europe-west4-speech.googleapis.com/v2/projects/voila-ai-project/locations/europe-west4/recognizers/_:recognize');
+    const bad = setup(ok, { ...validConfig(), speechToText: { ...validConfig().speechToText, locations: { 'pl-PL': 'us-east1' } } });
+    await expect(bad.provider.transcribe({ audio: new Uint8Array([1]), languageCode: 'pl-PL' })).rejects.toMatchObject({ code: 'provider_unavailable' });
+    expect(bad.fetchImpl).not.toHaveBeenCalled();
+  });
+
   it('rejects truncated headers and malformed RIFF/WAVE chunks', async () => {
     const invalidWavs = [
       Buffer.from('RIFF'),

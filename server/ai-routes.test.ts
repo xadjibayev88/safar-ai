@@ -415,12 +415,12 @@ describe('AI route consent/quota middleware', () => {
   it('forwards only STT audio bytes and an explicit provider language', async () => {
     const harness = createRouteHarness({ operations: createAiRouteOperations() });
     await invoke('POST /api/stt', harness, {
-      audio: 'SGVsbG8=', mime: 'audio/webm', hint: 'fr', context: 'discard me', accountId: 'discard me',
+      audio: 'SGVsbG8=', mime: 'audio/webm', hint: 'fr', target: 'fr', context: 'discard me', accountId: 'discard me',
     });
     expect(harness.providerCalls[0]).toEqual({
       routeKey: 'POST /api/stt',
       provider: 'google-cloud-speech-to-text',
-      payload: { audio: new Uint8Array(Buffer.from('SGVsbG8=', 'base64')), languageCode: 'fr-FR' },
+      payload: { audio: new Uint8Array(Buffer.from('SGVsbG8=', 'base64')), languageCode: 'fr-FR', targetLanguage: 'fr-FR' },
     });
   });
 

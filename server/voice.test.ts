@@ -82,7 +82,7 @@ describe('STT kontekst', () => {
 describe('STT result review boundary', () => {
   it('preserves detected language, confidence, alternatives, and review reasons without applying a numeric cutoff', async () => {
     const operation = createAiRouteOperations()['POST /api/stt'];
-    const prepared = operation.prepare({ audio: Buffer.from('synthetic metadata only').toString('base64'), mime: 'audio/webm', hint: 'uz' });
+    const prepared = operation.prepare({ audio: Buffer.from('synthetic metadata only').toString('base64'), mime: 'audio/webm', hint: 'uz', target: 'fr' });
     expect(typeof prepared).not.toBe('string');
     if (typeof prepared === 'string') throw new Error(prepared);
 
@@ -177,5 +177,27 @@ describe('Azure ovozi', () => {
     expect(x).not.toContain('(bonjur)');
     expect(x).not.toContain('[laughs]');
     expect(x).toContain('&amp;');
+  });
+});
+
+
+describe('STT: maqsad til belgisi', () => {
+  it("nemis tilida de-DE provayderga ketadi va javobda maqsad til belgisi bo'ladi", async () => {
+    const { targetLanguageToken } = await import('./ai-route-operations.ts');
+    const operation = createAiRouteOperations()['POST /api/stt'];
+    const prepared = operation.prepare({ audio: Buffer.from('synthetic metadata only').toString('base64'), mime: 'audio/webm', hint: 'fr', target: 'de' });
+    if (typeof prepared === 'string') throw new Error(prepared);
+    const providerInput = operation.minimize(prepared.input) as { languageCode: string; targetLanguage: string };
+    expect(providerInput.languageCode).toBe('de-DE');
+    expect(providerInput.targetLanguage).toBe('de-DE');
+    const result = await operation.run(prepared.input, {
+      providerInput,
+      signal: new AbortController().signal,
+      providerCall: async () => ({ segments: [{ languageCode: 'de-DE', alternatives: [{ transcript: 'Ich heiße Ali', confidence: 0.9 }] }] }),
+    });
+    expect((result.body as { detectedLanguage: string }).detectedLanguage).toBe('fr-FR');
+    expect(targetLanguageToken('uz-UZ', 'de')).toBe('uz-UZ');
+    expect(targetLanguageToken('fr-FR', 'de')).toBe('und');
+    expect(targetLanguageToken('ja-jp', 'ja')).toBe('fr-FR');
   });
 });

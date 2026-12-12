@@ -1,3 +1,4 @@
+/** 'fr-FR' — Safar AI'da «maqsad til» belgisi (kurs sxemasidagi `fr` maydoni kabi); server haqiqiy kodni shu belgiga aylantiradi. */
 export type DetectedSpeechLanguage = 'uz-UZ' | 'fr-FR' | 'unknown';
 
 export type SttReviewReason =

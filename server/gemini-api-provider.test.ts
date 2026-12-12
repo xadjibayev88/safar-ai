@@ -71,11 +71,25 @@ describe('Gemini API (free) provider', () => {
 
   it('transcribes browser audio with Gemini and tags mixed Uzbek/French for learner review', async () => {
     const { p, fetchImpl } = provider([textReply({ text: "Salom, je m'appelle Ali", language: 'mixed' })]);
-    const result = await p.transcribe({ audio: new Uint8Array([1, 2, 3]), languageCode: 'uz-UZ', mimeType: 'audio/webm', autoLanguage: true });
+    const result = await p.transcribe({ audio: new Uint8Array([1, 2, 3]), languageCode: 'uz-UZ', mimeType: 'audio/webm', autoLanguage: true, targetLanguage: 'fr-FR' });
     expect(result.segments[0].alternatives[0].transcript).toBe("Salom, je m'appelle Ali");
     expect(result.segments.map((s) => s.languageCode)).toEqual(['uz-UZ', 'fr-FR']);
     const body = JSON.parse(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(body.contents[0].parts[0].inlineData.mimeType).toBe('audio/webm');
+  });
+
+  it("o'rganilayotgan til bo'yicha yozadi: nemis va yapon", async () => {
+    const de = provider([textReply({ text: 'Ich heiße Ali', language: 'target' })]);
+    const r = await de.p.transcribe({ audio: new Uint8Array([1, 2, 3]), languageCode: 'de-DE', mimeType: 'audio/webm', targetLanguage: 'de-DE' });
+    expect(r.segments.map((s) => s.languageCode)).toEqual(['de-DE']);
+    const deBody = JSON.parse(String((de.fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(deBody.systemInstruction.parts[0].text).toContain('nemis tilini');
+    expect(deBody.systemInstruction.parts[0].text).not.toMatch(/fransuz|Vivi/);
+    expect(deBody.contents[0].parts[1].text).toContain('nemischa');
+    const ja = provider([textReply({ text: 'アリです', language: 'target' })]);
+    await ja.p.transcribe({ audio: new Uint8Array([1, 2, 3]), languageCode: 'uz-UZ', mimeType: 'audio/webm', autoLanguage: true, targetLanguage: 'ja-JP' });
+    const jaBody = JSON.parse(String((ja.fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(jaBody.systemInstruction.parts[0].text).toContain('romaji emas');
   });
 
   it('wraps Gemini TTS PCM into WAV with the Uzbek delivery style', async () => {

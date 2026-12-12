@@ -19,6 +19,15 @@ import {
 } from './voice.ts';
 import type { AiUsage } from './ai-quota.ts';
 import { reviewSttResult } from '../src/engine/voice/stt-result.ts';
+import { targetInfo, type Target } from './targets.ts';
+
+/** Provider language code → client token: the target locale becomes 'fr-FR', Uzbek stays, anything else is unknown. */
+export function targetLanguageToken(code: string, target: Target): string {
+  const c = code.toLowerCase();
+  if (!c) return '';
+  if (c === 'uz-uz') return 'uz-UZ';
+  return c === targetInfo(target).locale.toLowerCase() ? 'fr-FR' : 'und';
+}
 
 const TEXT_MODEL_FOR_PROMPT_SHAPING = '';
 const ZERO_USAGE = Object.freeze({ requests: 1, tokens: 0, sttAudioSeconds: 0, ttsCharacters: 0, ttsAudioSeconds: 0 });
@@ -172,7 +181,9 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
     minimize: (input) => Object.freeze({
       audio: Uint8Array.from(Buffer.from(input.audio, 'base64')),
       // The provider contract requires a single explicit language; auto currently uses Uzbek.
-      languageCode: input.hint === 'fr' ? 'fr-FR' : 'uz-UZ',
+      // hint 'fr' means the learner's target language (Safar AI convention), so it maps to that locale.
+      languageCode: input.hint === 'fr' ? targetInfo(input.target).locale : 'uz-UZ',
+      targetLanguage: targetInfo(input.target).locale,
       // Cloud STT needs only bytes + language. Gemini audio understanding also needs the container type,
       // and Vivi's last line helps it spell names; these are forwarded only in that mode.
       ...(options.geminiAudioHints
@@ -208,8 +219,9 @@ export function createAiRouteOperations(options: { readonly geminiAudioHints?: b
         return typeof best === 'number' && Number.isFinite(best) ? [best] : [];
       });
       const confidence = confidenceValues.length === 1 ? confidenceValues[0] : undefined;
+      // The client's transcript review knows two languages: 'uz-UZ' and the target token 'fr-FR'.
       const languageCodes = segments
-        .map((segment) => typeof segment.languageCode === 'string' ? segment.languageCode.trim().slice(0, 32) : '')
+        .map((segment) => typeof segment.languageCode === 'string' ? targetLanguageToken(segment.languageCode.trim().slice(0, 32), input.target) : '')
         .filter(Boolean);
       return reviewSttResult({
         text,

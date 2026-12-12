@@ -22,8 +22,9 @@ o'rganiladi va o'z dizayn va kodimiz bilan qayta quriladi — kod va kontent 100
 2. **AI ustoz har tilda (asosiy qismi tayyor, 2026-12-12):** har so'rov `target` maydonini yuboradi; server (`server/targets.ts`)
    promptlar, rolli o'yinlar (o'sha mamlakat shaharlari, imtihonlar), xotira, xulosa, tarjima va Gemini STT ko'rsatmasini
    shu tilga moslaydi. Rollar va salomlashuvlar `src/data/role-phrases.ts` da (6 til). Brauzer ovozi va mikrofoni maqsad
-   til kodida ishlaydi. Qoldi: Google Chirp STT va Azure ovozlari faqat uz/fr uchun sozlangan — nemis va boshqa tillar
-   uchun mintaqa/ovoz qo'shish (bulut sozlamasi kerak).
+   til kodida ishlaydi. Ovozlar (2026-12-12): Gemini nutq tanishi o'rganilayotgan til imlosida yozadi (yaponcha — kanji/kana);
+   Chirp 2 har til uchun mintaqadan ishlaydi (`VIVI_STT_LOCATION_DE/EN/RU/PL/JA`); Gemini TTS 6 tilni o'zi talaffuz qiladi.
+   Qoldi: Chirp 2 yoqilsa, yangi tillar mintaqasini Locations API orqali tasdiqlash (`VIVI_STT_VERIFIED`).
 3. **Yangi dizayn va brend:** Safar AI logosi, ranglar, maskot, asosiy ekranlar; investor demo sifati.
 4. **Kurslar:** nemis → ingliz → rus → polyak → yapon. Har biri A1–A2, mavzular: ish suhbati, xavfsizlik, hujjatlar,
    shifokor, uy-joy, transport, pul o'tkazmalari. Har bir dars tekshiruvdan o'tadi.

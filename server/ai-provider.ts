@@ -50,15 +50,18 @@ export interface AiPrompt {
   readonly safetySettings?: readonly Readonly<Record<string, unknown>>[];
 }
 
-export type SpeechLanguageCode = 'uz-UZ' | 'fr-FR';
+/** Nutq tillari: o'zbek (tushuntirish tili) va Safar AI o'rgatadigan 6 til. */
+export type SpeechLanguageCode = 'uz-UZ' | 'de-DE' | 'en-GB' | 'fr-FR' | 'ru-RU' | 'ja-JP' | 'pl-PL';
 
 export interface TranscriptionRequest {
   readonly audio: Uint8Array;
   readonly languageCode: SpeechLanguageCode;
   /** Container type of the browser recording (e.g. audio/webm); used by Gemini audio understanding. */
   readonly mimeType?: string;
-  /** True when the learner did not choose a language; the transcriber may keep mixed Uzbek/French. */
+  /** True when the learner did not choose a language; the transcriber may keep mixed Uzbek and target-language speech. */
   readonly autoLanguage?: boolean;
+  /** The language the learner studies (Safar AI target); describes the non-Uzbek side of mixed speech. */
+  readonly targetLanguage?: Exclude<SpeechLanguageCode, 'uz-UZ'>;
   /** Vivi's last line, only to spell names/words correctly. */
   readonly context?: string;
 }

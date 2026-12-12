@@ -11,6 +11,7 @@ import {
 } from './ai-provider.ts';
 import { pcmToWav } from './google-cloud-provider.ts';
 import type { AiKeyProblemDetail } from './ai-alerts.ts';
+import { DEFAULT_TARGET, targetForLocale, targetInfo, type TargetInfo } from './targets.ts';
 
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const GEMINI_API_TEXT_MODELS = new Set(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']);
@@ -34,13 +35,16 @@ export interface GeminiApiProviderConfig {
   readonly onKeyProblem?: (problem: AiKeyProblemDetail) => void;
 }
 
-const STT_INSTRUCTION = `Sen nutqni matnga aylantiruvchisan. Gapiruvchi — fransuz tilini o'rganayotgan o'zbek o'quvchi; u AI ustoz «Vivi» bilan gaplashyapti.
-- Audiodagi BARCHA aytilgan so'zlarni boshidan oxirigacha AYNAN yoz: hech bir qismini (o'zbekcha ham, fransuzcha ham) tashlab ketma, tarjima qilma, javob berma, o'zingdan so'z qo'shma.
-- Nutq o'zbekcha, fransuzcha yoki aralash bo'lishi mumkin: o'zbekcha — lotin yozuvida (o', g', sh, ch), fransuzcha — fransuz imlosida (urg'u belgilari bilan).
+/** Nutqni matnga aylantirish ko'rsatmasi — o'quvchi o'rganayotgan til bo'yicha (standart: nemis). */
+export function sttInstruction(target: TargetInfo): string {
+  return `Sen nutqni matnga aylantiruvchisan. Gapiruvchi — ${target.acc} o'rganayotgan o'zbek o'quvchi; u Safar AI ilovasidagi AI ustoz bilan gaplashyapti.
+- Audiodagi BARCHA aytilgan so'zlarni boshidan oxirigacha AYNAN yoz: hech bir qismini (o'zbekcha ham, ${target.adv} ham) tashlab ketma, tarjima qilma, javob berma, o'zingdan so'z qo'shma.
+- Nutq o'zbekcha, ${target.adv} yoki aralash bo'lishi mumkin: o'zbekcha — lotin yozuvida (o', g', sh, ch), ${target.adv} — ${target.script}.
 - O'quvchining grammatik xatolarini TUZATMA.
 - Ustozning oxirgi gapi faqat ism va so'zlarni to'g'ri yozish uchun beriladi; uni audioda aytilmagan bo'lsa matnga qo'shma, lekin audioda aytilgan gapni u bilan o'xshash deb tashlab ham ketma.
 - Nutq eshitilmasa yoki tushunarsiz bo'lsa — text bo'sh.
-- language: "uz", "fr" yoki "mixed".`;
+- language: "uz" (o'zbekcha), "target" (${target.adv}) yoki "mixed".`;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -187,9 +191,10 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
       if (!(request.audio instanceof Uint8Array) || request.audio.byteLength === 0 || !AUDIO_MIME.test(mime)) {
         throw new AiProviderError('provider_unavailable');
       }
-      const expected = request.autoLanguage ? 'aralash yoki noma\'lum' : request.languageCode === 'fr-FR' ? 'fransuzcha' : 'o\'zbekcha';
+      const target = targetForLocale(request.targetLanguage) ?? targetForLocale(request.languageCode) ?? targetInfo(DEFAULT_TARGET);
+      const expected = request.autoLanguage ? 'aralash yoki noma\'lum' : request.languageCode === 'uz-UZ' ? 'o\'zbekcha' : target.adv;
       const body = {
-        systemInstruction: { parts: [{ text: STT_INSTRUCTION }] },
+        systemInstruction: { parts: [{ text: sttInstruction(target) }] },
         contents: [{
           role: 'user',
           parts: [
@@ -204,7 +209,7 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
           responseMimeType: 'application/json',
           responseSchema: {
             type: 'OBJECT',
-            properties: { text: { type: 'STRING' }, language: { type: 'STRING', enum: ['uz', 'fr', 'mixed'] } },
+            properties: { text: { type: 'STRING' }, language: { type: 'STRING', enum: ['uz', 'target', 'mixed'] } },
             required: ['text'],
           },
         },
@@ -214,9 +219,9 @@ export function createGeminiApiProvider(config: GeminiApiProviderConfig, fetchIm
       if (!text) return { segments: [] };
       if (parsed.language === 'mixed') {
         // Two segment language tags make the review step ask the learner to confirm a code-switched transcript.
-        return { segments: [{ languageCode: 'uz-UZ', alternatives: [{ transcript: text }] }, { languageCode: 'fr-FR', alternatives: [] }] };
+        return { segments: [{ languageCode: 'uz-UZ', alternatives: [{ transcript: text }] }, { languageCode: target.locale, alternatives: [] }] };
       }
-      const languageCode = parsed.language === 'fr' ? 'fr-FR' : parsed.language === 'uz' ? 'uz-UZ' : undefined;
+      const languageCode = parsed.language === 'target' ? target.locale : parsed.language === 'uz' ? 'uz-UZ' : undefined;
       return { segments: [{ ...(languageCode ? { languageCode } : {}), alternatives: [{ transcript: text }] }] };
     },
 

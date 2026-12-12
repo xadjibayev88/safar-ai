@@ -24,7 +24,7 @@ export interface VerifiedServiceConfig {
 
 export interface VerifiedSttConfig extends VerifiedServiceConfig {
   readonly recognizer?: string;
-  /** Per-language regions: Chirp 2 serves uz-UZ and fr-FR from different documented locations. */
+  /** Per-language regions: Chirp 2 serves uz-UZ and fr-FR from different documented locations; other languages use a GA region chosen by the operator. */
   readonly locations?: Readonly<Partial<Record<SpeechLanguageCode, string>>>;
 }
 
@@ -57,9 +57,25 @@ interface JsonRecord {
 const TEXT_MODELS = new Set(['gemini-3.5-flash-lite']);
 const TEXT_LOCATIONS = new Set(['asia-southeast1', 'europe-west4']);
 const STT_MODELS = new Set(['chirp_2']);
-const STT_LOCATION_BY_LANGUAGE: Readonly<Record<SpeechLanguageCode, string>> = {
+/** Chirp 2 GA regions. */
+const STT_REGIONS = new Set(['us-central1', 'europe-west4', 'asia-southeast1']);
+/** Regions documented for these languages; a different value keeps the language unavailable. */
+const STT_FIXED_LOCATION: Readonly<Partial<Record<SpeechLanguageCode, string>>> = {
   'uz-UZ': 'asia-southeast1',
   'fr-FR': 'europe-west4',
+};
+/**
+ * Default region per language (env VIVI_STT_LOCATION_<LANG> overrides). The operator confirms each non-fixed
+ * language with the Speech-to-Text Locations API before setting VIVI_STT_VERIFIED=true.
+ */
+export const STT_DEFAULT_LOCATION: Readonly<Record<SpeechLanguageCode, string>> = {
+  'uz-UZ': 'asia-southeast1',
+  'fr-FR': 'europe-west4',
+  'de-DE': 'europe-west4',
+  'en-GB': 'europe-west4',
+  'ru-RU': 'europe-west4',
+  'pl-PL': 'europe-west4',
+  'ja-JP': 'asia-southeast1',
 };
 const TTS_MODELS = new Set(['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']);
 const TTS_ENDPOINTS: Readonly<Record<string, string>> = {
@@ -112,17 +128,19 @@ function textEndpoint(config: GoogleCloudProviderConfig): string {
 function sttEndpoint(config: GoogleCloudProviderConfig, languageCode: SpeechLanguageCode): { url: string; model: string } {
   const projectId = requiredProject(config);
   const service = config.speechToText;
+  const location = service?.locations?.[languageCode] ?? service?.location;
+  const fixed = STT_FIXED_LOCATION[languageCode];
   if (
     !service ||
     service.verified !== true ||
     service.model !== 'chirp_2' ||
     !STT_MODELS.has(service.model) ||
-    (service.locations?.[languageCode] ?? service.location) !== STT_LOCATION_BY_LANGUAGE[languageCode] ||
+    typeof location !== 'string' ||
+    (fixed ? location !== fixed : !STT_REGIONS.has(location)) ||
     !validRecognizer(service.recognizer)
   ) {
     throw new AiProviderError('provider_unavailable');
   }
-  const location = STT_LOCATION_BY_LANGUAGE[languageCode];
   // Speech-to-Text v2 regional recognizers are served only from the matching regional endpoint.
   return {
     url: `https://${location}-speech.googleapis.com/v2/projects/${projectId}/locations/${location}/recognizers/${service.recognizer}:recognize`,
