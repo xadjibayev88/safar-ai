@@ -392,6 +392,11 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
   const glass = false; // Safar «D · Yumshoq»: tekis panel, shishasiz
   const [langOpen, setLangOpen] = useState(false);
   void onProfile;
+  useEffect(() => {
+    const open = () => setLangOpen(true);
+    window.addEventListener('safar:lang-menu', open);
+    return () => window.removeEventListener('safar:lang-menu', open);
+  }, []);
   return (
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
       {langOpen && <LangMenu onClose={() => setLangOpen(false)} />}

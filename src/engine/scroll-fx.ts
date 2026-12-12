@@ -23,6 +23,8 @@ async function startLenis(): Promise<void> {
 const CARDS = '.ph-entry, .hp-card, .pf-stat, .lunit-card, .wod, .card, .scard, .pcard, .st-card, .panel, .word-row, .setting, .section-title, .lb-row';
 
 let ctx: gsap.Context | null = null;
+const seen = new WeakSet<HTMLElement>();
+const touch = () => !window.matchMedia?.('(pointer: fine)').matches;
 
 /** Aktiv sahifa paydo bo'lishini kutib (kech yuklanadigan ekranlar), effektlarni qo'yadi. */
 export function pageFxSoon(): () => void {
@@ -42,25 +44,28 @@ export function pageFx(root: HTMLElement | null): void {
   ctx?.revert();
   ctx = null;
   if (!root || !motionAllowed()) return;
+  // Kirish harakati har tabda faqat birinchi ochilishda (har almashtirishda qayta yashirib-chiqarish telefonni qotirardi).
+  const first = !seen.has(root);
+  seen.add(root);
   void startLenis();
   ctx = gsap.context(() => {
     // Kartalar: ekranga kirganda pastdan yengil ko'tarilib, navbat bilan chiqadi.
     // Ekrandan yuqorida qolganlar (orqaga qaytilganda) tegilmaydi — faqat ko'rinayotgan va pastdagilari.
     const items = gsap.utils.toArray<HTMLElement>(root.querySelectorAll(CARDS)).filter((el) => !el.closest('.session, .modal-back, .lm-scrim') && el.getBoundingClientRect().bottom > 0);
-    gsap.set(items, { autoAlpha: 0, y: 22 });
-    ScrollTrigger.batch(items, {
+    if (first) gsap.set(items, { autoAlpha: 0, y: 22 });
+    if (first) ScrollTrigger.batch(items, {
       start: 'top 94%',
       once: true,
       onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.06, overwrite: true, clearProps: 'transform,opacity,visibility' }),
     });
 
     // Sarlavha: aylantirganda sekinroq siljiydi va xiralashadi (chuqurlik hissi).
-    root.querySelectorAll<HTMLElement>('.page-title').forEach((t) => {
+    if (!touch()) root.querySelectorAll<HTMLElement>('.page-title').forEach((t) => {
       gsap.to(t, { yPercent: 40, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: t, start: 'top 12%', end: 'bottom -40%', scrub: true } });
     });
 
     // Statistika raqamlari: ko'ringanda 0 dan sanab chiqadi.
-    root.querySelectorAll<HTMLElement>('.pf-stat b, .pf-stat strong, .stat-num').forEach((el) => {
+    if (first) root.querySelectorAll<HTMLElement>('.pf-stat b, .pf-stat strong, .stat-num').forEach((el) => {
       // React'ning o'z matn tuguni o'zgartiriladi (almashtirilmaydi) — keyingi yangilanishlar buzilmaydi.
       const node = el.childNodes.length === 1 && el.firstChild?.nodeType === Node.TEXT_NODE ? (el.firstChild as Text) : null;
       const txt = (node?.nodeValue ?? '').trim();
@@ -72,7 +77,7 @@ export function pageFx(root: HTMLElement | null): void {
     });
 
     // Darslar xaritasi: tugunlar ko'ringanda «pop» bilan kattalashadi.
-    gsap.utils.toArray<HTMLElement>(root.querySelectorAll('.lnode-btn')).forEach((n) => {
+    if (first) gsap.utils.toArray<HTMLElement>(root.querySelectorAll('.lnode-btn')).forEach((n) => {
       gsap.from(n, { scale: 0.6, autoAlpha: 0, duration: 0.45, ease: 'back.out(2)', scrollTrigger: { trigger: n, start: 'top 98%', once: true } });
     });
   }, root);

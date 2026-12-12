@@ -27,7 +27,7 @@ export function Globe3D({ height = 200 }: { height?: number }) {
       const main = new THREE.Color(css.getPropertyValue('--c-main').trim() || '#2F7BE5');
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
       camera.position.set(0, 0, 6.2);
@@ -96,17 +96,47 @@ export function Globe3D({ height = 200 }: { height?: number }) {
       const ro = new ResizeObserver(size);
       ro.observe(canvas);
 
+      // Barmoq bilan aylantirish (inersiya bilan) va bosish — til menyusini ochadi.
+      let dragX = 0, dragY = 0, velX = 0, velY = 0, down: { x: number; y: number; t: number; lx: number; ly: number } | null = null;
+      const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX, ly: e.clientY }; canvas.setPointerCapture?.(e.pointerId); kickLoop(); };
+      const onMove = (e: PointerEvent) => {
+        if (!down) return;
+        const dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+        down.lx = e.clientX; down.ly = e.clientY;
+        velX = dx * 0.01; velY = dy * 0.006;
+        dragX += velX; dragY = Math.max(-0.6, Math.min(0.6, dragY + velY));
+      };
+      const onUp = (e: PointerEvent) => {
+        if (!down) return;
+        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+        if (moved < 8 && performance.now() - down.t < 400) {
+          velX = 0.25; // bosilganda tez aylanib, menyu ochiladi
+          window.dispatchEvent(new Event('safar:lang-menu'));
+        }
+        down = null;
+      };
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+
       let scroll = 0;
       const stopScrub = scrubProgress(canvas, (p) => { scroll = p; });
       const animate = motionAllowed();
       let visible = true;
       let raf = 0;
+      let last = 0;
       const t0 = performance.now();
-      const frame = () => {
+      const kickLoop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+      const frame = (now = performance.now()) => {
         raf = 0;
+        // 30 kadr/s — telefonda silliq, protsessorni kam band qiladi.
+        if (now - last < 31 && animate && visible) { raf = requestAnimationFrame(frame); return; }
+        last = now;
+        if (!down) { dragX += velX; dragY *= 0.96; velX *= 0.93; }
         const t = (performance.now() - t0) / 1000;
-        world.rotation.y = -baseY + Math.sin(t * 0.25) * 0.25 + scroll * 1.2;
-        world.rotation.x = 0.75 - scroll * 0.3;
+        world.rotation.y = -baseY + Math.sin(t * 0.25) * 0.25 + scroll * 1.2 + dragX;
+        world.rotation.x = 0.75 - scroll * 0.3 + dragY;
         const k = (t * 0.22) % 1;
         runner.position.copy(curve.getPoint(k));
         const pulse = (t * 0.8) % 1;
@@ -127,6 +157,8 @@ export function Globe3D({ height = 200 }: { height?: number }) {
       cleanup = () => {
         cancelAnimationFrame(raf);
         io.disconnect(); ro.disconnect(); stopScrub();
+        canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp);
         document.removeEventListener('visibilitychange', onVis);
         dotsGeo.dispose(); dotsMat.dispose(); coreMat.dispose(); arcGeo.dispose(); arcMat.dispose(); pinGeo.dispose(); pinMat.dispose(); ringGeo.dispose(); ringMat.dispose();
         renderer.dispose();
@@ -136,5 +168,10 @@ export function Globe3D({ height = 200 }: { height?: number }) {
     return () => { disposed = true; cleanup(); };
   }, [height]);
 
-  return <canvas ref={ref} className="globe3d" style={{ width: '100%', height }} aria-hidden="true" />;
+  return (
+    <div className="globe3d-wrap">
+      <canvas ref={ref} className="globe3d" style={{ width: '100%', height }} aria-label="Globus — aylantiring yoki bosib tilni almashtiring" role="button" />
+      <span className="globe3d-hint">Barmoq bilan aylantiring · bosing — til tanlash</span>
+    </div>
+  );
 }

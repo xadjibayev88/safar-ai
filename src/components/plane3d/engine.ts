@@ -15,6 +15,8 @@ export interface PlaneInstance {
   /** Livreya ranglari (til bayrog'i): [dum, dvigatel va qanot uchlari]. */
   stripes: [string, string];
   seed: number;
+  /** Ekranda ko'rinadimi (yashirin tab yoki ekrandan tashqarida bo'lsa — chizilmaydi). */
+  visible?: boolean;
 }
 
 const WHITE = 0xf7f8fc;
@@ -291,24 +293,40 @@ function draw(inst: PlaneInstance, t: number) {
   rig.liveryA.color.set(inst.stripes[0]);
   rig.liveryB.color.set(inst.stripes[1]);
   pose(rig, inst, t);
-  const dpr = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
+  const dpr = Math.min(1.5, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
   const px = Math.max(1, Math.round(inst.size * dpr));
   if (inst.canvas.width !== px) inst.canvas.width = px;
   if (inst.canvas.height !== px) inst.canvas.height = px;
-  r.setPixelRatio(1);
-  r.setSize(px, px, false);
+  // Bufer o'lchami faqat kattaroq kerak bo'lganda o'zgaradi (har kadrda qayta ajratish juda qimmat edi);
+  // har samolyot bufer burchagiga (viewport) chiziladi va o'sha bo'lak ko'chiriladi.
+  if (bufPx < px) {
+    bufPx = px;
+    r.setPixelRatio(1);
+    r.setSize(px, px, false);
+  }
+  r.setViewport(0, 0, px, px);
+  r.setScissor(0, 0, px, px);
+  r.setScissorTest(true);
+  r.clear();
   r.render(rig.scene, rig.camera);
   const ctx = inst.canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, px, px);
-  ctx.drawImage(r.domElement, 0, 0, px, px);
+  ctx.drawImage(r.domElement, 0, bufPx - px, px, px, 0, 0, px, px);
 }
+
+let bufPx = 0;
+let lastDraw = 0;
+const FRAME_MS = 1000 / 30; // maskot fon harakati — 30 kadr/s yetarli, protsessor ikki barobar kam band bo'ladi
 
 function loop(now: number) {
   raf = 0;
-  const t = now / 1000;
-  for (const inst of instances) draw(inst, reduced ? 0.4 : t);
-  if (instances.size && !reduced && !document.hidden) raf = requestAnimationFrame(loop);
+  if (now - lastDraw >= FRAME_MS - 2 || reduced) {
+    lastDraw = now;
+    const t = now / 1000;
+    for (const inst of instances) if (inst.visible !== false) draw(inst, reduced ? 0.4 : t);
+  }
+  if ([...instances].some((i) => i.visible !== false) && !reduced && !document.hidden) raf = requestAnimationFrame(loop);
 }
 
 function kick() {
@@ -316,10 +334,21 @@ function kick() {
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => !document.hidden && kick());
 
+const io = typeof IntersectionObserver !== 'undefined'
+  ? new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        for (const inst of instances) if (inst.canvas === e.target) inst.visible = e.isIntersecting;
+      }
+      kick();
+    })
+  : null;
+
 export function addPlane(inst: PlaneInstance): () => void {
   instances.add(inst);
+  io?.observe(inst.canvas);
   kick();
   return () => {
+    io?.unobserve(inst.canvas);
     instances.delete(inst);
     const rig = rigs.get(inst);
     if (rig) {

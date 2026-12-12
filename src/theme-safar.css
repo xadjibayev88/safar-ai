@@ -818,3 +818,7 @@ html[data-theme='dark'] .sf-hero { background: var(--surface, #1A2027); }
 .sf-hero .page-title { margin: 0; }
 .sf-hero-text p { margin: 4px 0 0; font-size: 14px; color: var(--muted, #6B7280); }
 .globe3d { display: block; margin-top: -8px; }
+.globe3d-wrap { position: relative; }
+.globe3d { touch-action: pan-y; cursor: grab; }
+.globe3d:active { cursor: grabbing; }
+.globe3d-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12px; color: var(--muted, #6B7280); pointer-events: none; }
