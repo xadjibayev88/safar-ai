@@ -1207,3 +1207,71 @@ html .lmap-down {
   background-origin: border-box !important; background-clip: border-box !important;
   box-shadow: 0 8px 20px -6px rgba(79, 124, 247, .55) !important;
 }
+
+/* ===================== Kirish / ro'yxatdan o'tish — aurora (egasi 2026-12-12, namuna rasmlar) =====================
+   Och fon, tepada yumshoq qutb yog'dusi, oq maydonlar, aurora tugma, zangori havola. */
+.authx {
+  background:
+    radial-gradient(60% 34% at 18% 6%, rgba(43, 217, 160, .30), transparent 70%),
+    radial-gradient(55% 32% at 82% 4%, rgba(139, 92, 246, .30), transparent 70%),
+    radial-gradient(70% 30% at 50% 100%, rgba(20, 184, 198, .18), transparent 70%),
+    #F6F7FB !important;
+  color: #141A2E !important;
+}
+.authx-panel, html[data-theme] .authx-panel {
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)) !important; background-image: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.2)) !important;
+  color: #141A2E !important; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(90, 99, 240, .12) !important;
+}
+.authx-vivi { filter: none !important; }
+.authx-logo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 28px -10px rgba(90, 99, 240, .45); }
+.authx-hello h2 { color: #5B2BD6 !important; -webkit-text-fill-color: #5B2BD6 !important; background: none !important; font-weight: 800; }
+.authx-hello p { color: #4A5168 !important; }
+.authx-ghost, html[data-theme] .authx-ghost { border: 1.5px solid #7C4DEB !important; color: #5B2BD6 !important; background: rgba(255,255,255,.7) !important; border-radius: 999px !important; }
+.authx-close { color: #4A5168 !important; border-color: rgba(20, 26, 46, .15) !important; background: rgba(255,255,255,.7) !important; }
+.authx-form { background: transparent !important; }
+.authx-inner h1, html[data-theme] .authx-inner h1 {
+  color: #5B2BD6 !important; -webkit-text-fill-color: #5B2BD6 !important; background: none !important;
+  font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px;
+}
+.authx-sub { color: #4A5168; margin: 0 0 18px; font-size: 15px; }
+.authx-input, html[data-theme] .authx-input {
+  background: #fff !important; border: 1px solid #E3E6EF !important; border-radius: 16px !important;
+  box-shadow: 0 6px 18px -12px rgba(20, 26, 46, .25) !important; color: #6B7186 !important;
+}
+.authx-input:focus-within { border-color: #7C4DEB !important; box-shadow: 0 0 0 3px rgba(124, 77, 235, .14) !important; }
+.authx-input input, html[data-theme] .authx-input input { background: transparent !important; color: #141A2E !important; border: 0 !important; }
+.authx-input input::placeholder { color: #8A90A4; }
+.authx-submit, html[data-theme] .authx-submit {
+  background: linear-gradient(90deg, #7B2FE0, #4F7CF7 50%, #14C8B0) !important; background-image: linear-gradient(90deg, #7B2FE0, #4F7CF7 50%, #14C8B0) !important;
+  border-radius: 999px !important; color: #fff !important; font-weight: 700 !important; min-height: 54px;
+  box-shadow: 0 12px 26px -12px rgba(79, 124, 247, .6) !important;
+}
+.authx-or span, .authx-legal, .authx-legal a, .authx-legal button { color: #6B7186 !important; }
+.authx-or::before, .authx-or::after { background: #E3E6EF !important; }
+.authx-consent { background: rgba(255,255,255,.7) !important; border: 1px solid #E3E6EF !important; color: #141A2E !important; }
+.authx-consent small { color: #6B7186 !important; }
+.authx-consent input { accent-color: #7C4DEB; }
+.authx .ga-social-btn, .authx .tg-login-btn { background: #fff !important; color: #141A2E !important; border: 1px solid #E3E6EF !important; border-radius: 999px !important; }
+.authx .auth-switch, .authx a.teal { color: #0F9F8C !important; }
+
+/* Darslar xaritasi — kunduzgi rejimda yopiq bo'limlar ham rangli (oldin kulrang, ko'rinmas edi) */
+html:not([data-theme='dark']) .lunit.locked .lunit-card {
+  background: linear-gradient(135deg, rgba(139, 92, 246, .14), rgba(79, 124, 247, .12) 50%, rgba(43, 217, 160, .16)) !important;
+  background-image: linear-gradient(135deg, rgba(139, 92, 246, .14), rgba(79, 124, 247, .12) 50%, rgba(43, 217, 160, .16)) !important;
+  color: #1E2440 !important; border: 1px solid rgba(90, 99, 240, .16) !important; filter: none !important; opacity: 1 !important;
+}
+html:not([data-theme='dark']) .lunit.locked .lunit-card :is(h2, h3, b, strong) { color: #2A2F55 !important; }
+html:not([data-theme='dark']) .lunit.locked .lunit-card :is(p, small, span) { color: #4A5168 !important; }
+html:not([data-theme='dark']) .lunit.locked .lunit-card button { background: rgba(255,255,255,.75) !important; color: #5A63F0 !important; opacity: 1 !important; }
+html:not([data-theme='dark']) .lnode.locked .lnode-btn {
+  background: linear-gradient(145deg, #EDE7FF, #DDF6F1) !important; box-shadow: 0 5px 0 #CFC8F0 !important;
+}
+html:not([data-theme='dark']) .lnode.locked :is(.lnode-face, .lnode-lock), html:not([data-theme='dark']) .lnode.locked .lnode-face .ic { color: #7C6BD6 !important; }
+html:not([data-theme='dark']) .lnode.locked .lnode-title { color: #3A4060 !important; }
+html:not([data-theme='dark']) .lunit.locked .lunit-actions :is(button, a) { opacity: 1 !important; filter: none !important; background: #fff !important; color: #5A63F0 !important; box-shadow: 0 4px 12px -8px rgba(90, 99, 240, .5) !important; }
+html:not([data-theme='dark']) .lunit.locked .lunit-actions :is(svg, .ic, span) { opacity: 1 !important; color: #5A63F0 !important; }
+html:not([data-theme='dark']) .lunit.locked .lunit-actions .ic [fill^='url'] { fill: rgba(90, 99, 240, .14) !important; }
+html:not([data-theme='dark']) .line-peek {
+  background: rgba(255, 255, 255, .75) !important; border: 1.5px dashed rgba(124, 77, 235, .45) !important; color: #5B2BD6 !important; font-weight: 700;
+}
+html:not([data-theme='dark']) .line-peek .ic { color: #7C4DEB !important; }

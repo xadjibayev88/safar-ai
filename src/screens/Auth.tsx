@@ -5,9 +5,7 @@ import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { createPortal } from 'react-dom';
-import { KruaLive } from '../components/KruaLive';
 import { Ic } from '../components/Icons';
-import type { ViviCue } from '../shared/vivi-cue';
 
 type GoogleId = {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean; itp_support?: boolean }) => void;
@@ -81,7 +79,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [focus, setFocus] = useState<Field>(null);
+  const [, setFocus] = useState<Field>(null);
   const [done, setDone] = useState(false);
   const [switching, setSwitching] = useState(false);
   const gBtn = useRef<HTMLDivElement>(null);
@@ -179,22 +177,6 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     else finish();
   };
 
-  // Jonli Ustoz: forma bilan birga «yashaydi».
-  const cue: ViviCue = done
-    ? { state: 'idle', face: 'proud', action: 'hop', ornament: 'sparkle' }
-    : busy
-      ? { state: 'thinking', face: 'curious', ornament: 'thought_dots' }
-      : error
-        ? { state: 'idle', face: 'confused', action: 'head_tilt' }
-        : switching
-          ? { state: 'idle', face: 'surprised', action: 'hop' }
-          : focus === 'pass'
-            ? { state: 'listening', face: 'amused', action: 'blink' }
-            : focus === 'email' || focus === 'name'
-              ? { state: 'listening', face: 'curious', action: 'ear_perk' }
-              : !login && agree
-                ? { state: 'idle', face: 'happy', action: 'tail_wag', ornament: 'heart' }
-                : { state: 'idle', face: 'happy', action: 'wave' };
 
   const hasSocial = !!(clientId || me.auth?.facebookAppId || me.auth?.appleClientId || me.auth?.telegramBot);
   const locked = !login && !agree;
@@ -209,10 +191,10 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
           </button>
         )}
         <div className="authx-vivi">
-          <KruaLive cue={cue} size={118} />
+          <img className="authx-logo" src="./brand/logo-512.png" alt="Safar AI" width={112} height={112} />
         </div>
         <div className="authx-hello">
-          <h2>{login ? 'Yana salom!' : 'Salom, do\'stim!'}</h2>
+          <h2>Safar AI</h2>
           <p>{login ? "Hisobingiz yo'qmi? Bir daqiqada yarating." : 'Hisobingiz bormi? Kirib, progressni davom ettiring.'}</p>
           <button type="button" className="authx-ghost" onClick={switchMode} disabled={switching || busy}>
             {login ? 'Profil yaratish' : 'Kirish'}
@@ -222,7 +204,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
       <section className="authx-form">
         <div className="authx-inner" key={mode}>
-          <h1>{login ? 'Kirish' : title ?? 'Profil yarating'}</h1>
+          <h1>{login ? 'Xush kelibsiz!' : title ?? "Ro'yxatdan o'ting"}</h1>
+          <p className="authx-sub">{login ? 'Safar AI hisobingizga kiring' : "Safar AI bilan til o'rganishni boshlang"}</p>
           {hasSocial && (
             <div className={`authx-social ${locked ? 'ga-locked' : ''}`} aria-disabled={locked}>
               {clientId &&
@@ -278,7 +261,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             )}
             {error && <p className="auth-error" role="alert">{error}</p>}
             <button type="submit" className="authx-submit" disabled={busy || locked}>
-              {busy ? 'Kuting…' : login ? 'Kirish' : 'Profil yaratish'} {!busy && Icon.arrow}
+              {busy ? 'Kuting…' : login ? 'Kirish' : "Ro'yxatdan o'tish"} {!busy && Icon.arrow}
             </button>
           </form>
 
