@@ -4,6 +4,7 @@
 //  - Brauzer ovozi faqat alohida engine sifatida tanlansa ishlaydi; TTS xatosi unga yashirincha o'tmaydi.
 // Barge-in: stop() hamma narsani darhol to'xtatadi.
 import { displayText, langSegments, speechText } from './markers';
+import { targetLang, targetMeta } from '../../langs';
 
 export type TtsEngine = 'elevenlabs' | 'browser' | 'text';
 
@@ -300,7 +301,7 @@ export class TtsQueue {
     if (typeof speechSynthesis === 'undefined') return Promise.resolve();
     const segs = langSegments(displayText(raw).replace(/\*\*/g, ''));
     const mainVoice = voiceFor(this.explainLang);
-    const frVoice = voiceFor('fr');
+    const frVoice = voiceFor(targetLang());
     const queue = segs.filter((s) => s.fr || mainVoice);
     if (!queue.length) return new Promise((r) => setTimeout(r, Math.min(2500, 60 * raw.length)));
     return new Promise((resolve) => {
@@ -313,7 +314,7 @@ export class TtsQueue {
         const s = queue[i++];
         const u = new SpeechSynthesisUtterance(s.text);
         const v = s.fr ? frVoice : mainVoice;
-        u.lang = s.fr ? 'fr-FR' : v?.lang ?? this.explainLang;
+        u.lang = s.fr ? targetMeta().locale : v?.lang ?? this.explainLang;
         if (v) u.voice = v;
         u.rate = s.fr ? Math.min(1, this.rate * 0.92) : this.rate;
         // Brauzer ovozida audio signal yo'q — og'iz bo'g'in ritmida harakatlanadi, so'z chegarasida urg'u.

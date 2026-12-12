@@ -57,6 +57,11 @@ export function targetMeta(): TargetMeta {
   return TARGETS[targetLang()];
 }
 
+/** Ichki 'fr-FR' belgisi «maqsad til» degani (kurs sxemasidagi `fr` maydoni kabi) — brauzer nutqi uchun haqiqiy kodga aylantiradi. */
+export function speechLocale(lang: string): string {
+  return lang.toLowerCase().startsWith('fr') ? targetMeta().locale : lang;
+}
+
 /** Tilni almashtiradi. Kurs modul yuklanganda tanlanadi, shuning uchun ilova qayta yuklanadi. */
 export function setTargetLang(code: TargetLang, reload = true): void {
   try {

@@ -59,7 +59,7 @@ export function About() {
           tarjima mashqlari. Eng asosiysi — AI ustoz <b>Ustoz</b>: u siz bilan jonli ovozda gaplashadi, xatolaringizni tuzatadi, hazil qiladi va o'tgan
           suhbatlaringizni eslab qoladi.
         </p>
-        <p className="muted small">Maqsadimiz — har bir o'zbek yoshiga Parijda, Lionda yoki Monrealda bemalol gaplasha olish imkonini berish.</p>
+        <p className="muted small">Maqsadimiz — chet elga ishlash uchun ketayotgan har bir yurtdoshimizga yangi joyda bemalol gaplashish, ish topish va hujjatlarni tushunish imkonini berish.</p>
       </section>
 
       <button type="button" className="btn btn-primary btn-lg share-btn" onClick={share}>

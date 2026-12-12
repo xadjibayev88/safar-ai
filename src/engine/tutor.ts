@@ -3,6 +3,8 @@ import { normalizeMarkers } from './voice/markers';
 import { ALL_LESSONS } from '../data/course';
 import type { GameState } from './game';
 import { validateViviCue, type ViviCue } from '../shared/vivi-cue';
+import { targetLang } from '../langs';
+import { ROLES } from '../data/characters';
 
 export type Scenario = 'free' | 'cafe' | 'meet' | 'grammar' | 'mistakes';
 
@@ -26,47 +28,11 @@ export interface ScenarioInfo {
   suggestions: string[];
 }
 
-export const SCENARIOS: ScenarioInfo[] = [
-  {
-    id: 'free',
-    title: 'Erkin suhbat',
-    icon: '💬',
-    greet: (n) =>
-      `${n ? `${n}, ` : ''}[fr]Salut ![/fr] (salyu) Men Ustoz — parijlik mushukcha va sizning fransuz tili ustozingizman. Xohlagan narsangizni so'rang: so'z, grammatika, Parij... Faqat qornimni silamang, darsni unutib qo'yaman 😸 Bugun nimadan boshlaymiz?`,
-    suggestions: ['Fransuzlar qanday salomlashadi?', 'Menga 3 ta foydali ibora o\'rgat', 'Fransuzcha bir hazil aytib ber'],
-  },
-  {
-    id: 'cafe',
-    title: 'Parij kafesi',
-    icon: '☕',
-    greet: () =>
-      `[fr]Bonjour ! Bienvenue au café ![/fr] (Salom! Kafega xush kelibsiz!) Men bugun ofitsiantman. Buyurtmani fransuzcha bering — qo'rqmang, men faqat narxni baland aytaman, xatoni emas. [fr]Qu'est-ce que vous voulez ?[/fr] (Nima xohlaysiz?)`,
-    suggestions: ['Bonjour ! Un café, s\'il vous plaît.', 'Le menu, s\'il vous plaît.', 'Qanday javob beraman?'],
-  },
-  {
-    id: 'meet',
-    title: 'Tanishuv',
-    icon: '🤝',
-    greet: () =>
-      `[fr]Salut ! Je m'appelle Ustoz. Et toi ?[/fr] (Salom! Mening ismim Ustoz. Seningchi?) Tasavvur qiling, Parijdagi parkda tanishdik. Fransuzcha javob berishga harakat qiling — bilmasangiz o'zbekcha yozing, birga tuzamiz.`,
-    suggestions: ["Je m'appelle Ali.", 'Je suis ouzbek.', 'Qanday tanishtiraman o\'zimni?'],
-  },
-  {
-    id: 'grammar',
-    title: 'Grammatika',
-    icon: '📐',
-    greet: () =>
-      `Grammatika — fransuz tilining eng nozik qismi, xuddi kalava ipidek chigal, lekin birga yechamiz 🧶 Savolingizni bering: artikllar, rod, fe'llar, inkor — hammasini oddiy misollar bilan tushuntiraman.`,
-    suggestions: ['un va une ning farqi nima?', "être fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
-  },
-  {
-    id: 'mistakes',
-    title: 'Xatolarim',
-    icon: '🩹',
-    greet: () => `Darslardagi xatolaringizni ko'rib chiqamiz. Xato — bu o'rganishning eng mazali qismi. Tayyormisiz?`,
-    suggestions: ['Ha, xatolarimni tushuntir', 'Eng ko\'p qaysi xatoni qilyapman?'],
-  },
-];
+/** Matnli suhbat sahnalari ovozli rollar bilan bir xil matndan olinadi (bitta manba). */
+export const SCENARIOS: ScenarioInfo[] = (['free', 'cafe', 'meet', 'grammar', 'mistakes'] as const).map((id) => {
+  const r = ROLES.find((x) => x.id === id)!;
+  return { id, title: r.title, icon: r.icon, greet: r.greet, suggestions: r.suggestions };
+});
 
 export function learnerContext(s: GameState) {
   const lessons = ALL_LESSONS.filter((l) => s.lessonsDone[l.id]);
@@ -102,7 +68,7 @@ export async function updateMemory(
     const res = await fetch('./api/tutor/memory', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ memory, turns: turns.slice(-40), name }),
+      body: JSON.stringify({ memory, turns: turns.slice(-40), name, target: targetLang() }),
     });
     if (!res.ok) return null;
     const b = (await res.json()) as { memory?: string };
@@ -146,7 +112,7 @@ export async function askTutor(
   // get a reply (503/504 before any text was sent), the client waits a moment and asks once more.
   for (let attempt = 0; ; attempt++) {
     try {
-      res = await fetch('./api/tutor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal });
+      res = await fetch('./api/tutor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...payload, target: targetLang() }), signal });
     } catch (e) {
       if ((e as Error).name === 'AbortError') throw e;
       throw new TutorError('offline', "Internetga ulanib bo'lmadi. Aloqani tekshirib, qayta urinib ko'ring.");

@@ -12,7 +12,7 @@ describe('voice-mode prompt', () => {
     expect(s).toContain('Uslub — hozirjavob');
     expect(s).toContain('rus tilida');
     expect(s).toContain("OG'ZAKI USLUB");
-    expect(s).toContain('VIVI CUE');
+    expect(s).toContain('AVATAR CUE');
     expect(s).toContain('state=idle|listening|thinking|speaking');
     expect(s).not.toContain('[[shape:');
     expect(s).not.toContain('[laughs]');
@@ -55,7 +55,7 @@ describe('voice server helpers', () => {
     expect(typeof parseSttRequest({ audio: 'AAAA', mime: 'video/mp4' })).toBe('string');
     expect(typeof parseSttRequest({ audio: '<script>', mime: 'audio/webm' })).toBe('string');
     const ok = parseSttRequest({ audio: 'GkXfo59ChoEBQveBAULygQRC', mime: 'audio/webm;codecs=opus', hint: 'fr' });
-    expect(ok).toEqual({ audio: 'GkXfo59ChoEBQveBAULygQRC', mime: 'audio/webm', hint: 'fr', context: '' });
+    expect(ok).toEqual({ audio: 'GkXfo59ChoEBQveBAULygQRC', mime: 'audio/webm', hint: 'fr', context: '', target: 'de' });
     const body = sttBody(ok as never, 'gemini-3.1-flash-lite') as { contents: { parts: { inlineData?: { mimeType: string } }[] }[] };
     expect(body.contents[0].parts[0].inlineData?.mimeType).toBe('audio/webm');
   });

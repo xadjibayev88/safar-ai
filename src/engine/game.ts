@@ -165,8 +165,7 @@ export function streakActiveToday(s: GameState, now = new Date()): boolean {
 
 // ---------- Liga ----------
 
-// Turnir bosqichlari — Fransiya shaharlari bo'ylab sayohat (Ruandan Parijgacha).
-// Ligalar: aniq daraja nomi (Bronza → Chempion) + fransuz shahri (mavzu uchun).
+// Ligalar: aniq daraja nomi (Kurtak → Afsona).
 export const LEAGUES = [
   { name: 'Kurtak', motto: 'Birinchi qadamlar', color: '#16A34A', color2: '#86EFAC', icon: '🌱' },
   { name: 'Bronza', motto: 'Odat shakllanmoqda', color: '#B45309', color2: '#FDBA74', icon: '🥉' },
@@ -177,7 +176,7 @@ export const LEAGUES = [
   { name: 'Sapfir', motto: 'Chuqur bilim', color: '#1D4ED8', color2: '#93C5FD', icon: '💙' },
   { name: 'Yoqut', motto: 'Olovli ishtiyoq', color: '#BE123C', color2: '#FDA4AF', icon: '❤️‍🔥' },
   { name: 'Olmos', motto: 'Eng yaxshilar', color: '#0891B2', color2: '#E0F2FE', icon: '💎' },
-  { name: 'Afsona', motto: 'Fransuz tili afsonasi', color: '#7C3AED', color2: '#F0ABFC', icon: '👑' },
+  { name: 'Afsona', motto: 'Til afsonasi', color: '#7C3AED', color2: '#F0ABFC', icon: '👑' },
 ];
 /** Hafta yakunidagi mukofot (XP): 1-, 2-, 3-o'rin. */
 export const LEAGUE_PRIZE_XP = [0, 100, 60, 40];
@@ -418,7 +417,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'words50', title: "So'z ustasi", desc: "50 ta so'z o'rganing", icon: '📚', goal: 50, progress: learnedWords },
   { id: 'words100', title: "Lug'at", desc: "100 ta so'z o'rganing", icon: '📖', goal: 100, progress: learnedWords },
   { id: 'unit1', title: 'Bonjour !', desc: "1-bo'limni tugating", icon: '🇫🇷', goal: 1, progress: (s) => (unitComplete(s, 0) ? 1 : 0) },
-  { id: 'course', title: 'Parijga tayyor', desc: 'Butun kursni tugating', icon: '🗼', goal: ALL_LESSONS.length, progress: (s) => ALL_LESSONS.filter((l) => s.lessonsDone[l.id]).length },
+  { id: 'course', title: 'Safarga tayyor', desc: 'Butun kursni tugating', icon: '🗼', goal: ALL_LESSONS.length, progress: (s) => ALL_LESSONS.filter((l) => s.lessonsDone[l.id]).length },
   { id: 'chat10', title: 'Suhbatdosh', desc: 'Ustoz bilan 10 ta xabar almashing', icon: '🗨️', goal: 10, progress: (s) => s.chatMessages },
   { id: 'chat100', title: 'Gapdon', desc: 'Ustoz bilan 100 ta xabar', icon: '🎙️', goal: 100, progress: (s) => s.chatMessages },
   { id: 'practice10', title: 'Takror — ilm onasi', desc: '10 marta mashq qiling', icon: '🏋️', goal: 10, progress: (s) => s.practiceDone },

@@ -7,6 +7,7 @@ import { aiSpeak } from '../../engine/voice/aiSpeak';
 import { useStore } from '../../state/store';
 import { KruaLive } from '../../components/KruaLive';
 import type { ExplainLang } from '../../data/characters';
+import { targetLang } from '../../langs';
 
 const mmss = (ms: number) => {
   const s = Math.round(ms / 1000);
@@ -33,7 +34,7 @@ export function FeedbackView({ record, lang, onBack, onAgain, onExam }: { record
         const res = await fetch('./api/tutor/feedback', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ turns: record.turns, lang, known: Object.keys(state.words).slice(0, 150) }),
+          body: JSON.stringify({ turns: record.turns, lang, known: Object.keys(state.words).slice(0, 150), target: targetLang() }),
           signal: ac.signal,
         });
         if (!res.ok) throw new Error(String(res.status));

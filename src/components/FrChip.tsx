@@ -1,10 +1,11 @@
-// Chatdagi yashil fransuzcha ibora: bosilganda o'qiladi va ustida o'zbekcha tarjimasi chiqadi.
+// Chatdagi maqsad tildagi ibora (`[fr]` tegi): bosilganda o'qiladi va ustida o'zbekcha tarjimasi chiqadi.
 // Avval kurs lug'atidan qidiriladi, topilmasa — serverdan (Gemini) so'raladi va keshlanadi.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ic } from './Icons';
 import { createPortal } from 'react-dom';
 import { ALL_LESSONS } from '../data/course';
 import { aiSpeak } from '../engine/voice/aiSpeak';
+import { targetLang } from '../langs';
 
 const norm = (s: string) =>
   s
@@ -48,7 +49,7 @@ async function translate(text: string, context: string): Promise<{ uz: string; s
   const l = local(text);
   if (l) return { uz: l };
   try {
-    const r = await fetch('./api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, context }) });
+    const r = await fetch('./api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, context, target: targetLang() }) });
     if (!r.ok) return null;
     const j = (await r.json()) as { uz?: string; say?: string };
     if (!j.uz) return null;

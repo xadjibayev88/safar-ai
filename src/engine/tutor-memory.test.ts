@@ -28,7 +28,7 @@ describe('explicit review before memory updates', () => {
 
     expect(fetchMock).toHaveBeenCalledOnce();
     const init = fetchMock.mock.calls[0]?.[1];
-    expect(JSON.parse(String(init?.body))).toEqual({ memory: 'old memory', turns: turns.slice(-40), name: 'Learner' });
+    expect(JSON.parse(String(init?.body))).toEqual({ memory: 'old memory', turns: turns.slice(-40), name: 'Learner', target: 'de' });
     expect(result).toBe('- Lives in Tashkent');
   });
 });

@@ -6,6 +6,7 @@ import type { InputMode, SessionRecord } from './prefs';
 import { talkStats } from './markers';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
 import type { SttResult } from './stt-result';
+import { targetLang } from '../../langs';
 
 /** Live cue data uses the same strict versioned semantic contract as the rest of the app. */
 export type LiveCue = ViviCue;
@@ -121,6 +122,7 @@ export class LiveSession {
           lang: this.o.lang,
           customRole: this.o.customRole,
           explicit: this.o.explicit,
+          target: targetLang(),
           react: true,
           vad: 'manual',
           context: this.o.context(),

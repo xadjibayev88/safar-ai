@@ -513,7 +513,7 @@ export class VoiceCall {
 
   // ---------- Sozlamalar (suhbat davomida) ----------
 
-  /** Avtomatik mikrofon tili: Ustoz fransuzcha javob kutsa — fr-FR, aks holda asosiy til. */
+  /** Avtomatik mikrofon tili: Ustoz maqsad tilda javob kutsa — 'fr-FR' (maqsad til belgisi), aks holda asosiy til. */
   private autoMic(reply: string) {
     if (!this.o.autoMic) return;
     const want = answerLang(reply);

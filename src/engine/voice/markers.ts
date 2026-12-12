@@ -150,7 +150,8 @@ export function answerLang(raw: string): 'fr' | 'uz' | null {
   const lastFr = /\[fr\]([^[]*)\[\/fr\]([^[]*)$/i.exec(tail);
   if (lastFr && /\?\s*$/.test(lastFr[1]) && lastFr[2].length < 90) return 'fr';
   if (m) return m[1].toLowerCase() === 'fr' ? 'fr' : 'uz';
-  if (/(fransuzcha|frantsuzcha|fransuz tilida)[^.?!]{0,30}(ayt|yoz|javob|takrorla|qaytar|tuz|gapir)/i.test(tail)) return 'fr';
+  // Ustoz maqsad tilda javob kutayotgani (har qanday Safar AI tili).
+  if (/(nemischa|nemis tilida|inglizcha|ingliz tilida|fransuzcha|frantsuzcha|fransuz tilida|ruscha|rus tilida|yaponcha|yapon tilida|polyakcha|polyak tilida)[^.?!]{0,30}(ayt|yoz|javob|takrorla|qaytar|tuz|gapir)/i.test(tail)) return 'fr';
   if (/\b(takrorlang|qaytaring|takrorla)\b/i.test(tail) && /\[fr\]/i.test(tail)) return 'fr';
   if (/\?\s*\[\/fr\]\s*(\([^)]*\))?\s*$/i.test(tail)) return 'fr';
   return null;

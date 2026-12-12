@@ -2,6 +2,7 @@
 //  1) WebSpeechStt — brauzerning o'zi (Chrome/Edge/Safari): eng tez, oraliq subtitr bilan.
 //  2) CloudStt — MediaRecorder + /api/stt (Gemini audio): har qanday brauzer, aralash tillar.
 import { reviewSttResult, type SttResult } from './stt-result';
+import { speechLocale, targetLang } from '../../langs';
 
 export type { DetectedSpeechLanguage, SttResult, SttReviewMetadata, SttReviewReason } from './stt-result';
 export { reviewSttResult } from './stt-result';
@@ -73,7 +74,7 @@ export class WebSpeechStt implements Stt {
     this.finalText = '';
     this.interim = '';
     const rec = new C();
-    rec.lang = lang;
+    rec.lang = speechLocale(lang);
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
@@ -201,7 +202,7 @@ export class CloudStt implements ReviewedStt {
       const res = await fetch('./api/stt', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: lang === 'auto' ? 'auto' : lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto', context: this.context().slice(-600) }),
+        body: JSON.stringify({ audio: await blobToBase64(blob), mime: mime.split(';')[0], hint: lang === 'auto' ? 'auto' : lang.startsWith('fr') ? 'fr' : lang.startsWith('uz') ? 'uz' : 'auto', context: this.context().slice(-600), target: targetLang() }),
         signal: this.ac.signal,
       });
       const body = (await res.json().catch(() => ({}))) as { text?: unknown; detectedLanguage?: unknown; confidence?: unknown; alternatives?: unknown; reviewReasons?: unknown; code?: string; message?: string };

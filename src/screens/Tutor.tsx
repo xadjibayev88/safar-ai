@@ -83,7 +83,7 @@ function TextChat() {
   const [memoryReview, setMemoryReview] = useState<{ memory: string; turns: MemoryReviewTurn[]; name: string } | null>(null);
   const [memoryUpdating, setMemoryUpdating] = useState(false);
   const [micLang, setMicLang] = useState<'uz-UZ' | 'fr-FR'>('uz-UZ');
-  // AI aniqlash (Gemini): o'zbekcha, fransuzcha va aralash gapni tilni tanlamasdan to'g'ri yozadi.
+  // AI aniqlash (Gemini): o'zbekcha, maqsad tildagi va aralash gapni tilni tanlamasdan to'g'ri yozadi.
   const cloudMic = useMemo(() => cloudSttSupported() && !!navigator.mediaDevices?.getUserMedia, []);
   const [transcribing, setTranscribing] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
@@ -156,7 +156,7 @@ function TextChat() {
         const recent = [...messages, userMsg, reply].filter((m) => !m.error).slice(-20).map((m) => ({ role: m.role, text: m.text }));
         setMemoryReview({ memory: state.memory ?? '', turns: recent, name: state.name });
       }
-      // Mikrofon tili avtomatik: Ustoz fransuzcha javob kutsa — FR, aks holda UZ.
+      // Mikrofon tili avtomatik: Ustoz maqsad tilda javob kutsa — maqsad til, aks holda UZ.
       const want = answerLang(reply.text);
       if (want) setMicLang(want === 'fr' ? 'fr-FR' : 'uz-UZ');
       if (state.settings.tutorVoice) aiSpeak(frenchParts(reply.text), voiceQuota);

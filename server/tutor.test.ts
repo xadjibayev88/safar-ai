@@ -41,7 +41,9 @@ describe('prompt', () => {
   it('includes persona, scenario and learner data', () => {
     const r = parseTutorRequest({ ...base, scenario: 'cafe' }) as TutorRequest;
     const s = systemInstruction(r);
-    expect(s).toContain('Vivi');
+    expect(s).toContain('Safar AI');
+    expect(s).toContain('Ustoz');
+    expect(s).not.toContain('Vivi');
     expect(s).toContain('[fr]');
     expect(s).toContain('ofitsiant');
     expect(s).toContain('"name":"Ali"');
@@ -173,12 +175,12 @@ describe('explicit mode does not override the tutor contract', () => {
   it("retains the user's explicit-topic choice without adding insults or executable markers", () => {
     const r = parseTutorRequest({ scenario: 'free', message: 'salom', character: 'strict', explicit: true, mode: 'voice', audioTags: true }) as TutorRequest;
     const sys = systemInstruction(r);
-    expect(sys).toContain('18+ mavzulardagi ochiqroq fransuzcha misol');
+    expect(sys).toContain('18+ mavzulardagi ochiqroq nemischa misol');
     expect(sys).toContain('hurmat, rozilik va bitta qisqa tuzatish qoidalarini o\'zgartirmaydi');
     expect(sys).not.toContain('[fuck]');
     expect(sys).not.toContain('[[shape:');
     const plain = systemInstruction(parseTutorRequest({ scenario: 'free', message: 'salom', character: 'strict', mode: 'voice', audioTags: true }) as TutorRequest);
-    expect(plain).not.toContain('18+ mavzulardagi ochiqroq fransuzcha misol');
+    expect(plain).not.toContain('18+ mavzulardagi ochiqroq');
     expect(plain).not.toContain('[fuck]');
   });
 });
@@ -245,13 +247,14 @@ describe('Gemini Live ko\'rsatmasi', () => {
 describe('Task 7 French tutor behavior contract', () => {
   const request = (overrides: Record<string, unknown> = {}) => parseTutorRequest({
     scenario: 'free',
+    target: 'fr',
     message: 'Est-ce que je peux dire « je voudrais » ?',
     history: [],
     context: { lessons: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] },
     ...overrides,
   }) as TutorRequest;
 
-  it('keeps Voilà! on French A1–C2 practice rather than IELTS', () => {
+  it('keeps Safar AI on French A1–C2 practice rather than IELTS', () => {
     const prompt = systemInstruction(request());
     expect(prompt).toContain('A1–C2');
     expect(prompt).toContain('fransuz');
@@ -275,7 +278,7 @@ describe('Task 7 French tutor behavior contract', () => {
   it('uses the same core teaching contract in text and voice modes', () => {
     const text = systemInstruction(request({ mode: 'chat' }));
     const voice = systemInstruction(request({ mode: 'voice' }));
-    const shared = tutorBehaviorContract('uz');
+    const shared = tutorBehaviorContract('uz', 'fr');
     expect(text).toContain(shared);
     expect(voice).toContain(shared);
   });
@@ -340,4 +343,35 @@ describe('Task 8 legacy server sound-marker safety', () => {
       expect(stripLegacyTutorMarkers(`${marker} Safe`)).toBe('Safe');
     },
   );
+});
+
+
+describe('Safar AI: maqsad tili har so\'rovda', () => {
+  const sys = (target: unknown, scenario = 'free') => systemInstruction(parseTutorRequest({ scenario, message: 'salom', target }) as TutorRequest);
+
+  it("noma'lum yoki yo'q til nemis tiliga tushadi", () => {
+    expect((parseTutorRequest({ scenario: 'free', message: 'salom' }) as TutorRequest).target).toBe('de');
+    expect((parseTutorRequest({ scenario: 'free', message: 'salom', target: 'xx' }) as TutorRequest).target).toBe('de');
+    expect((parseTutorRequest({ scenario: 'free', message: 'salom', target: 'ja' }) as TutorRequest).target).toBe('ja');
+  });
+
+  it('har til ustozi o\'z tilini o\'rgatadi, frantsuzcha qoldiq yo\'q', () => {
+    expect(sys('de')).toContain('nemis tili ustozi');
+    expect(sys('de')).toContain('NEMISCHA MATN');
+    expect(sys('de')).not.toMatch(/fransuz|Voil|Vivi/i);
+    expect(sys('en')).toContain('ingliz tili ustozi');
+    expect(sys('ru')).toContain('rus tili ustozi');
+    expect(sys('pl')).toContain('polyak tili ustozi');
+    expect(sys('ja')).toContain('yapon tili ustozi');
+  });
+
+  it("yapon tilida romaji, rollar o'sha mamlakat shaharlarida", () => {
+    expect(sys('ja')).toMatch(/romaji/i);
+    expect(sys('ja', 'cafe')).not.toContain('Parij');
+    expect(sys('de', 'cafe')).not.toContain('Parij');
+  });
+
+  it("[fr] tegi barcha tillar uchun bir xil qoladi", () => {
+    for (const t of ['de', 'en', 'ru', 'ja', 'pl', 'fr']) expect(sys(t)).toContain('[fr]');
+  });
 });

@@ -19,7 +19,11 @@ o'rganiladi va o'z dizayn va kodimiz bilan qayta quriladi — kod va kontent 100
 ## Bosqichlar
 1. **Arxitektura (boshlandi):** maqsad til tanlash (`src/langs`), har til uchun alohida kurs va progress, ovoz (TTS) va
    maxsus harflar klaviaturasi tilga moslandi. Tayyor: nemis (A1, 6 bo'lim), fransuz (A1–C2).
-2. **AI ustoz har tilda:** server promptlari, nutqni tanish (STT) va ovoz (TTS) tilga moslanadi; ustoz personajlari.
+2. **AI ustoz har tilda (asosiy qismi tayyor, 2026-12-12):** har so'rov `target` maydonini yuboradi; server (`server/targets.ts`)
+   promptlar, rolli o'yinlar (o'sha mamlakat shaharlari, imtihonlar), xotira, xulosa, tarjima va Gemini STT ko'rsatmasini
+   shu tilga moslaydi. Rollar va salomlashuvlar `src/data/role-phrases.ts` da (6 til). Brauzer ovozi va mikrofoni maqsad
+   til kodida ishlaydi. Qoldi: Google Chirp STT va Azure ovozlari faqat uz/fr uchun sozlangan — nemis va boshqa tillar
+   uchun mintaqa/ovoz qo'shish (bulut sozlamasi kerak).
 3. **Yangi dizayn va brend:** Safar AI logosi, ranglar, maskot, asosiy ekranlar; investor demo sifati.
 4. **Kurslar:** nemis → ingliz → rus → polyak → yapon. Har biri A1–A2, mavzular: ish suhbati, xavfsizlik, hujjatlar,
    shifokor, uy-joy, transport, pul o'tkazmalari. Har bir dars tekshiruvdan o'tadi.
