@@ -15,6 +15,7 @@ import {
   type SessionResult,
 } from '../engine/game';
 import { playSfx, speak, ttsSupported, vibrate } from '../engine/audio';
+import { guardClose } from '../engine/tg-app';
 import { sample, shuffle } from '../engine/random';
 import { useStore } from '../state/store';
 import { useAccount } from '../state/account';
@@ -196,6 +197,8 @@ export function Session({ config, onExit }: { config: SessionConfig; onExit: (co
     else setPos(pos + 1);
   }, [evaluation, usesHearts, state.hearts, pos, queue.length, finish]);
 
+  // Telegram ichida dars davomida tasodifan yopib qo'ymaslik uchun «Chiqasizmi?» so'raladi.
+  useEffect(() => { guardClose(true); return () => guardClose(false); }, []);
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || showQuit || outOfHearts || finished) return;

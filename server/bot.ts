@@ -8,6 +8,7 @@ import { decideReview } from './social.ts';
 import { collectStats, dashOf, dayOf, fetchPeerStats, saveDash, statsText } from './stats.ts';
 import { confirmTgLogin, tgLoginStatus } from './tglogin.ts';
 import { getUser, upsertSocialUser } from './accounts.ts';
+import { dayWordText, dueReminders, flagOf, isLang, langKb, learner, makeQuiz, markBlocked, markReminded, nameOf, score, searchWords, setDaily, setLang, tashkent } from './tg-learn.ts';
 import { cardBrand, groupCardNumber } from '../src/shared/card.ts';
 import { broadcastOpen, broadcastTargets, hikeBroadcasts, leftText, markBroadcast, markBroadcastBlocked } from './hike.ts';
 import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, oldPriceUzs, onGrant, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
@@ -83,6 +84,7 @@ function planOf(chat: string): { plan: PlanId; kind: Kind } | null {
 const mainKb = () => ({
   inline_keyboard: [
     [{ text: '🚀 Ilovaga kirish (Bepul)', web_app: { url: appUrl() } }],
+    [{ text: '🧠 Viktorina', callback_data: 'quiz' }, { text: "☀️ Kun so'zi", callback_data: 'word' }],
     [{ text: `💎 Super obuna olish (${som(priceUzs('month'))} so'm)`, callback_data: 'plans' }],
     [{ text: '👤 Mening obunam', callback_data: 'me' }],
   ],
@@ -214,6 +216,10 @@ export const MENU = {
   plans: '💎 Super tariflar',
   me: '👤 Mening obunam',
   dict: "📖 Lug'at",
+  quiz: '🧠 Viktorina',
+  word: "☀️ Kun so'zi",
+  lang: '🌐 Til',
+  words: "📚 So'z yodlash",
   help: '❓ Yordam',
 } as const;
 const HAS_DICT = false;
@@ -224,6 +230,8 @@ const HAS_DICT = false;
 function menuKb(admin: boolean) {
   const rows: { text: string; web_app?: { url: string } }[][] = [
     [{ text: MENU.app, web_app: { url: appUrl() } }],
+    [{ text: MENU.quiz }, { text: MENU.word }],
+    [{ text: MENU.words, web_app: { url: tabUrl('practice') } }, { text: MENU.lang }],
     [{ text: MENU.plans }, { text: MENU.me }],
     HAS_DICT ? [{ text: MENU.dict }, { text: MENU.help }] : [{ text: MENU.help }],
   ];
@@ -231,11 +239,19 @@ function menuKb(admin: boolean) {
   return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: HAS_DICT ? "So'z yozing yoki menyudan tanlang" : 'Menyudan tanlang' };
 }
 
+/** Mini App'ni ma'lum bo'limda ochish (Telegram #tgWebAppData ni hash'ga qo'shadi, shuning uchun ?tab= ishlatiladi). */
+const tabUrl = (tab: string) => `${appUrl()}/?tab=${tab}`;
+
 function helpText(): string {
   return [
     '🧭 <b>Safar AI bot — yordam</b>',
     '',
     '🚀 /start — asosiy menyu va ilovaga kirish',
+    '🧠 /quiz — so\'z viktorinasi (4 variant)',
+    "☀️ /word — kun so'zi",
+    '🌐 /lang — o\'rganayotgan tilni tanlash',
+    '🔔 /daily — kunlik eslatmani yoqish/o\'chirish',
+    '🔎 Istalgan chatda <code>@bot so\'z</code> deb yozing — tarjimasini topib, do\'stga yuborasiz',
     "💎 /plans — Super tariflari va to'lov",
     '👤 /me — obunangiz holati',
     '⌨️ /menu — pastki menyu',
@@ -299,6 +315,15 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     if (msg.chat.type !== 'private') return;
     const from: From = msg.from;
     const text: string = msg.text ?? '';
+    const me = learner(chat);
+
+    if (text === '/quiz' || text === MENU.quiz) return sendQuiz(chat, me.lang);
+    if (text === '/word' || text === MENU.word) return send(chat, dayWordText(me.lang), { reply_markup: wordKb() });
+    if (text === '/lang' || text === MENU.lang) return send(chat, `🌐 Qaysi tilni o'rganyapsiz? Hozir: ${flagOf(me.lang)} <b>${nameOf(me.lang)}</b>`, { reply_markup: langKb(me.lang) });
+    if (text === '/daily') {
+      setDaily(chat, !me.daily);
+      return send(chat, !me.daily ? "🔔 Kunlik eslatma yoqildi: 10:00 da kun so'zi, 19:00 da viktorina (Toshkent vaqti)." : "🔕 Kunlik eslatma o'chirildi. Qayta yoqish: /daily");
+    }
 
     if (text.startsWith('/start')) {
       const arg = text.split(/\s+/)[1] ?? '';
@@ -323,6 +348,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       await send(chat, welcomeText(name), { reply_markup: mainKb() });
       const isAdmin = adminChats().includes(chat);
       await send(chat, isAdmin ? '⌨️ Menyu pastda. 🔐 Admin: «📊 Statistika» — faqat sizga ko\'rinadi.' : '⌨️ Tezkor menyu pastda 👇', { reply_markup: menuKb(isAdmin) });
+      if (me.total === 0) await send(chat, "🌐 Qaysi tilni o'rganyapsiz? Tanlang — viktorina va kun so'zi shu tilda keladi.", { reply_markup: langKb(me.lang) });
       return;
     }
     if (text === '/plans' || text === '/tariflar') return send(chat, plansText(), { reply_markup: plansKb() });
@@ -378,6 +404,16 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     const data: string = q.data ?? '';
     const ack = (text = '', alert = false) => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: alert }).catch(() => {});
 
+    if (data === 'quiz') return ack(), sendQuiz(chat, learner(chat).lang);
+    if (data === 'word') return ack(), send(chat, dayWordText(learner(chat).lang), { reply_markup: wordKb() });
+    if (data.startsWith('lang:')) {
+      const l = data.slice(5);
+      if (!isLang(l)) return ack();
+      setLang(chat, l);
+      await ack(`${flagOf(l)} ${nameOf(l)}`);
+      if (q.message) await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: langKb(l) }).catch(() => {});
+      return send(chat, `✅ Endi ${flagOf(l)} <b>${nameOf(l)}</b>. Birinchi savolni sinab ko'ring 👇`, { reply_markup: { inline_keyboard: [[{ text: '🧠 Viktorina', callback_data: 'quiz' }, { text: "☀️ Kun so'zi", callback_data: 'word' }]] } });
+    }
     if (data === 'plans') return ack(), send(chat, plansText(), { reply_markup: plansKb() });
     if (data === 'home') return ack(), send(chat, 'Asosiy menyu 👇', { reply_markup: mainKb() });
     if (data === 'me') return ack(), send(chat, meText(userOf(q.from)), { reply_markup: mainKb() });
@@ -442,13 +478,45 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
   async function onInline(q: any) {
     const query = String(q.query ?? '').trim().slice(0, 60);
     const results: Record<string, unknown>[] = [];
-    void query;
+    for (const [i, w] of searchWords(query, 20).entries()) {
+      const word = w.r ? `${w.t} (${w.r})` : w.t;
+      results.push({
+        type: 'article', id: `w${i}`, title: `${flagOf(w.lang)} ${word}`, description: `${w.uz} · ${w.field}`,
+        input_message_content: { message_text: `${flagOf(w.lang)} <b>${esc(word)}</b> — ${esc(w.uz)}\n<i>${esc(nameOf(w.lang))} · ${esc(w.field)}</i>`, parse_mode: 'HTML' },
+        reply_markup: { inline_keyboard: [[{ text: '🧭 Safar AI da o\'rganish', url: botLink() }]] },
+      });
+    }
     results.push({
       type: 'article', id: 'app', title: '🚀 Ilovani ulashish', description: 'Do\'stingizga ilova havolasini yuboring',
-      input_message_content: { message_text: `${esc(BRAND)} — tilni o'yin tariqasida o'rganing 👇\n${appUrl()}`, parse_mode: 'HTML' },
-      reply_markup: { inline_keyboard: [[{ text: '🚀 Ilovani ochish', url: appUrl() }]] },
+      input_message_content: { message_text: `🧭 ${esc(BRAND)} — chet elda ishlash uchun tillar o'zbek tilida: nemis, ingliz, rus, polyak, yapon, fransuz. Bepul 👇`, parse_mode: 'HTML' },
+      reply_markup: { inline_keyboard: [[{ text: '🚀 Safar AI ni ochish', url: botLink() }]] },
     });
-    await tg('answerInlineQuery', { inline_query_id: q.id, results, cache_time: 300, is_personal: false }).catch(() => {});
+    await tg('answerInlineQuery', { inline_query_id: q.id, results: results.slice(0, 50), cache_time: 300, is_personal: false }).catch(() => {});
+  }
+
+  /** Viktorina: Telegram'ning o'zining quiz so'rovnomasi — to'g'ri javob va izoh darhol ko'rinadi. */
+  const polls = new Map<string, { chat: string; correct: number; lang: string }>();
+  async function sendQuiz(chat: string, lang: ReturnType<typeof learner>['lang']) {
+    const qz = makeQuiz(lang);
+    const m = (await tg('sendPoll', {
+      chat_id: chat, question: qz.question, options: qz.options.map((text) => ({ text })), type: 'quiz', is_anonymous: false,
+      correct_option_id: qz.correct, explanation: qz.explanation, open_period: 60,
+    })) as { poll?: { id: string } };
+    if (m?.poll?.id) {
+      polls.set(m.poll.id, { chat, correct: qz.correct, lang });
+      if (polls.size > 5000) polls.delete(polls.keys().next().value as string);
+    }
+  }
+  async function onPollAnswer(a: any) {
+    const p = polls.get(a.poll_id);
+    if (!p) return;
+    polls.delete(a.poll_id);
+    const ok = a.option_ids?.[0] === p.correct;
+    const s = score(p.chat, ok);
+    const pct = Math.round((s.ok / Math.max(1, s.total)) * 100);
+    await send(p.chat, `${ok ? '✅ To\'g\'ri!' : '❌ Bu safar xato.'} Hisob: <b>${s.ok}/${s.total}</b> (${pct}%)`, {
+      reply_markup: { inline_keyboard: [[{ text: '🧠 Keyingi savol', callback_data: 'quiz' }], [{ text: "📚 Ilovada so'z yodlash", web_app: { url: tabUrl('practice') } }]] },
+    });
   }
 
   async function handle(update: any) {
@@ -456,6 +524,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (update.message) await onMessage(update.message);
       else if (update.callback_query) await onCallback(update.callback_query);
       else if (update.inline_query) await onInline(update.inline_query);
+      else if (update.poll_answer) await onPollAnswer(update.poll_answer);
     } catch (e) {
       console.error('bot:', (e as Error).message);
     }
@@ -526,6 +595,19 @@ export const bot = () => active;
 /** Bot username (getMe orqali aniqlanadi). */
 export const botUsername = () => (active ? username || null : null);
 
+const USER_COMMANDS = [
+  { command: 'start', description: '🚀 Boshlash va ilovaga kirish' },
+  { command: 'quiz', description: "🧠 So'z viktorinasi" },
+  { command: 'word', description: "☀️ Kun so'zi" },
+  { command: 'lang', description: '🌐 Tilni tanlash' },
+  { command: 'daily', description: '🔔 Kunlik eslatma (yoqish/o\'chirish)' },
+  { command: 'plans', description: '💎 Super tariflari' },
+  { command: 'me', description: '👤 Mening obunam' },
+  { command: 'help', description: '❓ Yordam' },
+];
+const botLink = () => (username ? `https://t.me/${username}` : appUrl());
+const wordKb = () => ({ inline_keyboard: [[{ text: '🧠 Viktorina', callback_data: 'quiz' }, { text: "📚 Ko'proq so'z", web_app: { url: tabUrl('practice') } }], [{ text: '📤 Do\'stga yuborish', switch_inline_query: '' }]] });
+
 export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
   if (!token) return null;
   const base = `https://api.telegram.org/bot${token}`;
@@ -556,15 +638,15 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
     await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Safar AI 🚀', web_app: { url } } }).catch(() => {});
     await tg('setMyShortDescription', { short_description: "Safar AI — chet elda ishlash uchun tillar o'zbek tilida: nemis, ingliz, rus, polyak, yapon, fransuz. AI ustoz va migrant markazi." }).catch(() => {});
     await tg('setMyDescription', { description: "🧭 Safar AI — chet elda ishlash va yashash uchun tillar, o'zbek tilida.\n\n🇩🇪 🇬🇧 🇷🇺 🇵🇱 🇯🇵 🇫🇷 Darslar A1→C2 — bepul\n🗣 AI ustoz bilan gaplashish va ish suhbati mashqi\n📄 Hujjat yordamchisi: rasmiy xat tarjimasi va muddati\n🔍 Ish e'loni va shartnomani firibgarlikka tekshirish\n🎓 Goethe, IELTS, JLPT, JFT-Basic, polyak B1 tayyorlov\n\nBoshlash uchun «Start» ni bosing 👇" }).catch(() => {});
-    await tg('setMyCommands', { commands: [{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }] }).catch(() => {});
+    await tg('setMyCommands', { commands: [...USER_COMMANDS] }).catch(() => {});
     // Admin chatida qo'shimcha /stats buyrug'i va doimiy «📊 Statistika» tugmasi (boshqalar ko'rmaydi).
     for (const chat of adminChats()) {
-      await tg('setMyCommands', { commands: [...[{ command: 'start', description: '🚀 Boshlash va ilovaga kirish' }, { command: 'plans', description: '💎 Super tariflari' }, { command: 'me', description: '👤 Mening obunam' }, { command: 'menu', description: '⌨️ Menyu' }, { command: 'help', description: '❓ Yordam' }], { command: 'stats', description: '📊 Statistika (admin)' }, { command: 'dashboard', description: '📈 Dashboard (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
+      await tg('setMyCommands', { commands: [...USER_COMMANDS, { command: 'stats', description: '📊 Statistika (admin)' }, { command: 'dashboard', description: '📈 Dashboard (admin)' }], scope: { type: 'chat', chat_id: chat } }).catch(() => {});
     }
     let offset = 0;
     for (;;) {
       try {
-        const ups = (await tg('getUpdates', { offset, timeout: 50, allowed_updates: ['message', 'callback_query', 'inline_query'] })) as { update_id: number }[];
+        const ups = (await tg('getUpdates', { offset, timeout: 50, allowed_updates: ['message', 'callback_query', 'inline_query', 'poll_answer'] })) as { update_id: number }[];
         for (const u of ups) {
           offset = u.update_id + 1;
           await b.handle(u);
@@ -597,6 +679,30 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
       }
     } finally { casting = false; }
   };
+  // Kunlik eslatma: 10:00 — kun so'zi, 19:00 — viktorina (Toshkent). /daily bilan o'chiriladi.
+  let reminding = false;
+  const remind = async () => {
+    if (reminding) return;
+    reminding = true;
+    try {
+      const { day, hour } = tashkent();
+      const slot = hour >= 19 && hour < 22 ? 'pm' : hour >= 10 && hour < 13 ? 'am' : null;
+      if (!slot) return;
+      for (const t of dueReminders(slot, day)) {
+        markReminded(t.chat, slot, day);
+        try {
+          if (slot === 'am') await tg('sendMessage', { chat_id: t.chat, text: dayWordText(t.lang), parse_mode: 'HTML', reply_markup: wordKb() });
+          else {
+            await tg('sendMessage', { chat_id: t.chat, text: '🌙 Kechki mashq: bitta savol — 10 soniya. Tayyormisiz?', reply_markup: { inline_keyboard: [[{ text: '🧠 Savolni ochish', callback_data: 'quiz' }]] } });
+          }
+        } catch (e) {
+          if ((e as { code?: number }).code === 403) markBlocked(t.chat);
+        }
+        await new Promise((ok) => setTimeout(ok, 60));
+      }
+    } finally { reminding = false; }
+  };
+  setInterval(() => void remind().catch(() => {}), 10 * 60_000).unref?.();
   setTimeout(() => void announce().catch(() => {}), 120_000);
   setInterval(() => void announce().catch(() => {}), 10 * 60_000).unref?.();
   console.log('Telegram bot ishga tushdi');

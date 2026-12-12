@@ -784,3 +784,8 @@ html[data-lang='en'] .ph-entry .ic, html[data-lang='en'] .hp-ic, html[data-lang=
   html::after { animation: none; display: none; }
   .page > * { animation: none; }
 }
+
+/* Telegram Mini App: xavfsiz hudud (to'liq ekranda soat/kamera ostiga kirmaslik) */
+html.in-tg .topbar { padding-top: calc(var(--tg-top, 0px) + 8px); }
+html.in-tg .tabbar, html.in-tg .bottombar { padding-bottom: max(var(--tg-bottom, 0px), env(safe-area-inset-bottom, 0px)); }
+.tg-extras { display: flex; flex-direction: column; gap: 8px; }

@@ -15,6 +15,7 @@ import '@fontsource/unbounded/800.css';
 import '@fontsource/unbounded/900.css';
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
+import { installTelegramApp } from './engine/tg-app';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { StoreProvider } from './state/store';
@@ -38,6 +39,7 @@ document.documentElement.dataset.lang = targetLang();
 installSheetDrag();
 installLiveTick();
 installVisitPing();
+installTelegramApp();
 
 // Yengil rejim: sekin qurilmalarda (kam xotira/protsessor) shisha blur o'chiriladi — ilova qotmaydi.
 try {

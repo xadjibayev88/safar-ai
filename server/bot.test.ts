@@ -181,13 +181,33 @@ describe('telegram bot', () => {
     process.env.ADMIN_TELEGRAM_CHAT_ID = '777';
     const { calls, bot } = setup();
     await bot.handle(msg(31, { text: '/start' }));
-    const userMenu = JSON.stringify(calls.at(-1)!.body.reply_markup);
+    const menuOf = () => JSON.stringify(calls.filter((c) => (c.body.reply_markup as { keyboard?: unknown } | undefined)?.keyboard).at(-1)!.body.reply_markup);
+    const userMenu = menuOf();
     expect(userMenu).toContain('Super tariflar');
     expect(userMenu).toContain('web_app');
     expect(userMenu).not.toContain('Statistika');
     await bot.handle(msg(777, { text: '/start' }));
-    expect(JSON.stringify(calls.at(-1)!.body.reply_markup)).toContain('Statistika');
+    expect(menuOf()).toContain('Statistika');
     delete process.env.ADMIN_TELEGRAM_CHAT_ID;
+  });
+
+  it('viktorina: til tanlanadi, quiz poll yuboriladi, javob hisobga olinadi', async () => {
+    const { calls, bot } = setup();
+    await bot.handle(msg(41, { text: '/start' }));
+    expect(JSON.stringify(calls.at(-1)!.body.reply_markup)).toContain('lang:ja');
+    await bot.handle({ callback_query: { id: 'c1', from: { id: 41, first_name: 'A' }, data: 'lang:ja', message: { chat: { id: 41 }, message_id: 5 } } } as never);
+    await bot.handle(msg(41, { text: '/quiz' }));
+    const poll = calls.filter((c) => c.method === 'sendPoll').at(-1)!;
+    expect(poll.body.type).toBe('quiz');
+    expect(String(poll.body.question)).toContain('🇯🇵');
+    expect((poll.body.options as unknown[]).length).toBe(4);
+  });
+
+  it('inline qidiruv so\'zni topadi', async () => {
+    const { calls, bot } = setup();
+    await bot.handle({ inline_query: { id: 'q1', from: { id: 1 }, query: 'Helm' } } as never);
+    const res = calls.filter((c) => c.method === 'answerInlineQuery').at(-1)!;
+    expect(JSON.stringify(res.body.results)).toContain('der Helm');
   });
 
   it('menu buttons and /help answer', async () => {

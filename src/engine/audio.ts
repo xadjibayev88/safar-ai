@@ -1,3 +1,4 @@
+import { haptic } from './tg-app';
 // Maqsad tildagi talaffuz (Web Speech API) va ovoz effektlari (WebAudio sintez).
 import { targetMeta } from '../langs';
 
@@ -198,6 +199,8 @@ function noise(start: number, dur: number, freq = 900, gain = 0.3) {
 export type Sfx = 'correct' | 'wrong' | 'complete' | 'tap' | 'chest' | 'match' | 'hit' | 'whack' | 'shot' | 'boom' | 'pop' | 'squeak' | 'fart' | 'sneeze' | 'spit' | 'punch' | 'slap' | 'drama' | 'laugh' | 'kiss';
 
 export function playSfx(kind: Sfx, enabled = true): void {
+  if (kind === 'correct' || kind === 'complete') haptic('success');
+  else if (kind === 'wrong') haptic('error');
   if (!enabled) return;
   switch (kind) {
     case 'correct':

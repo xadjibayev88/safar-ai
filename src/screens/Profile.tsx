@@ -1,5 +1,7 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
+import { addHome, canAddHome, shareApp } from '../engine/tg-app';
+import { inTelegram } from '../engine/telegram';
 import { Ic } from '../components/Icons';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
@@ -126,6 +128,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <TargetSetting />
       <LanguageSetting />
       </div>
+      <TelegramExtras />
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
@@ -184,3 +187,19 @@ function LanguageSetting() {
   );
 }
 
+/** Faqat Telegram ichida: do'stga ulashish va bosh ekranga qo'shish. */
+function TelegramExtras() {
+  if (!inTelegram()) return null;
+  return (
+    <div className="tg-extras">
+      <button type="button" className="btn btn-ghost btn-lg" onClick={() => shareApp('')}>
+        <Ic name="heart" size={18} /> Do'stga ulashish
+      </button>
+      {canAddHome() && (
+        <button type="button" className="btn btn-ghost btn-lg" onClick={addHome}>
+          <Ic name="compass" size={18} /> Bosh ekranga qo'shish
+        </button>
+      )}
+    </div>
+  );
+}

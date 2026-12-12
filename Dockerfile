@@ -14,6 +14,8 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY --from=build /app/src/engine/voice/stt-result.ts ./src/engine/voice/stt-result.ts
 COPY --from=build /app/src/shared ./src/shared
+COPY --from=build /app/src/data/jobs-vocab.ts ./src/data/jobs-vocab.ts
+COPY --from=build /app/src/langs/index.ts ./src/langs/index.ts
 RUN mkdir -p /data
 EXPOSE 8787
 CMD ["node", "server/main.ts"]
