@@ -2,6 +2,7 @@
 // Har tilning progressi alohida saqlanadi (safar.state.<til>.v1), shuning uchun almashtirganda hech narsa yo'qolmaydi.
 // Yangi tilga o'tilganda o'sha til uchun tanishuv savollari (Onboarding) odatdagidek boshlanadi.
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { TARGETS, TARGET_ORDER, setTargetLang, targetLang, type TargetLang } from '../langs';
 import { haptic } from '../engine/tg-app';
 import { Ic } from './Icons';
@@ -35,7 +36,11 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     const t = setTimeout(() => document.addEventListener('pointerdown', away), 0);
     document.addEventListener('keydown', esc);
-    return () => { clearTimeout(t); document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+    // Menyu ochiqligida orqadagi sahifa aylanmaydi (aks holda ikkalasi birga siljib, qotib qoladi).
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); html.style.overflow = prev; };
   }, [onClose]);
 
   const pick = (code: TargetLang) => {
@@ -44,7 +49,8 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
     setTargetLang(code);
   };
 
-  return (
+  // Portal: tepa panel ichida qolsa, qorong'i parda faqat panelni bo'yab qo'yardi.
+  return createPortal(
     <div className="lm-scrim" role="presentation">
       <div className="lm-panel" ref={ref} role="dialog" aria-label="Tilni tanlash">
         <p className="lm-title">Mening tillarim</p>
@@ -74,6 +80,7 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
         )}
         <p className="lm-note">Har bir tilning darslari va ballari alohida saqlanadi — almashtirganda yo'qolmaydi.</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
