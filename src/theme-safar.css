@@ -1275,3 +1275,10 @@ html:not([data-theme='dark']) .line-peek {
   background: rgba(255, 255, 255, .75) !important; border: 1.5px dashed rgba(124, 77, 235, .45) !important; color: #5B2BD6 !important; font-weight: 700;
 }
 html:not([data-theme='dark']) .line-peek .ic { color: #7C4DEB !important; }
+
+/* Tortib yangilash — mushuk o'rniga samolyot (egasi 2026-12-12) */
+.ptr-plane { filter: drop-shadow(0 4px 12px rgba(79, 124, 247, .4)) !important; }
+.ptr-plane.spinning { animation: ptr-takeoff .8s ease-in-out infinite alternate !important; }
+@keyframes ptr-takeoff { from { transform: translateY(2px) rotate(-4deg); } to { transform: translateY(-5px) rotate(4deg); } }
+.ptr small { background: var(--au-grad) !important; color: #fff !important; }
+@media (prefers-reduced-motion: reduce) { .ptr-plane.spinning { animation: none !important; } }

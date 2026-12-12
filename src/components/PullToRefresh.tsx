@@ -1,4 +1,4 @@
-// Pull to Refresh — «Logo fill» + «Toast»: sahifa tepasida pastga tortilganda Ustoz siluetti pastdan yuqoriga
+// Pull to Refresh — «Logo fill» + «Toast»: sahifa tepasida pastga tortilganda samolyot silueti pastdan yuqoriga
 // to'ladi; yetarli tortilsa qo'yib yuborishda progress sinxronlanadi, so'ng «Yangilandi» xabari chiqadi.
 // Faqat sensorli ekranda va sahifa eng tepada bo'lganda ishlaydi; brauzerning o'z «tortib yangilash»i o'chiriladi.
 import { useEffect, useRef, useState } from 'react';
@@ -13,27 +13,28 @@ export function resist(dy: number): number {
   return Math.min(MAX, MAX * (1 - Math.exp(-dy / 160)));
 }
 
-function ViviFill({ progress, spinning }: { progress: number; spinning: boolean }) {
-  const h = 44 * Math.max(0, Math.min(1, progress));
+// Samolyot silueti (yuqoridan, burni tepaga) — logodagi samolyot shakli; tortilgan sari aurora rang bilan to'ladi.
+const PLANE = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z';
+
+function PlaneFill({ progress, spinning }: { progress: number; spinning: boolean }) {
+  const h = 22 * Math.max(0, Math.min(1, progress));
   return (
-    <svg className={`ptr-vivi ${spinning ? 'spinning' : ''}`} viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+    <svg className={`ptr-vivi ptr-plane ${spinning ? 'spinning' : ''}`} viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
       <defs>
-        <clipPath id="ptrHead">
-          <path d="M8 22 L9.5 6 L19 13 Q24 11.5 29 13 L38.5 6 L40 22 Q42 40 24 42 Q6 40 8 22 Z" />
+        <clipPath id="ptrPlane">
+          <path d={PLANE} />
         </clipPath>
         <linearGradient id="ptrFill" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#22d3ee" />
-          <stop offset="1" stopColor="#8b5cf6" />
+          <stop offset="0" stopColor="#2BD9A0" />
+          <stop offset=".5" stopColor="#4F7CF7" />
+          <stop offset="1" stopColor="#8B5CF6" />
         </linearGradient>
       </defs>
-      <g clipPath="url(#ptrHead)">
-        <rect x="0" y="0" width="48" height="48" fill="rgba(255,255,255,.08)" />
-        <rect className="ptr-level" x="0" y={46 - h} width="48" height={h + 2} fill="url(#ptrFill)" />
+      <g clipPath="url(#ptrPlane)">
+        <rect x="0" y="0" width="24" height="24" fill="rgba(124, 77, 235, .14)" />
+        <rect className="ptr-level" x="0" y={23 - h} width="24" height={h + 1} fill="url(#ptrFill)" />
       </g>
-      <path d="M8 22 L9.5 6 L19 13 Q24 11.5 29 13 L38.5 6 L40 22 Q42 40 24 42 Q6 40 8 22 Z" fill="none" stroke="#a5b4fc" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="18" cy="25" r="2.2" fill={progress >= 1 ? '#fff' : '#c7d2fe'} />
-      <circle cx="30" cy="25" r="2.2" fill={progress >= 1 ? '#fff' : '#c7d2fe'} />
-      <path d="M22.5 30.5 h3 l-1.5 1.6z" fill="#f9a8d4" />
+      <path d={PLANE} fill="none" stroke="#7C4DEB" strokeWidth=".9" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -129,12 +130,12 @@ export function PullToRefresh({ onRefresh, disabled = false }: { onRefresh: () =
         aria-hidden={phase === 'idle'}
         role="status"
       >
-        <ViviFill progress={progress} spinning={phase === 'refreshing'} />
+        <PlaneFill progress={progress} spinning={phase === 'refreshing'} />
         {phase === 'pulling' && <small>{progress >= 1 ? 'Qo‘yib yuboring' : 'Torting…'}</small>}
       </div>
       {toast > 0 && (
         <div className="ptr-toast" key={toast} role="status">
-          ✨ Yangilandi — progressingiz sinxron
+          Yangilandi — progressingiz sinxron
         </div>
       )}
     </>
