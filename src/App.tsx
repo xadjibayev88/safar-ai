@@ -26,7 +26,7 @@ import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
 import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
-import { startScrollReveal } from './engine/motion';
+import { pageFxSoon } from './engine/scroll-fx';
 // Og'ir sahifalar alohida yuklanadi (birinchi ochilish tezroq), bo'sh paytda oldindan olib qo'yiladi.
 const loaders = {
   Tutor: () => import('./screens/Tutor').then((m) => ({ default: m.Tutor })),
@@ -241,7 +241,8 @@ export function App() {
 
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
-  useEffect(() => startScrollReveal(), []);
+  // GSAP ScrollTrigger + Lenis: har sahifa ochilganda kartalar navbat bilan chiqadi, sarlavha parallaksi va h.k.
+  useEffect(() => pageFxSoon(), [tab]);
   const go = (t: Tab) => {
     if (t === tab) {
       // Darslar xaritasi pastdan tepaga — qayta bosilganda tepaga emas, joriy darsga qaytamiz.
