@@ -80,7 +80,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>{targetMeta().flag}</i></span>
         <span>
           <b>Lug'at</b>
-          <small>600 dan ortiq so'z — darajangizdan boshlab, kartochka va ovoz bilan</small>
+          <small>700 dan ortiq so'z (A1–C1), misol gaplar, kartochka va ovoz bilan</small>
         </span>
         <span aria-hidden="true">›</span>
       </a>

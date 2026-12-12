@@ -3,9 +3,11 @@ import type { TargetLang } from '../../langs';
 import { A1 } from './a1';
 import { A2 } from './a2';
 import { B1 } from './b1';
+import { C1 } from './c1';
+import { EXAMPLES } from './examples';
 
-export type DictLevel = 'A1' | 'A2' | 'B1' | 'B2';
-export const DICT_LEVELS: DictLevel[] = ['A1', 'A2', 'B1', 'B2'];
+export type DictLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export const DICT_LEVELS: DictLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
 export type DictEntry = {
   uz: string;
@@ -16,6 +18,8 @@ export type DictEntry = {
   word: string;
   /** Yaponcha o'qilishi (faqat ja). */
   reading?: string;
+  /** Misol gap: maqsad tilda, (yaponchada o'qilishi) va o'zbekcha. */
+  ex?: { text: string; reading?: string; uz: string };
 };
 
 type Row = { uz: string; level: DictLevel; topic: string; emoji: string; t: Record<TargetLang, string>; jaR: string };
@@ -60,8 +64,29 @@ function parse(src: string): Row[] {
 
 let rows: Row[] | null = null;
 function allRows(): Row[] {
-  if (!rows) rows = [...parse(A1), ...parse(A2), ...parse(B1)];
+  if (!rows) rows = [...parse(A1), ...parse(A2), ...parse(B1), ...parse(C1)];
   return rows;
+}
+
+type Ex = { uz: string; t: Record<TargetLang, string>; jaR: string };
+let exMap: Map<string, Ex> | null = null;
+function examples(): Map<string, Ex> {
+  if (exMap) return exMap;
+  exMap = new Map();
+  for (const line of EXAMPLES.split('\n')) {
+    const p = line.split('|').map((x) => x.trim());
+    if (p.length !== 9) continue;
+    const [key, uz, de, en, fr, ru, ja, jaR, pl] = p;
+    exMap.set(key, { uz, t: { de, en, fr, ru, ja, pl } as Record<TargetLang, string>, jaR });
+  }
+  return exMap;
+}
+
+/** O'zbekcha so'z bo'yicha misol gap (bo'lsa). */
+export function exampleFor(uz: string, lang: TargetLang): DictEntry['ex'] {
+  const e = examples().get(uz);
+  if (!e || !e.t[lang]) return undefined;
+  return { text: e.t[lang], reading: lang === 'ja' ? e.jaR : undefined, uz: e.uz };
 }
 
 /** Joriy til uchun lug'at (takrorlarsiz). */
@@ -74,7 +99,7 @@ export function dictFor(lang: TargetLang): DictEntry[] {
     const key = `${r.uz}|${word}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ uz: r.uz, level: r.level, topic: r.topic, emoji: r.emoji, word, reading: lang === 'ja' ? r.jaR : undefined });
+    out.push({ uz: r.uz, level: r.level, topic: r.topic, emoji: r.emoji, word, reading: lang === 'ja' ? r.jaR : undefined, ex: exampleFor(r.uz, lang) });
   }
   return out;
 }
@@ -84,6 +109,7 @@ export function startLevel(plan: string | undefined): DictLevel {
   if (plan === 'A1') return 'A2';
   if (plan === 'A2') return 'B1';
   if (plan === 'B1') return 'B2';
+  if (plan === 'B2') return 'C1';
   return 'A1';
 }
 

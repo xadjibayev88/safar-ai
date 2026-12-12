@@ -1,6 +1,7 @@
 // Lug'at: tanlangan til uchun barcha so'zlar (lug'at bazasi + kurs + kasb so'zlari).
 // Foydalanuvchi darajasidan boshlanadi; tepada ag'dariladigan 3D karta, pastda qidiruv va ro'yxat.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DICT_LEVELS, TOPICS, dictFor, orderByLevel, searchDict, startLevel, type DictEntry, type DictLevel } from '../data/dict';
 import { COURSE } from '../data/course';
 import { JOB_FIELDS } from '../data/jobs-vocab';
@@ -20,7 +21,7 @@ function buildList(): DictEntry[] {
   const seen = new Set(base.map((e) => e.word.toLowerCase()));
   const extra: DictEntry[] = [];
   for (const u of COURSE) {
-    const level = (u.level === 'A1' || u.level === 'A2' || u.level === 'B1' ? u.level : 'B2') as DictLevel;
+    const level = (u.level === 'C2' ? 'C1' : u.level ?? 'A1') as DictLevel;
     for (const l of u.lessons)
       for (const w of l.words) {
         const k = w.fr.toLowerCase();
@@ -70,6 +71,7 @@ export function Dict() {
     setIdx((i) => (i + d + list.length) % list.length);
   };
   const touch = useRef<number | null>(null);
+  const [sheet, setSheet] = useState<number | null>(null);
   const reset = () => { setIdx(0); setFlip(false); setLimit(PAGE); };
   const say = (w: string) => ttsSupported() && speak(w, state.settings.ttsRate);
   const counts = useMemo(() => Object.fromEntries(DICT_LEVELS.map((l) => [l, all.filter((e) => e.level === l).length])), [all]);
@@ -109,6 +111,7 @@ export function Dict() {
             <span className="dict-face dict-back">
               <b>{cur.uz}</b>
               <small>{cur.word}</small>
+              {cur.ex && <span className="dict-ex-mini">{cur.ex.text}</span>}
             </span>
           </button>
           <div className="dict-ctrl">
@@ -146,22 +149,89 @@ export function Dict() {
       <ul className="dict-list">
         {list.slice(0, limit).map((e, i) => (
           <li key={`${e.word}-${i}`}>
-            <button type="button" className={`dict-row ${i === idx ? 'on' : ''}`} onClick={() => { setDir(i >= idx ? 1 : -1); setIdx(i); setFlip(false); say(e.word); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <button type="button" className={`dict-row ${i === idx ? 'on' : ''}`} onClick={() => { haptic('tap'); setSheet(i); }}>
               <span className="dict-row-e" aria-hidden="true">{e.emoji || '·'}</span>
               <span className="dict-row-t">
                 <b>{e.word}</b>
                 <small>{e.reading ? `${e.reading} · ` : ''}{e.uz}</small>
               </span>
               <em>{e.level}</em>
+              {e.ex && <i className="dict-row-ex" aria-label="Misol gap bor">“”</i>}
             </button>
           </li>
         ))}
       </ul>
+      {sheet != null && list[sheet] && (
+        <WordSheet
+          list={list}
+          index={sheet}
+          onIndex={setSheet}
+          onClose={() => setSheet(null)}
+          say={say}
+          topicName={topicName}
+        />
+      )}
       {list.length > limit && (
         <button type="button" className="btn btn-ghost dict-more" onClick={() => setLimit((n) => n + PAGE * 2)}>
           Yana ko'rsatish ({list.length - limit})
         </button>
       )}
     </div>
+  );
+}
+
+/** So'z ustiga bosilganda pastdan chiqadigan oyna: chet tilda so'z, bosilsa tarjimasi va misol gap. */
+function WordSheet({ list, index, onIndex, onClose, say, topicName }: {
+  list: DictEntry[]; index: number; onIndex: (i: number) => void; onClose: () => void;
+  say: (w: string) => void; topicName: (t: string) => string;
+}) {
+  const e = list[index];
+  const [open, setOpen] = useState(false);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const x0 = useRef<number | null>(null);
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = 'hidden';
+    const k = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onClose(); };
+    addEventListener('keydown', k);
+    return () => { html.style.overflow = prev; removeEventListener('keydown', k); };
+  }, [onClose]);
+  useEffect(() => { say(e.word); }, [e.word]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (d: 1 | -1) => { haptic('tap'); setDir(d); setOpen(false); onIndex((index + d + list.length) % list.length); };
+  return createPortal(
+    <div className="ws-scrim" onClick={onClose}>
+      <div className="ws-panel" role="dialog" aria-modal="true" aria-label={e.word} onClick={(ev) => ev.stopPropagation()}
+        onTouchStart={(ev) => { x0.current = ev.touches[0].clientX; }}
+        onTouchEnd={(ev) => { const a = x0.current; x0.current = null; if (a == null) return; const dx = ev.changedTouches[0].clientX - a; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); }}>
+        <span className="ws-grip" aria-hidden="true" />
+        <div className="ws-top">
+          <span className="dict-meta-inline"><em>{e.level}</em>{topicName(e.topic)}</span>
+          <button type="button" className="ws-close" onClick={onClose} aria-label="Yopish"><Ic name="close" size={20} /></button>
+        </div>
+        <button key={`${e.word}-${index}`} type="button" className={`ws-word ${dir > 0 ? 'from-r' : 'from-l'} ${open ? 'is-open' : ''}`} onClick={() => { setOpen((o) => !o); haptic('tap'); }}>
+          {e.emoji && <span className="ws-emoji" aria-hidden="true">{e.emoji}</span>}
+          <b>{e.word}</b>
+          {e.reading && <i>{e.reading}</i>}
+          <span className="ws-tr">{open ? e.uz : "Bosing — tarjimasi"}</span>
+        </button>
+        {e.ex && (
+          <div className="ws-ex">
+            <small>Misol</small>
+            <button type="button" className="ws-ex-text" onClick={() => say(e.ex!.text)}>
+              <b>{e.ex.text}</b>
+              {e.ex.reading && <i>{e.ex.reading}</i>}
+              <span>{e.ex.uz}</span>
+            </button>
+          </div>
+        )}
+        <div className="dict-ctrl">
+          <button type="button" className="dict-nav" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
+          <button type="button" className="dict-nav dict-say" onClick={() => say(e.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
+          <button type="button" className="dict-nav" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

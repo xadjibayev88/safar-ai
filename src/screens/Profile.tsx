@@ -2,6 +2,7 @@ import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { addHome, canAddHome, shareApp } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
+import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
@@ -127,6 +128,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <div className="settings">
         <TargetSetting />
       <LanguageSetting />
+        <ThemeSetting />
       </div>
       <TelegramExtras />
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
@@ -200,6 +202,36 @@ function TelegramExtras() {
           <Ic name="compass" size={18} /> Bosh ekranga qo'shish
         </button>
       )}
+    </div>
+  );
+}
+
+function ThemeSetting() {
+  const [pref, setPref] = useState<ThemePref>(themePref());
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
+  const apply = (p: ThemePref) => {
+    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
+    const html = document.documentElement;
+    html.classList.add('theme-anim');
+    setPref(p);
+    setThemePref(p);
+    setDark(html.dataset.theme !== 'light');
+    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
+  };
+  return (
+    <div className="setting theme-setting">
+      <span>
+        <Ic name="palette" size={18} /> Ko'rinish
+        <br />
+        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
+      </span>
+      <div className="seg theme-seg" role="radiogroup" aria-label="Ko'rinish">
+        {([['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const).map(([id, label]) => (
+          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

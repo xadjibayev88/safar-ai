@@ -16,7 +16,6 @@ import { PlanPill } from './components/PlanCard';
 // Zarur iboralar asosiy paketda — internetsiz ham ochilishi uchun (lazy emas).
 import { Phrases } from './screens/Phrases';
 const Helper = lazy(() => import('./screens/Helper').then((m) => ({ default: m.Helper })));
-const Bg3D = lazy(() => import('./components/Bg3D').then((m) => ({ default: m.Bg3D })));
 const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 import { targetChosen, targetMeta } from './langs';
 import type { SessionConfig } from './screens/Session';
@@ -104,7 +103,8 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
  * almashinuvidagidek) kichrayib-siljigan holatdan o'z joyiga prujinadek «oqib» tushadi, navbatma-navbat.
  * Faqat ko'rinayotgan ≤ 10 ta blok, faqat transform/opacity — sekin telefonlarda ham qotmaydi.
  */
-function morphPaneIn(): (() => void) | undefined {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function morphPaneIn(): (() => void) | undefined {
   if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
   const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden])');
   const root = pane?.firstElementChild as HTMLElement | null;
@@ -194,7 +194,7 @@ export function App() {
       firstPane.current = false;
       return;
     }
-    return morphPaneIn();
+    // Bloklarning alohida «oqishi» o'chirildi: endi butun sahifa bir tekis suriladi (theme-safar.css → pane-slide).
   }, [tab]);
   const [session, setSession] = useState<SessionConfig | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -330,9 +330,6 @@ export function App() {
       </nav>
 
       <div className="main">
-        <Suspense fallback={null}>
-          <Bg3D tab={tab} />
-        </Suspense>
         <TopBar onProfile={() => go('profile')} />
         <div className="content">
             {visited.map((id) => (
