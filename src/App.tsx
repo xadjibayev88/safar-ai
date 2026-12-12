@@ -16,6 +16,7 @@ import { PlanPill } from './components/PlanCard';
 // Zarur iboralar asosiy paketda — internetsiz ham ochilishi uchun (lazy emas).
 import { Phrases } from './screens/Phrases';
 const Helper = lazy(() => import('./screens/Helper').then((m) => ({ default: m.Helper })));
+const Bg3D = lazy(() => import('./components/Bg3D').then((m) => ({ default: m.Bg3D })));
 const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 import { targetChosen, targetMeta } from './langs';
 import type { SessionConfig } from './screens/Session';
@@ -134,7 +135,7 @@ function morphPaneIn(): (() => void) | undefined {
 
 const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
   return (
-    <div className={`tab-pane page-${dir}`} hidden={!on} aria-hidden={!on}>
+    <div className={`tab-pane page-${dir}`} data-tab={id} hidden={!on} aria-hidden={!on}>
       <PaneBody id={id} onStart={onStart} onManageAiConsent={onManageAiConsent} />
     </div>
   );
@@ -329,6 +330,9 @@ export function App() {
       </nav>
 
       <div className="main">
+        <Suspense fallback={null}>
+          <Bg3D tab={tab} />
+        </Suspense>
         <TopBar onProfile={() => go('profile')} />
         <div className="content">
             {visited.map((id) => (

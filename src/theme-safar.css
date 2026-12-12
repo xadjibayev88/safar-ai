@@ -700,7 +700,7 @@ html[data-lang='en'] .ph-entry-ic { color: var(--c-on); }
 
 /* Tugmalar: bitta burchak radiusi (12px), sahifa orqaga tugmasi yengil matn */
 .btn, .btn-lg { border-radius: 12px; }
-.page-back { border: none !important; background: transparent !important; padding: 8px 0 !important; color: var(--muted) !important; font-weight: 600; }
+button.page-back { border: none !important; background: transparent !important; padding: 8px 0 !important; color: var(--muted) !important; font-weight: 600; }
 .plan-chip { border-radius: 10px !important; }
 
 /* Ikonkalar: bitta to'plam, bitta rang — gradient bo'yoqlar matn rangiga o'tadi */
@@ -933,3 +933,33 @@ html[data-theme='dark'] .sf-hero { background: var(--surface, #1A2027); }
 @keyframes ph-in { from { opacity: 0; transform: translateY(10px) rotateX(-25deg); } to { opacity: 1; transform: none; } }
 .ph-list li { animation: ph-in .4s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms); transform-origin: 50% 0; }
 @media (prefers-reduced-motion: reduce) { .ph-list li { animation: none; } }
+
+/* ===================== Jonli fon va sahifa o'tishlari (egasi 2026-12-12) ===================== */
+.bg3d { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.bg3d canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* So'zlar sarlavhasi: karta emas, oddiy sarlavha (matn sig'maslik muammosi) */
+.sf-hero { background: none !important; border: none !important; border-radius: 0; padding: 4px 2px 2px !important; overflow: visible; }
+
+/* Orqaga tugmasi: aniq ko'rinadigan oq tabletka */
+button.page-back {
+  display: inline-flex !important; align-items: center; gap: 6px; margin: 2px 0 10px;
+  padding: 8px 16px 8px 12px !important; border-radius: 999px !important;
+  background: var(--surface) !important; border: 1px solid var(--line) !important;
+  color: var(--text) !important; font-weight: 700; font-size: 15px;
+}
+button.page-back > span[aria-hidden] { color: var(--c-main); font-size: 18px; line-height: 1; }
+button.page-back:active { transform: scale(.96); }
+
+/* Har bo'limning o'z kirish effekti (faqat transform/opacity; «backwards» — tugagach qatlam qolmaydi) */
+.tab-pane:not([hidden]) { animation: pane-rise .42s cubic-bezier(.2,.8,.2,1) backwards; transform-origin: 50% 0; }
+.tab-pane[data-tab='practice']:not([hidden]) { animation-name: pane-swing; }
+.tab-pane[data-tab='tutor']:not([hidden]) { animation-name: pane-zoom; }
+.tab-pane[data-tab='profile']:not([hidden]) { animation-name: pane-tilt; }
+.tab-pane:is([data-tab='dict'], [data-tab='phrases'], [data-tab='help'], [data-tab='about']):not([hidden]) { animation-name: pane-push; }
+@keyframes pane-rise { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes pane-swing { from { opacity: 0; transform: perspective(900px) translate3d(var(--dx, 26px), 0, 0) rotateY(calc(var(--dx, 26px) * -0.35deg)); } }
+@keyframes pane-zoom { from { opacity: 0; transform: scale(.94); } }
+@keyframes pane-tilt { from { opacity: 0; transform: perspective(900px) translate3d(0, -14px, 0) rotateX(9deg); } }
+@keyframes pane-push { from { opacity: 0; transform: translate3d(44px, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .tab-pane:not([hidden]) { animation: none; } }
