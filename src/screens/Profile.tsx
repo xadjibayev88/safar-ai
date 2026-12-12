@@ -1,11 +1,10 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { Ic } from '../components/Icons';
-import { HoldButton, RangeValue } from '../components/Micro';
+import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
 import { DrawLine } from '../components/StripeFx';
 import { Folder } from '../components/Folder';
-import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { useEffect, useState } from 'react';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
@@ -126,43 +125,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <div className="settings">
         <TargetSetting />
       <LanguageSetting />
-        <ThemeSetting />
-        <label className="setting">
-          <span><Ic name="speaker" size={18} /> Ovoz effektlari</span>
-          <input type="checkbox" checked={state.settings.sound} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, sound: e.target.checked } }))} />
-        </label>
-        <label className="setting">
-          <span><Ic name="headphones" size={18} /> Tinglash mashqlari</span>
-          <input type="checkbox" checked={state.settings.listening} onChange={(e) => update((s) => ({ ...s, settings: { ...s.settings, listening: e.target.checked } }))} />
-        </label>
-        <label className="setting">
-          <span><Ic name="mic" size={18} /> Talaffuz tezligi</span>
-          <RangeValue
-            min={0.5}
-            max={1.2}
-            step={0.05}
-            value={state.settings.ttsRate}
-            ariaLabel="Talaffuz tezligi"
-            onChange={(v) => update((s) => ({ ...s, settings: { ...s.settings, ttsRate: v } }))}
-          />
-        </label>
-        <div className="setting">
-          <span><Ic name="target" size={18} /> Kunlik maqsad</span>
-          <div className="seg">
-            {[10, 20, 30, 50].map((g) => (
-              <button key={g} type="button" className={state.dailyGoal === g ? 'on' : ''} onClick={() => update((s) => ({ ...s, dailyGoal: g }))}>
-                {g}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
-      {/* Android telefonda (ilovaning o'zida va Telegram ichida emas) — APK'ni yuklab olish. */}
-      {/Android/i.test(navigator.userAgent) && !window.AndroidAuth && !window.Telegram?.WebApp?.initData && (
-        <a className="btn btn-ghost btn-lg about-link" href="./download/Voila.apk" download>
-          <Ic name="gift" size={18} /> Android ilovasini yuklab olish (APK)
-        </a>
-      )}
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
@@ -221,32 +184,3 @@ function LanguageSetting() {
   );
 }
 
-function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref());
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const apply = (p: ThemePref) => {
-    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
-    const html = document.documentElement;
-    html.classList.add('theme-anim');
-    setPref(p);
-    setThemePref(p);
-    setDark(html.dataset.theme !== 'light');
-    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
-  };
-  return (
-    <div className="setting theme-setting">
-      <span>
-        <Ic name="palette" size={18} /> Ko'rinish
-        <br />
-        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
-      </span>
-      <div className="seg theme-seg" role="radiogroup" aria-label="Ko'rinish">
-        {([['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const).map(([id, label]) => (
-          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
