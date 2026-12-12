@@ -2,7 +2,7 @@ import { motionAllowed } from './engine/motion';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { flushSync } from 'react-dom';
+import { pausePlanes } from './components/plane3d/engine';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
@@ -145,7 +145,6 @@ const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { i
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-if (typeof document !== 'undefined' && 'startViewTransition' in document) document.documentElement.classList.add('has-vt');
 
 type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict';
 
@@ -257,6 +256,7 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
+    pausePlanes(450);
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
     const d = to >= from ? 'fwd' : 'back';
@@ -266,15 +266,9 @@ export function App() {
       setVisited((v) => (v.includes(t) ? v : [...v, t]));
       setTab(t);
     };
-    // Sahifa almashishi: View Transitions — eski sahifa orqaga chekinib xiralashadi, yangisi ustidan suriladi.
-    // Tepa va pastki panellar o'z nomi bilan alohida qoladi, shuning uchun ular qimirlamaydi.
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
-    const html = document.documentElement;
-    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !html.classList.contains('lite')) {
-      html.dataset.vt = d;
-      const vt = doc.startViewTransition(() => flushSync(apply));
-      void vt.finished.finally(() => { delete html.dataset.vt; });
-    } else apply();
+    // View Transitions butun sahifani rasmga olardi — uzun Darslar sahifasida telefon qotardi.
+    // Endi faqat yengil CSS (opacity + kichik siljish, GPU'da) — theme-safar.css → pane-in.
+    apply();
   };
 
   const startRef = useRef<(c: SessionConfig) => void>(() => {});

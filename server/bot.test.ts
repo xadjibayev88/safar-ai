@@ -183,7 +183,7 @@ describe('telegram bot', () => {
     await bot.handle(msg(31, { text: '/start' }));
     const menuOf = () => JSON.stringify(calls.filter((c) => (c.body.reply_markup as { keyboard?: unknown } | undefined)?.keyboard).at(-1)!.body.reply_markup);
     const userMenu = menuOf();
-    expect(userMenu).toContain('Super tariflar');
+    expect(userMenu).not.toContain('Super tariflar'); // obuna tugmalari hozircha yashirin
     expect(userMenu).toContain('web_app');
     expect(userMenu).not.toContain('Statistika');
     await bot.handle(msg(777, { text: '/start' }));

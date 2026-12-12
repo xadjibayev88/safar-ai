@@ -327,11 +327,7 @@ function TextChat() {
                   <Ic name="play" size={12} /> tinglash
                 </button>
               )}
-              {m.upsell && (
-                <button type="button" className="btn btn-primary msg-upsell" onClick={() => (location.hash = '#/shop')}>
-                  <Ic name="crown" size={16} /> Super — cheksiz suhbat
-                </button>
-              )}
+              {/* Obuna tugmasi hozircha yashirin (egasi 2026-12-12); Super sahifasi #/shop da turibdi. */}
               {m.error && !m.upsell && m === messages[messages.length - 1] && (
                 <button type="button" className="msg-play" onClick={retry}>
                   ↻ Qayta urinish
@@ -440,10 +436,6 @@ const MODE_KEY = 'salut.tutor.mode';
 
 /** AI ustoz faqat Super uchun: obunasiz kirilganda chiroyli taklif ekrani. */
 function ViviPaywall() {
-  const { me } = useAccount();
-  const plans = me.billing.plans;
-  const cheapest = plans.length ? plans.reduce((a, b) => (b.uzs < a.uzs ? b : a)) : null;
-  const fmt = (n: number) => n.toLocaleString('ru-RU').replace(/[\s,]/g, ' ');
   const go = (tab: string) => {
     location.hash = `#/${tab}`;
   };
@@ -460,21 +452,17 @@ function ViviPaywall() {
       <div className="vpay-card">
         <div className="vpay-mascot">
           <Mascot mood="cheer" size={92} />
-          <span className="vpay-badge">Super</span>
         </div>
-        <h2>AI ustoz — Super a'zolari uchun</h2>
-        <p className="muted">Ustoz bilan jonli ovozda va yozishib o'rganayotgan tilingizda gaplashish faqat Super obunada. Darslar esa bepul qoladi.</p>
+        <h2>AI ustoz tez orada</h2>
+        <p className="muted">Ustoz bilan jonli ovozda va yozishib gaplashish tez orada ochiladi. Darslar, so'zlar va iboralar hozir ham ishlaydi.</p>
         <ul className="vpay-perks">
           <li><span><Ic name="bolt" size={20} /></span>Ovozli suhbat — real vaqtda</li>
           <li><span><Ic name="chat" size={20} /></span>Cheksiz matnli suhbat va xatolar tahlili</li>
           <li><span><Ic name="brain" size={20} /></span>Ustoz sizni eslab qoladi va darajangizga moslashadi</li>
           <li><span><Ic name="globe" size={20} /></span>Tushuntirish o'z tilingizda</li>
         </ul>
-        <button type="button" className="btn btn-primary btn-lg btn-beam vpay-cta" onClick={() => go('shop')}>
-          Super olish{cheapest ? ` · ${fmt(cheapest.uzs)} so'mdan` : ''}
-        </button>
-        <button type="button" className="btn btn-text" onClick={() => go('learn')}>
-          Hozircha darslarni davom ettiraman
+        <button type="button" className="btn btn-primary btn-lg vpay-cta" onClick={() => go('learn')}>
+          Darslarni davom ettirish
         </button>
       </div>
     </div>

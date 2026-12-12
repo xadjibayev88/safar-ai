@@ -1,4 +1,4 @@
-import { SuperBanner, SuperOfferModal } from '../../components/SuperOffer';
+import { SuperOfferModal } from '../../components/SuperOffer';
 import { Ic } from '../../components/Icons';
 import { RangeValue } from '../../components/Micro';
 // Ustoz ovozli suhbati: tanishuv → xarakter va rol tanlash → qo'ng'iroq → tahlil.
@@ -378,11 +378,9 @@ export function VoiceHub() {
 
       {config && config.messagesLeft != null && (
         <p className="vh-quota">
-          {`🎁 Bugun ${config.messagesLeft} / ${config.messagesPerDay} ta bepul xabar va ${config.sessionMinutes} daqiqalik ovozli suhbat.`}{' '}
-          <a href="#/shop">Super — cheksiz va Dilzoda ovozi</a>
+          {`🎁 Bugun ${config.messagesLeft} / ${config.messagesPerDay} ta bepul xabar va ${config.sessionMinutes} daqiqalik ovozli suhbat.`}
         </p>
       )}
-      {isFree && <SuperBanner onOpen={() => setOffer('enter')} />}
       <div className="vh-start">
         {liveOut ? (
           <div className="rest-card">

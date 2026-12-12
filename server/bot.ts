@@ -85,8 +85,6 @@ const mainKb = () => ({
   inline_keyboard: [
     [{ text: '🚀 Ilovaga kirish (Bepul)', web_app: { url: appUrl() } }],
     [{ text: '🧠 Viktorina', callback_data: 'quiz' }, { text: "☀️ Kun so'zi", callback_data: 'word' }],
-    [{ text: `💎 Super obuna olish (${som(priceUzs('month'))} so'm)`, callback_data: 'plans' }],
-    [{ text: '👤 Mening obunam', callback_data: 'me' }],
   ],
 });
 
@@ -232,7 +230,6 @@ function menuKb(admin: boolean) {
     [{ text: MENU.app, web_app: { url: appUrl() } }],
     [{ text: MENU.quiz }, { text: MENU.word }],
     [{ text: MENU.words, web_app: { url: tabUrl('practice') } }, { text: MENU.lang }],
-    [{ text: MENU.plans }, { text: MENU.me }],
     HAS_DICT ? [{ text: MENU.dict }, { text: MENU.help }] : [{ text: MENU.help }],
   ];
   if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }, { text: ADMIN_DASH_BUTTON }]);
@@ -252,11 +249,7 @@ function helpText(): string {
     '🌐 /lang — o\'rganayotgan tilni tanlash',
     '🔔 /daily — kunlik eslatmani yoqish/o\'chirish',
     '🔎 Istalgan chatda <code>@bot so\'z</code> deb yozing — tarjimasini topib, do\'stga yuborasiz',
-    "💎 /plans — Super tariflari va to'lov",
-    '👤 /me — obunangiz holati',
     '⌨️ /menu — pastki menyu',
-    '',
-    "💳 To'lov: tarifni tanlang → kartaga o'tkazing → chek rasmini shu yerga yuboring. Admin tekshirgach Super o'zi yoqiladi.",
     '',
   ].join('\n');
 }
@@ -601,8 +594,6 @@ const USER_COMMANDS = [
   { command: 'word', description: "☀️ Kun so'zi" },
   { command: 'lang', description: '🌐 Tilni tanlash' },
   { command: 'daily', description: '🔔 Kunlik eslatma (yoqish/o\'chirish)' },
-  { command: 'plans', description: '💎 Super tariflari' },
-  { command: 'me', description: '👤 Mening obunam' },
   { command: 'help', description: '❓ Yordam' },
 ];
 const botLink = () => (username ? `https://t.me/${username}` : appUrl());
@@ -670,7 +661,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
         for (const t of broadcastTargets(bc.id, 500)) {
           markBroadcast(bc.id, t.userId);
           try {
-            await tg('sendMessage', { chat_id: t.chat, text: bc.text(Date.now()), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '💎 Hozirgi narxda obuna bo\'lish', callback_data: 'plans' }], [{ text: '🚀 Ilovani ochish', web_app: { url: appUrl() } }]] } });
+            await tg('sendMessage', { chat_id: t.chat, text: bc.text(Date.now()), parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🚀 Ilovani ochish', web_app: { url: appUrl() } }]] } });
           } catch (e) {
             if ((e as { code?: number }).code === 403) markBroadcastBlocked(t.userId);
           }

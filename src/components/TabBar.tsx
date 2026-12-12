@@ -312,7 +312,8 @@ export function TabBar<T extends string>({
 }) {
   const saved = useTabMotion();
   const glass = false; // Safar «D · Yumshoq»: tekis menyu, shishasiz
-  const motion = motionOverride ?? saved;
+  // Safar: doim «sirpanuvchi tabletka» (egasi 2026-12-12).
+  const motion = motionOverride ?? (saved ? 'pill' : 'pill');
   const index = tabs.findIndex((t) => t.id === active);
   const [change, setChange] = useState<Change | null>(null);
   const [tapped, setTapped] = useState<{ id: T; n: number } | null>(null);

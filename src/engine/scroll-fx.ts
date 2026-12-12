@@ -43,7 +43,9 @@ export function pageFxSoon(): () => void {
 export function pageFx(root: HTMLElement | null): void {
   ctx?.revert();
   ctx = null;
-  if (!root || !motionAllowed()) return;
+  // Telefonda (barmoq) GSAP/ScrollTrigger umuman ishlamaydi: har tab almashganda refresh() uzun sahifani
+  // qayta o'lchab qotirardi va pastdagi kartalarni yashirib qo'yardi (egasi 2026-12-12: «eng tez ilova»).
+  if (!root || !motionAllowed() || touch()) return;
   // Kirish harakati har tabda faqat birinchi ochilishda (har almashtirishda qayta yashirib-chiqarish telefonni qotirardi).
   const first = !seen.has(root);
   seen.add(root);

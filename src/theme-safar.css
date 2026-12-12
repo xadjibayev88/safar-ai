@@ -1139,3 +1139,31 @@ html[data-theme='dark']::before {
 .sr-brand { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .about-banner { display: block; width: 100%; border-radius: 22px; margin: 4px 0 14px; aspect-ratio: 16 / 9; object-fit: cover; }
 .tp-logo { display: block; width: 132px; height: 132px; margin: 4px auto 10px; border-radius: 32px; object-fit: cover; }
+
+/* ===================== Tezlik va sirpanuvchi tabletka (egasi 2026-12-12) =====================
+   - Pastki menyu: faol bo'lim ostida aurora tabletka sirpanib o'tadi (faqat transform, GPU'da).
+   - Sahifa almashishi: View Transitions olib tashlandi (uzun sahifani rasmga olib qotirardi);
+     endi yengil 180ms opacity + kichik siljish. */
+.bottombar .tab-pill { display: block !important; top: 6px; bottom: 6px; transition: transform .38s cubic-bezier(.3, 1.25, .45, 1) !important; }
+.bottombar .tab-pill-body {
+  inset: 0 3px !important; border-radius: 26px !important;
+  background: var(--au-grad) !important;
+  box-shadow: 0 6px 16px rgba(79, 124, 247, .32), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  animation: pill-stretch .38s cubic-bezier(.3, 1.2, .45, 1) !important;
+}
+.bottombar .tab, .bottombar .tab.active { background: transparent !important; transition: color .2s ease; }
+.bottombar .tab.active, html[data-theme] .bottombar .tab.active { color: #fff !important; }
+.bottombar .tab.active::after { display: none !important; }
+.bottombar .tab.active svg { stroke: currentColor; }
+.tab-pane:not([hidden]), .tab-pane.page-back:not([hidden]),
+.tab-pane:is([data-tab='dict'], [data-tab='phrases'], [data-tab='help'], [data-tab='about']):not([hidden]) {
+  animation: pane-in .18s cubic-bezier(.2, .8, .2, 1) backwards !important;
+}
+.tab-pane.page-back:not([hidden]) { animation-name: pane-in-back !important; }
+@keyframes pane-in { from { opacity: 0; transform: translate3d(14px, 0, 0); } }
+@keyframes pane-in-back { from { opacity: 0; transform: translate3d(-14px, 0, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .tab-pane:not([hidden]) { animation: none !important; }
+  .bottombar .tab-pill { transition: none !important; }
+  .bottombar .tab-pill-body { animation: none !important; }
+}

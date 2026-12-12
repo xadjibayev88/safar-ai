@@ -319,8 +319,18 @@ let bufPx = 0;
 let lastDraw = 0;
 const FRAME_MS = 1000 / 30; // maskot fon harakati — 30 kadr/s yetarli, protsessor ikki barobar kam band bo'ladi
 
+let pausedUntil = 0;
+/** Sahifa almashayotganda maskot bir zumga to'xtaydi — o'tish kadrlari telefon uchun bo'sh qoladi. */
+export function pausePlanes(ms: number): void {
+  pausedUntil = performance.now() + ms;
+}
+
 function loop(now: number) {
   raf = 0;
+  if (now < pausedUntil) {
+    raf = requestAnimationFrame(loop);
+    return;
+  }
   if (now - lastDraw >= FRAME_MS - 2 || reduced) {
     lastDraw = now;
     const t = now / 1000;
