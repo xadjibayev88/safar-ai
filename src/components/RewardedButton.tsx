@@ -9,7 +9,7 @@ import { useStore } from '../state/store';
 const TEXT: Record<RewardKind, { icon: string; title: string; sub: (left: number) => string; done: string }> = {
   coffee: { icon: '🎬', title: "Reklama ko'rib baliqcha olish", sub: (l) => `Qisqa video — +1 baliqcha · bugun ${l} ta qoldi`, done: '+1 baliqcha kofe ☕' },
   xp: { icon: '⭐', title: `Video ko'rib +${AD_XP} XP`, sub: (l) => `Turnirda oldinga chiqing · bugun ${l} ta qoldi`, done: `+${AD_XP} XP ⭐` },
-  vivi: { icon: '🐱', title: "Video ko'rib Ustoz bilan +2 daqiqa", sub: (l) => `Bepul vaqt tugasa ham gaplashing · bugun ${l} ta qoldi`, done: "Ustoz bilan +2 daqiqa qo'shildi 🎉" },
+  vivi: { icon: '🎙️', title: "Video ko'rib Ustoz bilan +2 daqiqa", sub: (l) => `Bepul vaqt tugasa ham gaplashing · bugun ${l} ta qoldi`, done: "Ustoz bilan +2 daqiqa qo'shildi 🎉" },
 };
 
 export function RewardedButton({ compact = false, onGranted, kind = 'coffee', viviLeft }: { compact?: boolean; onGranted?: () => void; kind?: RewardKind; viviLeft?: number }) {

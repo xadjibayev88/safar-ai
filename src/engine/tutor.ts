@@ -6,7 +6,7 @@ import { validateViviCue, type ViviCue } from '../shared/vivi-cue';
 import { targetLang } from '../langs';
 import { ROLES } from '../data/characters';
 
-export type Scenario = 'free' | 'cafe' | 'meet' | 'grammar' | 'mistakes';
+export type Scenario = 'free' | 'interview' | 'cafe' | 'meet' | 'grammar' | 'mistakes';
 
 export interface ChatMessage {
   id: string;
@@ -29,7 +29,7 @@ export interface ScenarioInfo {
 }
 
 /** Matnli suhbat sahnalari ovozli rollar bilan bir xil matndan olinadi (bitta manba). */
-export const SCENARIOS: ScenarioInfo[] = (['free', 'cafe', 'meet', 'grammar', 'mistakes'] as const).map((id) => {
+export const SCENARIOS: ScenarioInfo[] = (['free', 'interview', 'cafe', 'meet', 'grammar', 'mistakes'] as const).map((id) => {
   const r = ROLES.find((x) => x.id === id)!;
   return { id, title: r.title, icon: r.icon, greet: r.greet, suggestions: r.suggestions };
 });
@@ -102,7 +102,7 @@ export const TUTOR_RETRY_DELAY_MS = 1200;
 
 /** /api/tutor ga so'rov yuboradi va matn bo'laklarini onDelta orqali uzatadi. */
 export async function askTutor(
-  payload: { scenario: Scenario; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string; explicit?: boolean },
+  payload: { scenario: Scenario; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string },
   onDelta: (text: string) => void,
   signal?: AbortSignal,
   onCue?: (cue: ViviCue) => void,

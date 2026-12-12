@@ -6,7 +6,6 @@ const options = (inputMode: LiveOptions['inputMode']): LiveOptions => ({
   character: 'classic',
   role: 'free',
   customRole: '',
-  explicit: false,
   lang: 'uz',
   inputMode,
   context: () => ({}),

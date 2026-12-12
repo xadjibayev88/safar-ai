@@ -542,3 +542,82 @@ input[type='range'], .setting input[type='range'] { accent-color: var(--ui-sel);
 /* Och asosiy rang (masalan, yalpiz #86E8B7): oq fonda havola va faol ikonka to'qroq tusda */
 html[data-lang='en']:not([data-theme='dark']) { --ui-link: #1F7A52; --tab-on: #1F7A52; }
 html[data-lang='en'] .lunit-card :is(h2, h3, p, small, b, span) { color: var(--c-on) !important; }
+
+/* ===== Shaxsiy reja (egasi 2026-12-12) ===== */
+.plan-card { margin: 14px 0 8px; padding: 14px; border-radius: 20px; background: var(--surface, #fff); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.plan-card.empty { flex-direction: row; align-items: center; gap: 12px; }
+.plan-card.empty p { margin: 4px 0 0; font-size: 13px; }
+.plan-card.empty .btn { flex: none; }
+.plan-head { display: flex; align-items: center; gap: 8px; }
+.plan-head span { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.plan-head small { color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+.plan-head b { font-size: 15.5px; }
+.plan-edit, .plan-link { border: none; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--ui-link, var(--primary)); cursor: pointer; text-align: left; }
+.plan-edit { font-size: 13px; }
+.plan-count { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--c-light, var(--surface-2)); }
+.plan-count p { margin: 0; font-size: 13px; }
+.plan-days { font-size: 34px; line-height: 1; font-weight: 800; color: var(--c-main); font-variant-numeric: tabular-nums; }
+html[data-lang='en'] .plan-days { color: var(--c-on); }
+.plan-count span { font-weight: 700; color: var(--text); }
+.plan-today { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.plan-today li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.plan-today li > svg { flex: none; color: var(--muted); }
+.plan-today li.ok > svg { color: var(--c-main); }
+.plan-today li.ok span { text-decoration: line-through; color: var(--muted); }
+.plan-today li small { margin-left: auto; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan-today a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.plan-warn { margin: 0; font-size: 12.5px; color: var(--muted); }
+.plan-sheet { display: flex; flex-direction: column; gap: 12px; max-height: 88dvh; }
+.plan-sheet h3 { margin: 0; }
+.plan-sheet > p { margin: -6px 0 0; font-size: 13px; }
+.plan-fields { display: flex; flex-direction: column; gap: 14px; text-align: left; width: 100%; }
+.plan-q { display: flex; flex-direction: column; gap: 8px; }
+.plan-q > b { font-size: 14.5px; }
+.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-chip { border: 1px solid var(--line); background: var(--surface, #fff); color: var(--text); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.plan-chip.on { background: var(--c-main); color: var(--c-on); border-color: transparent; }
+.plan-date { max-width: 220px; }
+.plan-pill { gap: 5px; color: var(--text); }
+.plan-pill svg { color: var(--c-main); }
+html[data-lang='en'] .plan-pill svg { color: var(--c-on); }
+
+/* ===== Zarur iboralar ===== */
+.ph-entry { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 18px; background: var(--surface, #fff); border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.ph-entry > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.ph-entry b { font-size: 15px; }
+.ph-entry small { color: var(--muted); font-size: 12.5px; }
+.ph-entry > span:last-child { color: var(--muted); font-size: 22px; font-weight: 700; }
+.ph-entry-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--c-light); font-size: 20px; }
+.ph-note { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px; font-size: 13px; }
+.ph-topics { margin-bottom: 12px; }
+.ph-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ph-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ph-row:active { transform: scale(.99); }
+.ph-row > svg { flex: none; color: var(--c-main); }
+html[data-lang='en'] .ph-row > svg { color: var(--c-on); }
+.ph-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.ph-text b { font-size: 16px; }
+.ph-text small { color: var(--muted); font-size: 13px; }
+.ph-text .ph-romaji { color: var(--text); opacity: .75; font-style: italic; }
+.ph-card { margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--surface, #fff); border: 1px solid var(--line); }
+.ph-card h2 { margin: 0 0 10px; font-size: 16px; }
+.ph-sos { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ph-sos:first-of-type { border-top: none; padding-top: 0; }
+.ph-sos > span { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-num { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--c-light); color: var(--text); text-decoration: none; }
+.ph-num strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ph-num small { color: var(--muted); font-size: 12px; }
+.ph-docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ph-docs li { display: flex; gap: 10px; align-items: flex-start; }
+.ph-docs li > svg { flex: none; margin-top: 2px; color: var(--c-main); }
+html[data-lang='en'] .ph-docs li > svg { color: var(--c-on); }
+.ph-docs span { display: flex; flex-direction: column; gap: 2px; }
+.ph-docs small { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.ph-tips { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ph-small { margin: 10px 0 0; font-size: 12px; }
+.plan-card, .plan-sheet .plan-fields { align-self: stretch; text-align: left; }
+.plan-count { align-self: stretch; }
+.plan-date { font-size: 15px !important; padding: 10px 12px !important; min-height: 0; }
+.plan-card > *, .plan-card.empty > div { align-self: stretch; }
+.plan-card { align-items: stretch !important; }
+.plan-card.empty { align-items: center !important; }

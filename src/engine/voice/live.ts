@@ -42,7 +42,6 @@ export interface LiveOptions {
   character: CharacterId;
   role: RoleId;
   customRole: string;
-  explicit: boolean;
   lang: ExplainLang;
   inputMode: InputMode;
   context: () => unknown;
@@ -121,7 +120,6 @@ export class LiveSession {
           character: this.o.character,
           lang: this.o.lang,
           customRole: this.o.customRole,
-          explicit: this.o.explicit,
           target: targetLang(),
           react: true,
           vad: 'manual',

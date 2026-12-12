@@ -25,11 +25,14 @@ export interface RolePhrases {
   readonly shop: Phrase;
   readonly hotel: Phrase;
   readonly examQ: Phrase;
+  /** Ish suhbatidagi birinchi savol (ish beruvchi). */
+  readonly interviewQ: Phrase;
   readonly cafeSay: readonly string[];
   readonly meetSay: readonly string[];
   readonly shopSay: readonly string[];
   readonly hotelSay: readonly string[];
   readonly examSay: readonly string[];
+  readonly interviewSay: readonly string[];
   readonly grammarAsk: readonly string[];
   /** Grammatika mavzulari, o'zbekcha. */
   readonly grammarTopics: string;
@@ -52,6 +55,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ['Ich suche eine Jacke.', 'Was kostet das?'],
     hotelSay: ['Ja, ich habe eine Reservierung.', 'Wann gibt es Frühstück?'],
     examSay: ['Ich heiße Ali. Ich bin 25 Jahre alt.'],
+    interviewQ: P('Guten Tag! Erzählen Sie bitte etwas über sich.', "Salom! O'zingiz haqingizda biroz gapirib bering."),
+    interviewSay: ['Ich heiße Ali und ich bin Elektriker.', 'Ich habe fünf Jahre Berufserfahrung.'],
     grammarAsk: ['der, die, das ning farqi nima?', "sein fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
     grammarTopics: "artikllar (der/die/das), kelishiklar, fe'llar, so'z tartibi",
   },
@@ -69,6 +74,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ["I'm looking for a jacket.", 'How much is this?'],
     hotelSay: ['Yes, I have a reservation.', 'What time is breakfast?'],
     examSay: ["My name is Ali. I'm twenty-five."],
+    interviewQ: P('Hello! Please tell me a little about yourself.', "Salom! O'zingiz haqingizda biroz gapirib bering."),
+    interviewSay: ["My name is Ali. I'm a welder.", 'I have five years of experience.'],
     grammarAsk: ['a va the ning farqi nima?', "to be fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
     grammarTopics: "artikllar (a/the), zamonlar, fe'llar, so'z tartibi",
   },
@@ -86,6 +93,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ['Je voudrais un t-shirt.', "C'est combien ?"],
     hotelSay: ["Oui, j'ai une réservation.", "Le petit-déjeuner, c'est à quelle heure ?"],
     examSay: ["Je m'appelle Ali, j'ai vingt-cinq ans."],
+    interviewQ: P('Bonjour ! Parlez-moi un peu de vous.', "Salom! O'zingiz haqingizda biroz gapirib bering."),
+    interviewSay: ["Je m'appelle Ali, je suis électricien.", "J'ai cinq ans d'expérience."],
     grammarAsk: ['un va une ning farqi nima?', "être fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
     grammarTopics: "artikllar, rod, fe'llar, inkor",
   },
@@ -103,6 +112,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ['Я ищу куртку.', 'Сколько это стоит?'],
     hotelSay: ['Да, у меня есть бронь.', 'Во сколько завтрак?'],
     examSay: ['Меня зовут Али. Мне двадцать пять лет.'],
+    interviewQ: P('Здравствуйте! Расскажите немного о себе.', "Salom! O'zingiz haqingizda biroz gapirib bering."),
+    interviewSay: ['Меня зовут Али, я сварщик.', 'У меня пять лет опыта работы.'],
     grammarAsk: ['Kelishiklar qanday ishlaydi?', "Fe'l zamonlarini tushuntir", 'он, она, оно ning farqi nima?'],
     grammarTopics: "kelishiklar, rod, fe'l zamonlari, harakat fe'llari",
   },
@@ -120,6 +131,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ['ジャケットを探しています。', 'これはいくらですか？'],
     hotelSay: ['はい、予約しています。', '朝ごはんは何時ですか？'],
     examSay: ['アリです。二十五歳です。'],
+    interviewQ: P('こんにちは。簡単に自己紹介をお願いします。', "konnichiwa. Kantan ni jiko shōkai o onegai shimasu — Salom. Qisqacha o'zingizni tanishtiring."),
+    interviewSay: ['アリです。建設の仕事をしていました。', '五年の経験があります。'],
     grammarAsk: ['は va が ning farqi nima?', 'です va ます shakllarini tushuntir', 'Inkor gap qanday tuziladi?'],
     grammarTopics: "yuklamalar (は, が, を), fe'l shakllari, hurmat shakllari, so'z tartibi",
   },
@@ -137,6 +150,8 @@ export const ROLE_PHRASES: Record<TargetLang, RolePhrases> = {
     shopSay: ['Szukam kurtki.', 'Ile to kosztuje?'],
     hotelSay: ['Rezerwacja na nazwisko Karimov.', 'O której jest śniadanie?'],
     examSay: ['Nazywam się Ali. Mam dwadzieścia pięć lat.'],
+    interviewQ: P('Dzień dobry! Proszę powiedzieć coś o sobie.', "Salom! O'zingiz haqingizda biroz gapirib bering."),
+    interviewSay: ['Nazywam się Ali, jestem spawaczem.', 'Mam pięć lat doświadczenia.'],
     grammarAsk: ['Kelishiklar qanday ishlaydi?', "być fe'lini tushuntir", 'Inkor gap qanday tuziladi?'],
     grammarTopics: "kelishiklar, rod, fe'l turlari, talaffuz",
   },

@@ -7,9 +7,9 @@ const base = { scenario: 'free', message: 'Salom', history: [], context: {} };
 
 describe('voice-mode prompt', () => {
   it('adds character, language, concise voice rules and a separate cue contract', () => {
-    const r = parseTutorRequest({ ...base, mode: 'voice', character: 'witty', lang: 'ru', audioTags: true }) as TutorRequest;
+    const r = parseTutorRequest({ ...base, mode: 'voice', character: 'strict', lang: 'ru', audioTags: true }) as TutorRequest;
     const s = systemInstruction(r);
-    expect(s).toContain('Uslub — hozirjavob');
+    expect(s).toContain('Uslub — qisqa, tartibli va talabchan');
     expect(s).toContain('rus tilida');
     expect(s).toContain("OG'ZAKI USLUB");
     expect(s).toContain('AVATAR CUE');

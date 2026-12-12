@@ -9,13 +9,16 @@ import { AuthScreen } from './Auth';
 import { useAccount } from '../state/account';
 import { Ic, type IconName } from '../components/Icons';
 import type { Cefr } from '../data/course';
+import { PlanFields, emptyPlan } from '../components/PlanCard';
+import { levelFromOnboarding, savePlan, type Plan } from '../engine/plan';
 
 /** Ilova haqida qisqa tanishtiruv kartalari. */
+const C = 'var(--c-main)';
 const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: string }[] = [
-  { icon: 'compass', title: 'Darslar xaritasi', text: "A1 dan C2 gacha 50 ta bo'lim — o'yin kabi, pastdan tepaga. Yulduz yig'ing!", c1: '#7FE3FF', c2: '#B49CFF' },
-  { icon: 'chat', title: 'AI ustoz — jonli ustoz', text: "Ovozli va matnli suhbat, xatolar tahlili. Gemini Live bilan real vaqtda (Super).", c1: '#B49CFF', c2: '#FF8FD0' },
-  { icon: 'trophy', title: 'Turnir va seriya', text: "Har hafta 20 kishilik guruh: Kurtak ligasidan Afsonagacha ko'tariling.", c1: '#FFD23F', c2: '#FF6B9A' },
-  { icon: 'gift', title: 'Sirli qutilar va baliqchalar', text: "Bekatlardagi qutilarda sovg'alar. Baliqchalar — Ustozning «joni», xato qilsangiz kamayadi.", c1: '#FF8FD0', c2: '#9B5CFF' },
+  { icon: 'compass', title: 'Darslar', text: "Ish, hujjatlar, shifokor, uy-joy va transport — chet elda kerak bo'ladigan mavzular.", c1: C, c2: C },
+  { icon: 'chat', title: 'AI ustoz', text: "Ovozli va matnli suhbat, ish suhbati mashqi va xatolar tahlili.", c1: C, c2: C },
+  { icon: 'calendar', title: 'Shaxsiy reja', text: "Ketishingizgacha necha kun qolganini va bugun nima qilishni ko'rsatadi.", c1: C, c2: C },
+  { icon: 'shield', title: 'Zarur iboralar', text: "Shifokor, ish haqi, ijara va bank iboralari — internetsiz ham ochiladi.", c1: C, c2: C },
 ];
 
 /** Daraja so'rovi: A1 dan yuqorisi tanlansa — tanishtiruvdan keyin o'sha darajaga qisqa test (o'tsa — oldingi darslar ochiladi). */
@@ -29,13 +32,12 @@ const LEVELS: { id: string; title: string; sub: string; bars: number; jump: Cefr
 const PENDING_JUMP = 'voila.pendingJump';
 
 const GOALS = [
-  { xp: 10, label: 'Yengil', time: '5 daqiqa / kun' },
-  { xp: 20, label: "O'rtacha", time: '10 daqiqa / kun' },
-  { xp: 30, label: 'Jiddiy', time: '15 daqiqa / kun' },
-  { xp: 50, label: 'Shiddatli', time: '20+ daqiqa / kun' },
+  { xp: 10, label: 'Yengil', time: '5 daqiqa / kun', minutes: 10 },
+  { xp: 20, label: "O'rtacha", time: '10 daqiqa / kun', minutes: 10 },
+  { xp: 30, label: 'Jiddiy', time: '15 daqiqa / kun', minutes: 20 },
+  { xp: 50, label: 'Shiddatli', time: '20+ daqiqa / kun', minutes: 30 },
 ];
 
-const REASONS = ['✈️ Sayohat', '🎓 O\'qish', '💼 Ish', '🎬 Madaniyat', '🧠 Miya mashqi', '💡 Shunchaki qiziq'];
 
 /** Birinchi ekrandagi til tanlash (ixcham). */
 function LangPick() {
@@ -66,7 +68,7 @@ export function Onboarding() {
   const { update } = useStore();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState(20);
-  const [reason, setReason] = useState<string | null>(null);
+  const [plan, setPlan] = useState<Plan>(() => emptyPlan());
   const [level, setLevel] = useState<string | null>(null);
   const LAST = 5;
   const [name, setName] = useState('');
@@ -80,6 +82,7 @@ export function Onboarding() {
     } catch {
       /* e'tiborsiz */
     }
+    if (plan.job) savePlan({ ...plan, level: levelFromOnboarding(level), minutes: GOALS.find((g) => g.xp === goal)?.minutes ?? 20 });
     update((s) => ({ ...s, onboarded: true, dailyGoal: goal, name: name.trim() || me.user?.name || s.name }));
   };
 
@@ -197,17 +200,14 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot mood="think" size={90} />
-            <div className="bubble">Nima uchun {targetAcc()} o'rganmoqchisiz?</div>
+            <div className="bubble">Qayerga, qachon va qaysi ishga ketasiz? Shunga qarab {targetAcc()} o'rganish rejasini tuzamiz.</div>
           </div>
-          <div className="options">
-            {REASONS.map((r) => (
-              <button key={r} type="button" className={`option ${reason === r ? 'selected' : ''}`} onClick={() => setReason(r)}>
-                {r}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn btn-success btn-lg" disabled={!reason} onClick={() => setStep(3)}>
+          <PlanFields plan={plan} onChange={setPlan} showLevel={false} />
+          <button type="button" className="btn btn-success btn-lg" disabled={!plan.job} onClick={() => setStep(3)}>
             Davom etish
+          </button>
+          <button type="button" className="btn btn-text" onClick={() => { setPlan(emptyPlan()); setStep(3); }}>
+            Keyinroq
           </button>
         </div>
       )}
@@ -236,7 +236,7 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot mood="cheer" size={90} />
-            <div className="bubble">Ismingiz nima? «Je m'appelle ...»</div>
+            <div className="bubble">Ismingiz nima?</div>
           </div>
           <input className="text-input" autoFocus value={name} maxLength={24} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && (me.user ? finish() : setAuth('register'))} />
           <button type="button" className="btn btn-primary btn-lg" disabled={!name.trim()} onClick={() => (me.user ? finish() : setAuth('register'))}>

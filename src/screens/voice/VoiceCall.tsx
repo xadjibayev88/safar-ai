@@ -176,7 +176,7 @@ export function VoiceCallScreen({
   }
 
   return (
-    <div className={`call phase-${s.phase} ${game ? 'game-mode' : ''}`} ref={rootRef} style={{ ['--ch' as string]: ch.color }}>
+    <div className={`call phase-${s.phase} ${game ? 'game-mode' : ''}`} ref={rootRef}>
       <header className="call-top">
         <button type="button" className="icon-btn" aria-label="Tugatish" onClick={() => ctrl.end('user')}>
           ✕

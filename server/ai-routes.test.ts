@@ -336,7 +336,7 @@ describe('AI route consent/quota middleware', () => {
     const body = {
       scenario: 'free', message: 'Bonjour', history: [{ role: 'user', text: 'Salut' }],
       context: { name: 'Ali', lessons: ['lesson-1'], words: ['bonjour'], mistakes: [], streak: 2, memory: 'PRIVATE SAVED MEMORY' },
-      mode: 'chat', character: 'classic', lang: 'uz', customRole: '', audioTags: false, explicit: false,
+      mode: 'chat', character: 'classic', lang: 'uz', customRole: '', audioTags: false,
       apiKey: 'never forward', private: 'never forward',
     };
     const { state } = await invoke('POST /api/tutor', harness, body);

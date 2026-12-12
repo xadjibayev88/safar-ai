@@ -54,8 +54,6 @@ export interface CallOptions {
   character: CharacterId;
   role: RoleId;
   customRole: string;
-  /** Senzurasiz rejim (18+). */
-  explicit?: boolean;
   lang: ExplainLang;
   voiceId: string;
   inputMode: InputMode;
@@ -423,7 +421,6 @@ export class VoiceCall {
           character: this.o.character,
           lang: this.o.lang,
           customRole: this.o.customRole,
-          explicit: !!this.o.explicit,
           audioTags: this.o.config.audioTags,
         }),
         signal: ac.signal,

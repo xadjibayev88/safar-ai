@@ -160,28 +160,28 @@ describe('parseRich (client)', () => {
   });
 });
 
-describe('adult character prompt boundaries', () => {
-  it('allows adult-life topics without instructing insults or raw action markers', () => {
-    const r = parseTutorRequest({ scenario: 'free', message: 'salom', character: 'adult' });
-    expect(typeof r).not.toBe('string');
-    const sys = systemInstruction(r as TutorRequest);
-    expect(sys).toContain('kattalar hayotiga mos mavzular');
-    expect(sys).toContain('haqorat, bosim va majburiy so\'kinish yo\'q');
-    expect(sys).not.toContain('[[shape:');
+describe('uchta jiddiy xarakter (Safar AI)', () => {
+  it("eski 18+ va mushuk xarakterlari Do'stona Ustozga tushadi, 18+ rejim promptga kirmaydi", () => {
+    for (const old of ['adult', 'kind', 'witty']) {
+      const r = parseTutorRequest({ scenario: 'free', message: 'salom', character: old, explicit: true }) as TutorRequest;
+      expect(r.character).toBe('classic');
+      const sys = systemInstruction(r);
+      expect(sys).not.toContain('18+');
+      expect(sys).not.toContain('kattalar hayotiga');
+    }
   });
-});
-
-describe('explicit mode does not override the tutor contract', () => {
-  it("retains the user's explicit-topic choice without adding insults or executable markers", () => {
-    const r = parseTutorRequest({ scenario: 'free', message: 'salom', character: 'strict', explicit: true, mode: 'voice', audioTags: true }) as TutorRequest;
+  it('ish suhbati: ish beruvchi roli, 5 ta savol va oxirida 10 ballik baho', () => {
+    const r = parseTutorRequest({ scenario: 'interview', message: 'salom', target: 'pl' }) as TutorRequest;
+    expect(r.scenario).toBe('interview');
     const sys = systemInstruction(r);
-    expect(sys).toContain('18+ mavzulardagi ochiqroq nemischa misol');
-    expect(sys).toContain('hurmat, rozilik va bitta qisqa tuzatish qoidalarini o\'zgartirmaydi');
-    expect(sys).not.toContain('[fuck]');
-    expect(sys).not.toContain('[[shape:');
-    const plain = systemInstruction(parseTutorRequest({ scenario: 'free', message: 'salom', character: 'strict', mode: 'voice', audioTags: true }) as TutorRequest);
-    expect(plain).not.toContain('18+ mavzulardagi ochiqroq');
-    expect(plain).not.toContain('[fuck]');
+    expect(sys).toContain('ISH SUHBATI');
+    expect(sys).toContain('10 ballik baho');
+    expect(sys).toContain('polyakcha');
+  });
+  it('imtihonchi har javobga daraja bilan baho beradi', () => {
+    const r = parseTutorRequest({ scenario: 'exam', message: 'salom', character: 'examiner' }) as TutorRequest;
+    expect(r.character).toBe('examiner');
+    expect(systemInstruction(r)).toContain('CEFR');
   });
 });
 

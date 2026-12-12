@@ -1,5 +1,5 @@
 // Ovozli suhbat sozlamalari, dam olish (cooldown) va suhbatlar tarixi — qurilmada saqlanadi.
-import { EXPLAIN_LANGS, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
+import { EXPLAIN_LANGS, characterOf, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
 
 const EXPLAIN_IDS = new Set<string>(EXPLAIN_LANGS.map((l) => l.id));
 import type { TalkStats } from './markers';
@@ -20,12 +20,7 @@ export interface VoicePrefs {
   fullscreen: boolean;
   rate: number;
   introSeen: boolean;
-  strictConsent: boolean;
-  /** «Menga 18 yosh to'lgan» tasdig'i (Bezori Ustoz 18+ uchun). */
-  adultConfirmed: boolean;
-  /** «Senzurasiz rejim (18+)» — har qanday xarakter keskinroq, filtrlanmagan bo'ladi. */
-  explicit: boolean;
-  /** «Qasos rejimi» mini-o'yini suhbat paytida. */
+  /** «Qasos rejimi» mini-o'yini — Safar AI'da o'chirilgan (egasi: o'yinlar kerak emas). */
   game: boolean;
   /** Jonli rejim (Gemini Live). */
   live: boolean;
@@ -67,9 +62,6 @@ export const DEFAULT_PREFS: VoicePrefs = {
   fullscreen: false,
   rate: 1,
   introSeen: false,
-  strictConsent: false,
-  adultConfirmed: false,
-  explicit: false,
   game: false,
   // Gemini Live qayta yoqildi — sukut bo'yicha jonli rejim (server ruxsat bergan bo'lsa).
   live: true,
@@ -111,7 +103,10 @@ export function loadPrefs(): VoicePrefs {
     /* e'tiborsiz */
   }
   const lang = saved.lang ?? (uiLang && EXPLAIN_IDS.has(uiLang) ? (uiLang as VoicePrefs['lang']) : DEFAULT_PREFS.lang);
-  return { ...DEFAULT_PREFS, ...saved, lang, ...(migrated ? {} : { live: true }) };
+  // Eski 18+ sozlamalari (explicit, adultConfirmed, strictConsent) endi yo'q — o'qilmaydi.
+  const rest: Record<string, unknown> = { ...saved };
+  for (const k of ['explicit', 'adultConfirmed', 'strictConsent']) delete rest[k];
+  return { ...DEFAULT_PREFS, ...(rest as Partial<VoicePrefs>), character: characterOf(saved.character), game: false, lang, ...(migrated ? {} : { live: true }) };
 }
 export const savePrefs = (p: VoicePrefs) => write(PREFS_KEY, p);
 

@@ -11,6 +11,7 @@ import { loadHistory, loadPrefs, restUntil, savePrefs, setRestUntil, type Sessio
 import { cloudSttSupported } from '../../engine/voice/stt';
 import { TtsQueue, browserVoiceAvailable } from '../../engine/voice/tts';
 import { useStore } from '../../state/store';
+import { targetMeta } from '../../langs';
 import { KruaLive } from '../../components/KruaLive';
 import { RewardedButton } from '../../components/RewardedButton';
 import { LiveCallScreen } from './LiveCall';
@@ -51,7 +52,6 @@ export function VoiceHub() {
   const [history, setHistory] = useState<SessionRecord[]>(loadHistory);
   const [memoryReview, setMemoryReview] = useState<{ memory: string; turns: MemoryReviewTurn[]; name: string } | null>(null);
   const [memoryUpdating, setMemoryUpdating] = useState(false);
-  const [consentFor, setConsentFor] = useState<string | null>(null);
   // Super taklifi: bepul foydalanuvchilarga kuniga bir marta kirganda, va bepul suhbat tugaganda.
   const [offer, setOffer] = useState<null | 'enter' | 'limit'>(null);
   const isFree = !!config && config.premium === false;
@@ -103,7 +103,6 @@ export function VoiceHub() {
             character: prefs.character,
             role: prefs.role,
             customRole: prefs.customRole.trim(),
-            explicit: prefs.explicit && prefs.adultConfirmed,
             lang: prefs.lang,
             voiceId: prefs.voiceId,
             inputMode: prefs.inputMode,
@@ -187,7 +186,7 @@ export function VoiceHub() {
     return (
       <LiveCallScreen
         key={view.key}
-        options={{ character: options.character, role: options.role, customRole: options.customRole, explicit: !!options.explicit, lang: options.lang, inputMode: options.inputMode, context: options.context }}
+        options={{ character: options.character, role: options.role, customRole: options.customRole, lang: options.lang, inputMode: options.inputMode, context: options.context }}
         subtitles={prefs.subtitles}
         onEnded={onEnded}
       />
@@ -200,7 +199,7 @@ export function VoiceHub() {
         options={options}
         subtitles={prefs.subtitles}
         fullscreen={prefs.fullscreen}
-        game={prefs.game}
+        game={false}
         onToggleSubtitles={() => setPrefs({ subtitles: !prefs.subtitles })}
         onSwitchMode={() => {
           setPrefs({ inputMode: prefs.inputMode === 'ptt' ? 'handsfree' : 'ptt' });
@@ -252,12 +251,11 @@ export function VoiceHub() {
           <h1>Yangi Ustoz bilan tanishing</h1>
           <KruaLive cue={{ state: 'idle', face: 'happy', action: 'wave' }} size={220} />
           <ul className="intro-beats">
-            <li>🤝 Do'stona</li>
-            <li>🧘 Sabrli</li>
-            <li>🎯 Kerak bo'lsa — talabchan</li>
-            <li>📣 Doim siz tomonda</li>
-            <li>🎉 Yutuqlaringizni nishonlaydi</li>
-            <li>😏 …va biroz sho'x</li>
+            <li>🤝 Do'stona — sekin va tushunarli</li>
+            <li>🎯 Talabchan — natija uchun</li>
+            <li>📋 Imtihonchi — imtihon va ish suhbatiga</li>
+            <li>💼 Ish suhbati mashqi va baho</li>
+            <li>🩹 Xatolaringizni birga tuzatadi</li>
           </ul>
         </div>
         <div className="intro-cta">
@@ -275,13 +273,12 @@ export function VoiceHub() {
   const voiceName = config?.voices.find((v) => v.id === prefs.voiceId)?.name ?? config?.voices[0]?.name;
   const langLabel = EXPLAIN_LANGS.find((l) => l.id === prefs.lang)?.label;
   const memLines = (state.memory ?? '').split('\n').map((l) => l.replace(/^-\s*/, '').trim()).filter(Boolean);
-  const pickChar = (c: (typeof CHARACTERS)[number]) =>
-    c.adult ? (prefs.adultConfirmed ? setPrefs({ character: c.id }) : setConsentFor(c.id)) : c.consent && !prefs.strictConsent ? setConsentFor(c.id) : setPrefs({ character: c.id });
+  const pickChar = (c: (typeof CHARACTERS)[number]) => setPrefs({ character: c.id });
   return (
     <div className="voice-hub vh2">
       {offer && !memoryReview && <SuperOfferModal reason={offer} onClose={() => setOffer(null)} />}
 
-      <section className="vh2-hero" style={{ ['--ch' as string]: ch.color }}>
+      <section className="vh2-hero">
         <div className="vh2-top">
           <span className="vh2-badge">✦ AI ustoz</span>
           <button type="button" className="vh2-icon" aria-label="Qanday gaplashish kerak" onClick={() => setShowHelp(true)}>
@@ -296,7 +293,7 @@ export function VoiceHub() {
           <div className="vh2-who">
             <b>{ch.name}</b>
             <small>{ch.tagline}</small>
-            <button type="button" className="vh2-sample" onClick={() => sample(ch.sample)}>
+            <button type="button" className="vh2-sample" onClick={() => sample(ch.sample())}>
               {sampleSt === 'loading' ? (
                 <>
                   <span className="vh2-spin" /> Yuklanmoqda…
@@ -317,7 +314,7 @@ export function VoiceHub() {
         </div>
         <div className="vh2-chars" role="list" aria-label="Xarakterni tanlang">
           {CHARACTERS.map((c) => (
-            <button key={c.id} type="button" role="listitem" className={`vh2-char ${c.id === prefs.character ? 'on' : ''}`} style={{ ['--ch' as string]: c.color }} onClick={() => pickChar(c)} aria-pressed={c.id === prefs.character}>
+            <button key={c.id} type="button" role="listitem" className={`vh2-char ${c.id === prefs.character ? 'on' : ''}`} onClick={() => pickChar(c)} aria-pressed={c.id === prefs.character}>
               <span>{c.icon}</span>
               <small>{c.name.replace(/ Ustoz$/, '')}</small>
             </button>
@@ -376,7 +373,7 @@ export function VoiceHub() {
       </section>
 
       {config && config.tts === 'browser' && !browserVoiceAvailable(prefs.lang) && (
-        <p className="vh-note"><Ic name="info" size={16} /> Qurilmangizda {EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Ustoz fransuzcha qismlarni o'qiydi, qolgani subtitrda chiqadi.</p>
+        <p className="vh-note"><Ic name="info" size={16} /> Qurilmangizda {EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Ustoz {targetMeta().name.toLowerCase()}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.</p>
       )}
 
       {config && config.messagesLeft != null && (
@@ -441,7 +438,6 @@ export function VoiceHub() {
           <button
             type="button"
             className="btn btn-primary btn-lg start-call"
-            style={{ ['--ch' as string]: ch.color }}
             disabled={!customOk}
             onClick={() => setView({ kind: prefs.live && config.live ? 'live' : 'call', key: Date.now() })}
           >
@@ -560,7 +556,7 @@ export function VoiceHub() {
                   <select value={prefs.micLang} onChange={(e) => setPrefs({ micLang: e.target.value as VoicePrefs['micLang'] })}>
                     <option value="auto">Avtomatik (Ustoz javobiga qarab)</option>
                     <option value="uz-UZ">O'zbekcha</option>
-                    <option value="fr-FR">Français</option>
+                    <option value="fr-FR">{targetMeta().native}</option>
                     <option value="ru-RU">Русский</option>
                     <option value="en-US">English</option>
                   </select>
@@ -575,19 +571,6 @@ export function VoiceHub() {
                 <label className="vh-check">
                   <input type="checkbox" checked={prefs.fullscreen} onChange={(e) => setPrefs({ fullscreen: e.target.checked })} /> Suhbat paytida to'liq ekran
                 </label>
-                <label className="vh-check explicit-check">
-                  <input type="checkbox" checked={prefs.game} onChange={(e) => setPrefs({ game: e.target.checked })} /> 💥 Qasos rejimi <span className="badge-new">Yangi</span>
-                  <small>Kechki ko'chada Ustoz, qurollar g'ildiragi va sog'liq chizig'i. Aytgan hamma gaplari uchun o'ch oling (multfilm uslubida).</small>
-                </label>
-                <label className="vh-check explicit-check">
-                  <input
-                    type="checkbox"
-                    checked={prefs.explicit && prefs.adultConfirmed}
-                    onChange={(e) => (e.target.checked && !prefs.adultConfirmed ? setConsentFor('explicit') : setPrefs({ explicit: e.target.checked }))}
-                  />{' '}
-                  🔞 Senzurasiz rejim (18+)
-                  <small>Har qanday xarakter keskinroq, filtrlanmagan iboralar bilan gapiradi. 18 yoshga to'lgan bo'lishingiz kerak.</small>
-                </label>
               </section>
             )}
 
@@ -595,58 +578,6 @@ export function VoiceHub() {
         </div>
       )}
 
-      {(consentFor === 'adult' || consentFor === 'explicit') && (
-        <div className="modal-back" onClick={() => setConsentFor(null)}>
-          <div className="sheet adult-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">🔞</div>
-            <h3>{consentFor === 'explicit' ? 'Senzurasiz rejim — faqat 18 yoshdan kattalar uchun' : 'Bezori Ustoz — faqat 18 yoshdan kattalar uchun'}</h3>
-            <p className="muted">
-              Bu xarakter so'kinadi, qo'pol hazil qiladi, sizni «qovuradi» va kattalar mavzularida (tanishuv, bar, ziyofat, ko'cha jargoni) gaplashadi.
-              Haqoratli kamsitish va shahvoniy tasvirlar yo'q — lekin ohang qattiq. Istalgan vaqtda boshqa xarakterga o'tishingiz mumkin.
-            </p>
-            <button
-              type="button"
-              className="btn btn-danger btn-lg"
-              onClick={() => {
-                setPrefs(consentFor === 'explicit' ? { explicit: true, adultConfirmed: true } : { character: 'adult', adultConfirmed: true });
-                setConsentFor(null);
-              }}
-            >
-              Menga 18 yosh to'lgan — davom etish
-            </button>
-            <button type="button" className="btn btn-text" onClick={() => setConsentFor(null)}>
-              Yo'q, orqaga
-            </button>
-          </div>
-        </div>
-      )}
-
-      {consentFor && consentFor !== 'adult' && consentFor !== 'explicit' && (
-        <div className="modal-back" onClick={() => setConsentFor(null)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">🎩</div>
-            <h3>Boshlashdan oldin bilib qo'ying</h3>
-            <p className="muted">Professor Ustoz qattiqqo'l: bo'sh maqtov yo'q, javobni qayta-qayta talab qiladi. Bu haqorat emas — talabchan mashq. Agar sizga to'g'ri kelmasa, boshqa xarakterni tanlang.</p>
-            <label className="vh-check explicit-check">
-              <input type="checkbox" checked={prefs.explicit && prefs.adultConfirmed} onChange={(e) => setPrefs({ explicit: e.target.checked, adultConfirmed: e.target.checked || prefs.adultConfirmed })} /> 🔞 Senzurasiz rejim (18+)
-              <small>Keskinroq, filtrlanmagan iboralarga ruxsat beradi. 18 yoshga to'lgan bo'lishingiz kerak.</small>
-            </label>
-            <button
-              type="button"
-              className="btn btn-primary btn-lg"
-              onClick={() => {
-                setPrefs({ character: consentFor as VoicePrefs['character'], strictConsent: true });
-                setConsentFor(null);
-              }}
-            >
-              Tushundim, davom etish
-            </button>
-            <button type="button" className="btn btn-text" onClick={() => setConsentFor(null)}>
-              Orqaga
-            </button>
-          </div>
-        </div>
-      )}
 
       {showHelp && (
         <div className="modal-back" onClick={() => setShowHelp(false)}>

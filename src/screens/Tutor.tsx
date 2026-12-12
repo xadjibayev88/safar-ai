@@ -139,7 +139,7 @@ function TextChat() {
     let replyCue: ViviCue | undefined;
     try {
       const vp = loadPrefs();
-      await askTutor({ scenario, message: text, history, context: learnerContext(state), character: vp.character, lang: vp.lang, explicit: vp.explicit && vp.adultConfirmed }, (d) => {
+      await askTutor({ scenario, message: text, history, context: learnerContext(state), character: vp.character, lang: vp.lang }, (d) => {
         acc += d;
         setStreamText(acc);
       }, ac.signal, (cue) => {

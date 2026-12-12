@@ -42,7 +42,7 @@ export function LiveCallScreen({ options, subtitles, onEnded }: { options: LiveO
   const label = s.phase === 'connecting' ? 'Ulanmoqda…' : s.userTalking ? 'Eshityapman…' : s.phase === 'speaking' ? 'Ustoz gapirmoqda…' : s.phase === 'ended' ? 'Suhbat tugadi' : s.muted ? 'Mikrofon o\'chiq' : ptt ? 'Tinglash o\'chiq — boshlash uchun tugmani bosing' : 'Qo\'lsiz tinglayapman — gapiring';
 
   return (
-    <div className={`call live-call phase-${s.phase === 'speaking' ? 'speaking' : 'ready'}`} style={{ ['--ch' as string]: ch.color }}>
+    <div className={`call live-call phase-${s.phase === 'speaking' ? 'speaking' : 'ready'}`}>
       <header className="call-top">
         <button type="button" className="icon-btn" aria-label="Tugatish" onClick={() => session.end('user')}>
           ✕

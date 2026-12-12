@@ -3,8 +3,8 @@
 import { rolePhrases, say } from './role-phrases';
 import { targetMeta } from '../langs';
 
-export type CharacterId = 'classic' | 'strict' | 'kind' | 'witty' | 'adult';
-export type RoleId = 'free' | 'cafe' | 'meet' | 'shop' | 'hotel' | 'exam' | 'grammar' | 'mistakes' | 'custom';
+export type CharacterId = 'classic' | 'strict' | 'examiner';
+export type RoleId = 'free' | 'interview' | 'cafe' | 'meet' | 'shop' | 'hotel' | 'exam' | 'grammar' | 'mistakes' | 'custom';
 export type ExplainLang = 'uz' | 'ru' | 'en' | 'kk' | 'ky' | 'tg' | 'tr' | 'zh' | 'hi' | 'ko' | 'ja' | 'id';
 
 export interface Character {
@@ -12,64 +12,43 @@ export interface Character {
   name: string;
   tagline: string;
   description: string;
-  sample: string;
-  color: string;
+  /** «Ovozini eshitish» namunasi (o'zbekcha, maqsad tildagi ibora bilan). */
+  sample: () => string;
   icon: string;
-  consent?: boolean;
-  /** Faqat 18 yoshdan kattalar uchun (yoshni tasdiqlash kerak). */
-  adult?: boolean;
 }
 
+/** Uchta jiddiy xarakter (egasi 2026-12-12): migrantlar va investor uchun — do'stona, talabchan, imtihonchi. */
 export const CHARACTERS: Character[] = [
   {
     id: 'classic',
-    name: 'Klassik Ustoz',
-    tagline: 'Muvozanatli ustoz',
-    description: "Do'stona, aniq va sabrli. Kundalik mashq uchun eng yaxshi tanlov.",
-    sample: "Keling, bugun kafeda buyurtma berishni mashq qilamiz. Birinchi so'z — «Bonjour»!",
-    color: '#2B3A9B',
-    icon: '🐱',
+    name: "Do'stona Ustoz",
+    tagline: 'Sabrli va tushunarli',
+    description: "Sekin va aniq gapiradi, har xatoni muloyim tuzatadi. Boshlovchilar uchun eng yaxshi tanlov.",
+    sample: () => `Keling, bugun ish joyida kerak bo'ladigan iboralarni mashq qilamiz. Birinchisi — [fr]${rolePhrases().hello.t}[/fr]`,
+    icon: '🤝',
   },
   {
     id: 'strict',
-    name: 'Professor Ustoz',
-    tagline: 'Talabchan murabbiy',
-    description: "Bo'sh maqtov yo'q. Har bir javobni to'liq gap bilan talab qiladi.",
-    sample: 'Yetarli emas. Qaytadan — bu safar to\'liq gap bilan.',
-    color: '#B42335',
-    icon: '🎩',
-    consent: true,
+    name: 'Talabchan Ustoz',
+    tagline: 'Natija uchun ishlaydi',
+    description: "Bo'sh maqtov yo'q: javobni to'liq gap bilan talab qiladi va xatoni to'g'ri aytmaguningizcha qaytaradi.",
+    sample: () => "Yetarli emas. Qaytadan — bu safar to'liq gap bilan.",
+    icon: '🎯',
   },
   {
-    id: 'kind',
-    name: 'Romantik Ustoz',
-    tagline: 'Sevgi va iliqlik bilan',
-    description: "«Jonim, asalim, farishtam» — har bir so'zingizni sevgi bilan qadrlaydi, yurakchalar va o'pichlar bilan o'rgatadi.",
-    sample: "Voy, asalim, zo'r aytding! Mon cœur, yana bir marta ayt-chi — ovozingga to'yib bo'lmaydi 💕",
-    color: '#E11D74',
-    icon: '💘',
-  },
-  {
-    id: 'witty',
-    name: 'Hazilkash Ustoz',
-    tagline: 'Hozirjavob va kinoyali',
-    description: 'Aqlli hazillar bilan sizni hushyor tutadi. Zerikish taqiqlangan.',
-    sample: "Voy, zo'r gap! Endi buni fransuzcha ayting — o'zbekchasini o'zim ham bilaman.",
-    color: '#C2410C',
-    icon: '😏',
-  },
-  {
-    id: 'adult',
-    name: 'Bezori Ustoz 18+',
-    tagline: 'Faqat kattalar uchun',
-    description: "Tili achchiq, uyalmas mushuk: so'kinadi, qovuradi, ko'cha jargoni va kattalar mavzularini o'rgatadi.",
-    sample: "Putain ! Yana «je suis» o'rniga «je es» deding-a? Eshak ham bunaqa qilmaydi. Qani, qaytadan!",
-    color: '#7F1D1D',
-    icon: '😼',
-    consent: true,
-    adult: true,
+    id: 'examiner',
+    name: 'Imtihonchi',
+    tagline: 'Imtihon va suhbatga tayyorlaydi',
+    description: "Rasmiy ohangda savol beradi, har javobni baholaydi va qaysi darajaga (A1, A2…) mosligini aytadi.",
+    sample: () => `Imtihonni boshlaymiz. Birinchi savol: [fr]${rolePhrases().examQ.t}[/fr]`,
+    icon: '📋',
   },
 ];
+
+/** Eski saqlangan xarakterlar (kind, witty, adult) — Do'stona Ustozga o'tadi. */
+export function characterOf(id: unknown): CharacterId {
+  return CHARACTERS.some((c) => c.id === id) ? (id as CharacterId) : 'classic';
+}
 
 export interface Role {
   id: RoleId;
@@ -97,6 +76,16 @@ export const ROLES: Role[] = [
     voiceGreet: (n) => `[[do:wave]] [fr]${R.hello.t}[/fr] ${n ? `${n}, ` : ''}men Ustoz. Bugun nima haqida gaplashamiz?`,
     suggestions: [`${R.people} qanday salomlashadi?`, "Menga 3 ta foydali ibora o'rgat", 'Ishga kirish suhbatiga tayyorla'],
     micLang: 'uz-UZ',
+  },
+  {
+    id: 'interview',
+    title: 'Ish suhbati',
+    icon: '💼',
+    greet: () =>
+      `Ish suhbati mashqi. Men — ${R.city}dagi kompaniyaning kadrlar bo'limi xodimiman. 5 ta savol beraman, siz ${LN}da javob berasiz. Oxirida 10 ballik baho va xatolaringiz ro'yxatini olasiz. Birinchi savol: ${say(R.interviewQ)}`,
+    voiceGreet: () => `[[shape:card]] Ish suhbatini boshlaymiz. [fr]${R.interviewQ.t}[/fr]`,
+    suggestions: [...R.interviewSay, 'Savolni tushunmadim', 'Baho ber'],
+    micLang: 'fr-FR',
   },
   {
     id: 'cafe',

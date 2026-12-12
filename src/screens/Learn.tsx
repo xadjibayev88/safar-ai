@@ -6,6 +6,7 @@ import { playSfx, speak } from '../engine/audio';
 import { motionAllowed } from '../engine/motion';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
+import { PlanCard } from '../components/PlanCard';
 import { Ic, type IconName } from '../components/Icons';
 import { CoinIcon, FishIcon } from '../components/TopBarIcons';
 import type { SessionConfig } from './Session';
@@ -138,6 +139,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
           </section>
         );
       })}
+      <PlanCard />
       <button type="button" data-no-morph className={`lmap-down ${showDown ? 'on' : ''}`} onClick={jumpDown} aria-label="Hozirgi darsga tushish" tabIndex={showDown ? 0 : -1}>
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 5v13M6 12l6 6 6-6" />
@@ -185,9 +187,11 @@ function PathMap({
     return () => ro.disconnect();
   }, []);
 
-  const H = (nodes.length - 1) * SP + 150;
+  // Pastki joy: birinchi tugun nomi («Salom!») bo'lim kartasi ostida qolmasligi uchun (yulduzlar + nom ≈ 80px).
+  const BOTTOM = 104;
+  const H = (nodes.length - 1) * SP + BOTTOM + 80;
   const amp = Math.min(w * 0.27, 118);
-  const pts = nodes.map((_, i) => ({ x: w / 2 + WAVE[i % WAVE.length] * amp, y: H - 70 - i * SP }));
+  const pts = nodes.map((_, i) => ({ x: w / 2 + WAVE[i % WAVE.length] * amp, y: H - BOTTOM - i * SP }));
   const states = nodes.map((n) => nodeState(state, n));
   const reached = states.reduce((a, st, i) => (st !== 'locked' ? i : a), -1);
   const pathTo = (k: number) => {
