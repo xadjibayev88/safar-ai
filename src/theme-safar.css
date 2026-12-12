@@ -1167,3 +1167,43 @@ html[data-theme='dark']::before {
   .bottombar .tab-pill { transition: none !important; }
   .bottombar .tab-pill-body { animation: none !important; }
 }
+
+/* ===================== Fon: 3 ta samolyot, har xil diagonalda (egasi 2026-12-12) =====================
+   Hammasi bir tezlikda (26s), faqat transform/opacity — GPU'da, qotirmaydi. */
+html::after, body::after, .shell::after {
+  content: ''; position: fixed; top: 0; left: 0; width: 26px; height: 26px; z-index: -1; pointer-events: none;
+  background: var(--sf-plane) center/contain no-repeat; opacity: 0;
+  will-change: transform, opacity; contain: strict;
+}
+html::after { animation: sf-fly-a 26s linear infinite !important; }
+body::after { animation: sf-fly-b 26s linear -9s infinite; }
+.shell::after { animation: sf-fly-c 26s linear -17s infinite; }
+/* A: chap-pastdan o'ng-tepaga */
+@keyframes sf-fly-a {
+  0% { transform: translate(-40px, 72vh) rotate(52deg); opacity: 0; }
+  6%, 94% { opacity: .5; }
+  100% { transform: translate(calc(100vw + 40px), 26vh) rotate(52deg); opacity: 0; }
+}
+/* B: o'ng-tepadan chap-pastga */
+@keyframes sf-fly-b {
+  0% { transform: translate(calc(100vw + 40px), 14vh) rotate(232deg); opacity: 0; }
+  6%, 94% { opacity: .42; }
+  100% { transform: translate(-40px, 58vh) rotate(232deg); opacity: 0; }
+}
+/* C: chap-tepadan o'ng-pastga */
+@keyframes sf-fly-c {
+  0% { transform: translate(-40px, 34vh) rotate(134deg); opacity: 0; }
+  6%, 94% { opacity: .38; }
+  100% { transform: translate(calc(100vw + 40px), 84vh) rotate(134deg); opacity: 0; }
+}
+html[data-theme='dark'] body::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html::after, body::after, .shell::after { animation: none !important; display: none; }
+}
+
+/* «Pastga» tugmasi: shaffof chegara gradientni to'rtburchak qilib ko'rsatardi — chegarasiz, to'liq doira */
+html .lmap-down {
+  border: 0 !important; border-radius: 50% !important; overflow: hidden;
+  background-origin: border-box !important; background-clip: border-box !important;
+  box-shadow: 0 8px 20px -6px rgba(79, 124, 247, .55) !important;
+}
