@@ -598,7 +598,8 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
   'GET /api/progress': (req, res) => {
     const uid = currentUserId(req);
     if (!uid) return json(res, 401, { message: 'Kirilmagan' });
-    json(res, 200, getProgress(uid) ?? { state: null, updatedAt: 0 });
+    const lang = new URL(req.url ?? '/', 'http://x').searchParams.get('lang') ?? undefined;
+    json(res, 200, getProgress(uid, lang) ?? { state: null, updatedAt: 0 });
   },
 
   'PUT /api/progress': async (req, res) => {
@@ -611,7 +612,8 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     } catch {
       return json(res, 413, { message: 'Progress juda katta' });
     }
-    const r = putProgress(uid, body.state, body.updatedAt);
+    const lang = new URL(req.url ?? '/', 'http://x').searchParams.get('lang') ?? undefined;
+    const r = putProgress(uid, body.state, body.updatedAt, lang);
     json(res, r.ok ? 200 : r.status, r);
   },
 

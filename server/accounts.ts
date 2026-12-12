@@ -349,19 +349,32 @@ function safeEqualHex(a: string, b: string): boolean {
 
 const MAX_STATE = 400 * 1024;
 
-export function getProgress(userId: string): { state: unknown; updatedAt: number } | null {
+/** Har til uchun alohida progress (Safar AI). Til ko'rsatilmasa yoki eski yozuv bo'lsa — umumiy jadval (nemis tili). */
+const PROGRESS_LANGS = new Set(['de', 'en', 'fr', 'ru', 'ja', 'pl']);
+export const progressLang = (l: unknown): string => (typeof l === 'string' && PROGRESS_LANGS.has(l) ? l : 'de');
+
+export function getProgress(userId: string, lang?: string): { state: unknown; updatedAt: number } | null {
+  if (lang) {
+    const r = db().prepare('SELECT state, updated_at FROM progress_lang WHERE user_id = ? AND lang = ?').get(userId, progressLang(lang)) as { state: string; updated_at: number } | undefined;
+    if (r) return { state: JSON.parse(r.state), updatedAt: r.updated_at };
+    if (progressLang(lang) !== 'de') return null;
+  }
   const r = db().prepare('SELECT state, updated_at FROM progress WHERE user_id = ?').get(userId) as { state: string; updated_at: number } | undefined;
   return r ? { state: JSON.parse(r.state), updatedAt: r.updated_at } : null;
 }
 
 /** Oxirgi yozuv yutadi: mijoz yuborgan updatedAt serverdagidan eski bo'lsa — rad etiladi (409). */
-export function putProgress(userId: string, state: unknown, updatedAt: unknown): { ok: true; updatedAt: number } | { ok: false; status: number; message: string; server?: unknown } {
+export function putProgress(userId: string, state: unknown, updatedAt: unknown, lang?: string): { ok: true; updatedAt: number } | { ok: false; status: number; message: string; server?: unknown } {
   if (typeof state !== 'object' || state === null || Array.isArray(state)) return { ok: false, status: 400, message: "Progress noto'g'ri" };
   const json = JSON.stringify(state);
   if (json.length > MAX_STATE) return { ok: false, status: 413, message: 'Progress juda katta' };
   const ts = typeof updatedAt === 'number' && Number.isFinite(updatedAt) ? Math.min(updatedAt, Date.now() + 60_000) : Date.now();
-  const cur = getProgress(userId);
+  const cur = getProgress(userId, lang);
   if (cur && cur.updatedAt > ts) return { ok: false, status: 409, message: 'Serverda yangiroq progress bor', server: cur };
+  if (lang) {
+    db().prepare('INSERT INTO progress_lang (user_id, lang, state, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, lang) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at').run(userId, progressLang(lang), json, ts);
+    return { ok: true, updatedAt: ts };
+  }
   db().prepare('INSERT INTO progress (user_id, state, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at').run(userId, json, ts);
   return { ok: true, updatedAt: ts };
 }

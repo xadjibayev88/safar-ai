@@ -240,3 +240,16 @@ describe('telegram bot id for Telegram.Login.auth', () => {
     expect(telegramBotId('not-a-token')).toBeNull();
   });
 });
+
+describe('progress har til uchun alohida', () => {
+  it('tillar bir-birini bosib ketmaydi, nemis tili eski yozuvni o\'qiydi', async () => {
+    const r = await register('lang-sep@example.com', 'parol12345', 'L');
+    if (!('user' in r) || !r.user) throw new Error('ro\'yxatdan o\'tmadi');
+    putProgress(r.user.id, { xp: 7 }, 1000);
+    expect(getProgress(r.user.id, 'de')).toEqual({ state: { xp: 7 }, updatedAt: 1000 });
+    expect(getProgress(r.user.id, 'ja')).toBeNull();
+    putProgress(r.user.id, { xp: 3 }, 2000, 'ja');
+    expect(getProgress(r.user.id, 'ja')).toEqual({ state: { xp: 3 }, updatedAt: 2000 });
+    expect(getProgress(r.user.id, 'de')).toEqual({ state: { xp: 7 }, updatedAt: 1000 });
+  });
+});

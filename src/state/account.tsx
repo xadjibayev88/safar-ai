@@ -1,3 +1,4 @@
+import { targetLang } from '../langs';
 // Hisob holati: foydalanuvchi, obuna (Super), Google sozlamasi va progressni server bilan sinxronlash.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { tgInitData, tgWebApp } from '../engine/telegram';
@@ -54,7 +55,9 @@ interface AccountCtx {
 
 const EMPTY: Me = { user: null, plan: 'free', expiresAt: null, googleClientId: null, billing: { plans: [], providers: [] } };
 const Ctx = createContext<AccountCtx | null>(null);
-const STAMP = 'salut.state.updatedAt';
+// Har til uchun alohida vaqt belgisi va server progressi (til almashganda progress aralashmaydi).
+const STAMP = `safar.state.${targetLang()}.updatedAt`;
+const PROGRESS = `progress?lang=${targetLang()}`;
 
 async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; body: T }> {
   try {
@@ -131,7 +134,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const pull = useCallback(async () => {
     if (syncing.current) return;
     syncing.current = true;
-    const r = await api<{ state: GameState | null; updatedAt: number }>('progress');
+    const r = await api<{ state: GameState | null; updatedAt: number }>(PROGRESS);
     if (r.ok) {
       if (r.body.state && r.body.updatedAt > stamp()) {
         const base = initialState();
@@ -159,7 +162,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (json === lastPushed.current) return;
     const t = setTimeout(async () => {
       const updatedAt = Date.now();
-      const r = await api<{ server?: { state: GameState; updatedAt: number } }>('progress', { method: 'PUT', body: JSON.stringify({ state, updatedAt }) });
+      const r = await api<{ server?: { state: GameState; updatedAt: number } }>(PROGRESS, { method: 'PUT', body: JSON.stringify({ state, updatedAt }) });
       if (r.ok) {
         lastPushed.current = json;
         setStamp(updatedAt);

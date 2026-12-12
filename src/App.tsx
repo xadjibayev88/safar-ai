@@ -1,4 +1,5 @@
 import { motionAllowed } from './engine/motion';
+import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -388,9 +389,12 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
   const active = streakActiveToday(state);
   const compact = useScrolledPast(28);
   const glass = false; // Safar «D · Yumshoq»: tekis panel, shishasiz
+  const [langOpen, setLangOpen] = useState(false);
+  void onProfile;
   return (
     <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
-      <button type="button" className="stat flag target-chip" title={targetMeta().name} aria-label={targetMeta().name} onClick={onProfile}>
+      {langOpen && <LangMenu onClose={() => setLangOpen(false)} />}
+      <button type="button" className={`stat flag target-chip ${langOpen ? 'open' : ''}`} title={targetMeta().name} aria-label={`${targetMeta().name} — tilni almashtirish`} aria-expanded={langOpen} onClick={() => setLangOpen((v) => !v)}>
         <span aria-hidden="true">{targetMeta().flag}</span> <b>{targetMeta().code.toUpperCase()}</b>
       </button>
       <span className="topbar-spacer" />

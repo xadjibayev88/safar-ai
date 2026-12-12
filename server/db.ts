@@ -39,6 +39,13 @@ export function db(): DatabaseSync {
       state TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS progress_lang (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      lang TEXT NOT NULL,
+      state TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, lang)
+    );
     CREATE TABLE IF NOT EXISTS subscriptions (
       user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       plan TEXT NOT NULL,
