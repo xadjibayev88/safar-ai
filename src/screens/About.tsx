@@ -1,7 +1,5 @@
 // "Biz haqimizda": ilova haqida, ijtimoiy tarmoqlar va do'stlarga ulashish.
-import { VideoShelf } from '../components/VideoShelf';
 import { useState } from 'react';
-import { Mascot } from '../components/Mascot';
 
 declare const __BUILD__: string;
 declare global {
@@ -44,13 +42,11 @@ export function About() {
 
   return (
     <div className="page about">
+      <img className="about-banner" src="./brand/banner.jpg" alt="Safar AI — chet elga ishga ketayotganlar uchun til yordamchisi" />
       <div className="about-hero">
-        <Mascot mood="cheer" size={110} />
         <h1>Safar AI</h1>
-        <p className="muted">Chet tillarini o'zbek tilida — qiziqarli, tez va samarali.</p>
+        <p className="muted">Chet elga ishga ketayotganlar uchun til yordamchisi — o'zbek tilida.</p>
       </div>
-
-      <VideoShelf title="Ilova haqida videolar" />
 
       <section className="about-card">
         <h2>Biz haqimizda</h2>

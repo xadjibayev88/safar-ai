@@ -153,8 +153,8 @@ export function Onboarding() {
       {step === 0 && (
         <div className="onboard-hero">
           <LangPick />
-          <Mascot mood="cheer" size={200} className="bounce-in" />
-          <h1 className="brand">Safar AI</h1>
+          <img className="onb-logo bounce-in" src="./brand/logo-512.png" alt="" width="190" height="190" />
+          <h1 className="brand sr-brand">Safar AI</h1>
           <p className="lead">{targetMeta().name} — chet elda ishlash va yashash uchun, o'zbek tilida</p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak(targetMeta().welcome); setStep(1); }}>
             Boshlash

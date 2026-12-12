@@ -422,6 +422,7 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
         <span aria-hidden="true">{targetMeta().flag}</span> <b>{targetMeta().code.toUpperCase()}</b>
       </button>
       <span className="topbar-spacer" />
+      <img className="tb-logo" src="./brand/logo-128.png" alt="Safar AI" width="34" height="34" />
       <PlanPill />
       {state.xpBoostUntil > Date.now() && (
         <span className="stat boost" title="Ikki barobar XP faol">

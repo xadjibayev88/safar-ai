@@ -5,7 +5,7 @@ Egasi o'zbekcha yozadi; javoblar o'zbekcha (lotin). Safar AI — chet elda ishla
 sifat birinchi, shoshilinch emas.
 
 - Voilà (fransuz, `xadjibayev88/Salut`) va Go Topic (koreys) — alohida ilovalar, ularga tegilmaydi.
-- Ranglar oddiy va o'rtacha (o'ta och ham, o'ta to'q ham emas — egasi 2026-12-11): har tilga bitta tinch rang (`--c-main`): nemis #2F7BE5, fransuz #E0525E, yapon #E46F35, ingliz #86E8B7 (yozuv to'q #0E3B2A), rus #1C98AE, polyak #D2486A. Fon och kulrang, kartalar oq, soyasiz.
+- **Brend — Aurora (egasi 2026-12-12)**: logo `public/brand/logo-512.png`, banner `public/brand/banner.jpg`. Barcha tillarda bir xil ranglar: binafsha #8B5CF6 → ko'k #4F7CF7 → zangori #14B8C6 → yalpiz #2BD9A0 (`--au-grad`); `--c-main` #5A63F0, `--c-alt` #2DD4BF. Asosiy tugma va kartalar — aurora gradienti (oldingi «har tilga alohida rang» va «gradientsiz» qoidasi bekor). Tungi rejim foni #070A1E.
 - Sayqal (2026-12-12): `src/theme-safar.css` oxiridagi «Sayqal qatlami» — emoji o'rniga `Ic` ikonkalar, bosh harfli yorliqlar yo'q, bitta urg'u rangi, sababsiz cheksiz animatsiya yo'q. Yangi ekran shu qoidalarga amal qiladi.
 - Tepa va pastki panel — tiniq «liquid glass» (egasi 2026-12-12); fondagi nuqta va samolyot — ikkinchi rang `--c-alt`; sahifa o'tishi — View Transitions (panellar joyida turadi).
 - Dizayn: **«D · Yumshoq»** (egasi tanlagan, 2026-12-11) — `src/theme-safar.css` (krem fon, Plus Jakarta Sans, tekis kartalar, shisha/gradientsiz). Ilova matnlarida samolyot so'zlari (reys, mil, aeroport) ishlatilmaydi: «dars», «ball», «Keyingi savol».
