@@ -7,6 +7,11 @@ import { EN_COURSE } from './course-en.ts';
 import { RU_COURSE } from './course-ru.ts';
 import { PL_COURSE } from './course-pl.ts';
 import { JA_COURSE } from './course-ja.ts';
+import { DE_COURSE_B } from './course-de-b.ts';
+import { EN_COURSE_B } from './course-en-b.ts';
+import { RU_COURSE_B } from './course-ru-b.ts';
+import { PL_COURSE_B } from './course-pl-b.ts';
+import { JA_COURSE_B } from './course-ja-b.ts';
 import { targetLang, type TargetLang } from '../langs';
 // Har bir dars: yangi so'zlar + shu so'zlardan tuzilgan gaplar.
 // `alt` — qabul qilinadigan muqobil tarjimalar.
@@ -593,14 +598,14 @@ const BASE_COURSE: Unit[] = [
 
 const FR_COURSE: Unit[] = [...BASE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...COURSE_EXT];
 
-/** Har til uchun kurs (A1–A2: ish, hujjatlar, shifokor, uy-joy, transport, bank, shahar). */
+/** Har til uchun kurs A1 → C2 (A1–A2: kundalik hayot va ish; B1–C2: huquqlar, rasmiy xatlar, muzokara, notiqlik). */
 const COURSES: Partial<Record<TargetLang, Unit[]>> = {
   fr: FR_COURSE,
-  de: [...DE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...DE_COURSE_EXT],
-  en: EN_COURSE,
-  ru: RU_COURSE,
-  pl: PL_COURSE,
-  ja: JA_COURSE,
+  de: [...DE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...DE_COURSE_EXT, ...DE_COURSE_B],
+  en: [...EN_COURSE, ...EN_COURSE_B],
+  ru: [...RU_COURSE, ...RU_COURSE_B],
+  pl: [...PL_COURSE, ...PL_COURSE_B],
+  ja: [...JA_COURSE, ...JA_COURSE_B],
 };
 
 /** Joriy til kursi (til almashtirilganda ilova qayta yuklanadi). */

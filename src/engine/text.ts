@@ -85,5 +85,6 @@ export function tokenize(s: string): string[] {
   return s
     .replace(/[.,!?;:«»"…。、？！「」]/g, ' ')
     .split(/\s+/)
-    .filter(Boolean);
+    // Alohida turgan tire (—) plitka bo'lmasin.
+    .filter((t) => t && !/^[-—–]+$/.test(t));
 }

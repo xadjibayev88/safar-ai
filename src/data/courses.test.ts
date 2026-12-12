@@ -6,22 +6,32 @@ import { EN_COURSE } from './course-en';
 import { RU_COURSE } from './course-ru';
 import { PL_COURSE } from './course-pl';
 import { JA_COURSE } from './course-ja';
+import { DE_COURSE_B } from './course-de-b';
+import { EN_COURSE_B } from './course-en-b';
+import { RU_COURSE_B } from './course-ru-b';
+import { PL_COURSE_B } from './course-pl-b';
+import { JA_COURSE_B } from './course-ja-b';
 import { TARGETS, type TargetLang } from '../langs';
 import { tokenize } from '../engine/text';
 import { hasKana, toRomaji } from '../engine/romaji';
 
 const COURSES: [TargetLang, Unit[]][] = [
-  ['de', [...DE_COURSE, ...DE_COURSE_EXT]],
-  ['en', EN_COURSE],
-  ['ru', RU_COURSE],
-  ['pl', PL_COURSE],
-  ['ja', JA_COURSE],
+  ['de', [...DE_COURSE, ...DE_COURSE_EXT, ...DE_COURSE_B]],
+  ['en', [...EN_COURSE, ...EN_COURSE_B]],
+  ['ru', [...RU_COURSE, ...RU_COURSE_B]],
+  ['pl', [...PL_COURSE, ...PL_COURSE_B]],
+  ['ja', [...JA_COURSE, ...JA_COURSE_B]],
 ];
 
 describe.each(COURSES)('%s kursi (Safar AI)', (lang, course) => {
-  it('13 ta mavzu: A1 (1–8) va A2 (9–13)', () => {
-    expect(course.map((u) => u.id)).toEqual(Array.from({ length: 13 }, (_, i) => `u${i + 1}`));
-    expect(course.slice(8).every((u) => u.level === 'A2')).toBe(true);
+  it('23 ta mavzu: A1 (1–8), A2 (9–13), B1 (14–16), B2 (17–19), C1 (20–21), C2 (22–23)', () => {
+    expect(course.map((u) => u.id)).toEqual(Array.from({ length: 23 }, (_, i) => `u${i + 1}`));
+    const lv = (from: number, to: number) => course.slice(from - 1, to).map((u) => u.level);
+    expect(new Set(lv(9, 13))).toEqual(new Set(['A2']));
+    expect(new Set(lv(14, 16))).toEqual(new Set(['B1']));
+    expect(new Set(lv(17, 19))).toEqual(new Set(['B2']));
+    expect(new Set(lv(20, 21))).toEqual(new Set(['C1']));
+    expect(new Set(lv(22, 23))).toEqual(new Set(['C2']));
   });
 
   it("har dars to'liq: noyob id, kamida 6 so'z va 4 gap, qo'llanma bor", () => {

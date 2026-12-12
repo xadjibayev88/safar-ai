@@ -1,5 +1,5 @@
 // Kurslarni ixcham yozish uchun yordamchi: har til bir xil 13 mavzuni o'z so'z va gaplari bilan to'ldiradi.
-// Mavzular chet elda ishlash va yashashga yo'naltirilgan (A1: 1–8, A2: 9–13).
+// Mavzular chet elda ishlash va yashashga yo'naltirilgan (A1: 1–8, A2: 9–13, B1: 14–16, B2: 17–19, C1: 20–21, C2: 22–23).
 import type { Cefr, Sentence, Unit, Word } from './course.ts';
 
 /** So'z: [maqsad tildagi so'z, o'zbekcha, emoji?, boshqa to'g'ri tarjimalar?] */
@@ -37,6 +37,16 @@ export const TOPICS: Topic[] = [
   { id: 'u11', level: 'A2', title: "Sog'liq", description: "Shifokorga yozilish, sug'urta va favqulodda holat", color: '#FB7185', lessons: ['Qabulga yozilish', 'Shoshilinch yordam'] },
   { id: 'u12', level: 'A2', title: "Ijara va qo'shnilar", description: "Ijara, garov puli va qo'shnilar bilan muloqot", color: '#C084FC', lessons: ['Ijara', "Qo'shnilar"] },
   { id: 'u13', level: 'A2', title: 'Shaharda', description: "Do'kon, pochta va kundalik ishlar", color: '#4ADE80', lessons: ["Do'konda", 'Pochtada'] },
+  { id: 'u14', level: 'B1', title: 'Ishda muloqot', description: 'Majlis, vazifalar va muammoni tushuntirish', color: '#818CF8', lessons: ['Majlisda', 'Muammoni tushuntirish'] },
+  { id: 'u15', level: 'B1', title: 'Mehnat huquqlari', description: "Ish vaqti, ta'til, kasallik va ishdan bo'shatish", color: '#34D399', lessons: ["Ish vaqti va ta'til", 'Kasallik va jarohat'] },
+  { id: 'u16', level: 'B1', title: 'Oila va maktab', description: "Oilani olib kelish, bog'cha va maktab", color: '#FBBF24', lessons: ['Oila', 'Maktabda'] },
+  { id: 'u17', level: 'B2', title: 'Malaka va karyera', description: "Diplomni tan oldirish, kurslar va o'sish", color: '#F472B6', lessons: ['Diplom', 'Karyera'] },
+  { id: 'u18', level: 'B2', title: 'Rasmiy xatlar', description: 'Ariza, shikoyat va rasmiy yozishmalar', color: '#60A5FA', lessons: ['Ariza yozish', 'Shikoyat'] },
+  { id: 'u19', level: 'B2', title: 'Yangiliklar va jamiyat', description: 'Yangiliklarni tushunish va fikr bildirish', color: '#F87171', lessons: ['Yangiliklar', 'Fikr bildirish'] },
+  { id: 'u20', level: 'C1', title: 'Muzokaralar', description: "Maosh va shartnoma shartlari bo'yicha kelishish", color: '#A78BFA', lessons: ['Maosh muzokarasi', 'Kelishuv shartlari'] },
+  { id: 'u21', level: 'C1', title: 'Huquq va idoralar', description: 'Doimiy yashash, fuqarolik va huquqiy yordam', color: '#2DD4BF', lessons: ['Doimiy yashash', 'Huquqiy yordam'] },
+  { id: 'u22', level: 'C2', title: 'Nozik til', description: 'Iboralar, kinoya va madaniy nozikliklar', color: '#FB923C', lessons: ['Iboralar', 'Kinoya va ohang'] },
+  { id: 'u23', level: 'C2', title: 'Notiqlik', description: 'Taqdimot, nutq va bahs', color: '#38BDF8', lessons: ['Taqdimot', 'Bahs'] },
 ];
 
 const word = ([fr, uz, emoji, alt]: W): Word => ({ fr, uz, ...(emoji ? { emoji } : {}), ...(alt?.length ? { alt } : {}) });
