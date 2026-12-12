@@ -26,8 +26,9 @@ export function WordOfDay() {
         <span className="wod-lang">{targetMeta().flag} {targetMeta().name}</span>
       </div>
       <button
+        key={shift}
         type="button"
-        className={`wod-card ${flipped ? 'is-flipped' : ''}`}
+        className={`wod-card ${flipped ? 'is-flipped' : ''} ${shift ? 'wod-in' : ''}`}
         onClick={() => setFlipped((f) => !f)}
         aria-label={flipped ? `${w.uz} — chet tilda ko'rish` : `${w.fr} — tarjimasini ko'rish`}
       >

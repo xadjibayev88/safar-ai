@@ -1,0 +1,167 @@
+// Lug'at: tanlangan til uchun barcha so'zlar (lug'at bazasi + kurs + kasb so'zlari).
+// Foydalanuvchi darajasidan boshlanadi; tepada ag'dariladigan 3D karta, pastda qidiruv va ro'yxat.
+import { useMemo, useRef, useState } from 'react';
+import { DICT_LEVELS, TOPICS, dictFor, orderByLevel, searchDict, startLevel, type DictEntry, type DictLevel } from '../data/dict';
+import { COURSE } from '../data/course';
+import { JOB_FIELDS } from '../data/jobs-vocab';
+import { loadPlan } from '../engine/plan';
+import { speak, ttsSupported } from '../engine/audio';
+import { haptic } from '../engine/tg-app';
+import { targetLang, targetMeta } from '../langs';
+import { useStore } from '../state/store';
+import { Ic } from '../components/Icons';
+
+const PAGE = 60;
+const JOB_TOPIC: Record<string, string> = { build: 'Qurilish', care: 'Parvarish', kitchen: 'Oshxona', drive: 'Haydovchilik', store: 'Ombor' };
+
+function buildList(): DictEntry[] {
+  const lang = targetLang();
+  const base = dictFor(lang);
+  const seen = new Set(base.map((e) => e.word.toLowerCase()));
+  const extra: DictEntry[] = [];
+  for (const u of COURSE) {
+    const level = (u.level === 'A1' || u.level === 'A2' || u.level === 'B1' ? u.level : 'B2') as DictLevel;
+    for (const l of u.lessons)
+      for (const w of l.words) {
+        const k = w.fr.toLowerCase();
+        if (!w.fr || !w.uz || seen.has(k)) continue;
+        seen.add(k);
+        extra.push({ uz: w.uz, word: w.fr, emoji: w.emoji ?? '', level, topic: 'kurs' });
+      }
+  }
+  for (const f of JOB_FIELDS) {
+    f.words[lang].forEach(([word, reading], i) => {
+      const k = word.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      extra.push({ uz: f.uz[i], word, reading, emoji: '', level: 'A2', topic: `job-${f.id}` });
+    });
+  }
+  return [...base, ...extra];
+}
+
+const topicName = (t: string) => TOPICS[t] ?? (t === 'kurs' ? 'Darslardan' : t.startsWith('job-') ? JOB_TOPIC[t.slice(4)] ?? 'Kasb' : t);
+
+export function Dict() {
+  const { state } = useStore();
+  const all = useMemo(buildList, []);
+  const [level, setLevel] = useState<DictLevel | 'all'>(() => 'all');
+  const from = useMemo(() => startLevel(loadPlan()?.level), []);
+  const [topic, setTopic] = useState('');
+  const [q, setQ] = useState('');
+  const [limit, setLimit] = useState(PAGE);
+  const topics = useMemo(() => [...new Set(all.map((e) => e.topic))], [all]);
+
+  const list = useMemo(() => {
+    let l = level === 'all' ? orderByLevel(all, from) : all.filter((e) => e.level === level);
+    if (topic) l = l.filter((e) => e.topic === topic);
+    return searchDict(l, q);
+  }, [all, level, topic, q, from]);
+
+  const [idx, setIdx] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [flip, setFlip] = useState(false);
+  const cur = list.length ? list[Math.min(idx, list.length - 1)] : null;
+  const go = (d: 1 | -1) => {
+    if (!list.length) return;
+    haptic('tap');
+    setDir(d);
+    setFlip(false);
+    setIdx((i) => (i + d + list.length) % list.length);
+  };
+  const touch = useRef<number | null>(null);
+  const reset = () => { setIdx(0); setFlip(false); setLimit(PAGE); };
+  const say = (w: string) => ttsSupported() && speak(w, state.settings.ttsRate);
+  const counts = useMemo(() => Object.fromEntries(DICT_LEVELS.map((l) => [l, all.filter((e) => e.level === l).length])), [all]);
+
+  return (
+    <div className="page dict">
+      <section className="dict-head">
+        <h1 className="page-title">Lug'at</h1>
+        <p>{all.length} ta so'z · {targetMeta().flag} {targetMeta().name} · sizning darajangiz: {from} dan</p>
+      </section>
+
+      {cur && (
+        <section className="dict-deck" aria-label="So'z kartasi">
+          <div className="dict-stack" aria-hidden="true"><span /><span /></div>
+          <button
+            key={`${cur.word}-${idx}`}
+            type="button"
+            className={`dict-card ${flip ? 'is-flipped' : ''} ${dir > 0 ? 'from-r' : 'from-l'}`}
+            onClick={() => { setFlip((f) => !f); haptic('tap'); }}
+            onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              const x0 = touch.current;
+              touch.current = null;
+              if (x0 == null) return;
+              const dx = e.changedTouches[0].clientX - x0;
+              if (Math.abs(dx) > 50) { e.preventDefault(); go(dx < 0 ? 1 : -1); }
+            }}
+            aria-label={flip ? cur.uz : `${cur.word} — tarjimasini ko'rish`}
+          >
+            <span className="dict-face dict-front">
+              <span className="dict-meta"><em>{cur.level}</em>{topicName(cur.topic)}</span>
+              {cur.emoji && <span className="dict-emoji" aria-hidden="true">{cur.emoji}</span>}
+              <b>{cur.word}</b>
+              {cur.reading && <i>{cur.reading}</i>}
+              <small>Bosing — tarjimasi</small>
+            </span>
+            <span className="dict-face dict-back">
+              <b>{cur.uz}</b>
+              <small>{cur.word}</small>
+            </span>
+          </button>
+          <div className="dict-ctrl">
+            <button type="button" className="dict-nav" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
+            <span className="dict-pos">{Math.min(idx, list.length - 1) + 1} / {list.length}</span>
+            {ttsSupported() && (
+              <button type="button" className="dict-nav dict-say" onClick={() => say(cur.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
+            )}
+            <button type="button" className="dict-nav" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+          </div>
+        </section>
+      )}
+
+      <label className="dict-search">
+        <Ic name="book" size={18} />
+        <input type="search" placeholder="So'z qidirish (o'zbekcha yoki chet tilda)" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} />
+      </label>
+
+      <div className="dict-chips" role="group" aria-label="Daraja">
+        <button type="button" className={level === 'all' ? 'on' : ''} onClick={() => { setLevel('all'); reset(); }}>Hammasi</button>
+        {DICT_LEVELS.map((l) => (
+          <button key={l} type="button" className={level === l ? 'on' : ''} onClick={() => { setLevel(l); reset(); }}>
+            {l} <small>{counts[l]}</small>
+          </button>
+        ))}
+      </div>
+      <div className="dict-chips dict-topics" role="group" aria-label="Mavzu">
+        <button type="button" className={topic === '' ? 'on' : ''} onClick={() => { setTopic(''); reset(); }}>Barcha mavzular</button>
+        {topics.map((t) => (
+          <button key={t} type="button" className={topic === t ? 'on' : ''} onClick={() => { setTopic(t); reset(); }}>{topicName(t)}</button>
+        ))}
+      </div>
+
+      {list.length === 0 && <p className="dict-empty">Hech narsa topilmadi. Boshqacha yozib ko'ring.</p>}
+      <ul className="dict-list">
+        {list.slice(0, limit).map((e, i) => (
+          <li key={`${e.word}-${i}`}>
+            <button type="button" className={`dict-row ${i === idx ? 'on' : ''}`} onClick={() => { setDir(i >= idx ? 1 : -1); setIdx(i); setFlip(false); say(e.word); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <span className="dict-row-e" aria-hidden="true">{e.emoji || '·'}</span>
+              <span className="dict-row-t">
+                <b>{e.word}</b>
+                <small>{e.reading ? `${e.reading} · ` : ''}{e.uz}</small>
+              </span>
+              <em>{e.level}</em>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {list.length > limit && (
+        <button type="button" className="btn btn-ghost dict-more" onClick={() => setLimit((n) => n + PAGE * 2)}>
+          Yana ko'rsatish ({list.length - limit})
+        </button>
+      )}
+    </div>
+  );
+}

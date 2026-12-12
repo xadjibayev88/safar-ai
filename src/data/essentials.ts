@@ -3,12 +3,13 @@
 // ovoz internet bo'lmasa telefonning o'z ovozi bilan o'qiladi (engine/audio → speak).
 // Matnlar o'zimizniki; yapon iboralarida o'qilishi (romaji) ham berilgan.
 import type { TargetLang } from '../langs';
+import { ESSENTIALS_MORE } from './essentials-more';
 
 /** [maqsad tildagi ibora, romaji (faqat yapon tilida)] */
 type Line = readonly [string, string?];
 
 export interface EssentialTopic {
-  id: 'doctor' | 'emergency' | 'work' | 'rent' | 'bank';
+  id: string;
   title: string;
   icon: string;
   /** O'zbekcha ma'nolari — barcha tillar uchun bir xil tartibda. */
@@ -16,7 +17,7 @@ export interface EssentialTopic {
   lines: Record<TargetLang, readonly Line[]>;
 }
 
-export const ESSENTIALS: readonly EssentialTopic[] = [
+const ESSENTIALS_BASE: readonly EssentialTopic[] = [
   {
     id: 'doctor',
     title: 'Shifokorda',
@@ -88,6 +89,8 @@ export const ESSENTIALS: readonly EssentialTopic[] = [
     },
   },
 ];
+
+export const ESSENTIALS: readonly EssentialTopic[] = [ESSENTIALS_MORE[0], ...ESSENTIALS_BASE, ...ESSENTIALS_MORE.slice(1)];
 
 /** Favqulodda raqamlar (davlat → [raqam, nima uchun]). */
 export const EMERGENCY: Record<string, readonly (readonly [string, string])[]> = {

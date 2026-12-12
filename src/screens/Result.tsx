@@ -7,6 +7,7 @@ import { ACHIEVEMENTS, type Reward } from '../engine/game';
 import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
+import { Burst3D } from '../components/Burst3D';
 import { Confetti } from '../components/Confetti';
 import type { SessionConfig } from './Session';
 
@@ -50,23 +51,23 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
     <div className="result">
       {step === 'summary' && (
         <>
-          {reward.perfect && <Confetti />}
           <div className="result-hero">
+            <Burst3D height={reward.perfect ? 300 : 240} />
             <Mascot mood="cheer" size={170} className="bounce-in" />
             <h1>{reward.perfect ? 'Mukammal!' : title}</h1>
             <p className="muted">{reward.perfect ? "Birorta ham xato qilmadingiz. Ajoyib natija!" : "Har bir dars sizni maqsadingizga yaqinlashtiradi."}</p>
           </div>
           <div className="result-cards">
             <div className="rcard" style={{ ['--c' as string]: '#F5B400' }}>
-              <div className="rcard-h">JAMI BALL</div>
+              <div className="rcard-h">Jami ball</div>
               <div className="rcard-v"><Ic name="star" size={20} /> {xp}</div>
             </div>
             <div className="rcard" style={{ ['--c' as string]: '#22C55E' }}>
-              <div className="rcard-h">ANIQLIK</div>
+              <div className="rcard-h">Aniqlik</div>
               <div className="rcard-v"><Ic name="target" size={20} /> {reward.accuracy}%</div>
             </div>
             <div className="rcard" style={{ ['--c' as string]: '#2B3A9B' }}>
-              <div className="rcard-h">TANGA</div>
+              <div className="rcard-h">Tanga</div>
               <div className="rcard-v"><CoinIcon /> +{reward.gems}</div>
             </div>
           </div>

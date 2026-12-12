@@ -65,12 +65,21 @@ export function shareApp(text = ''): boolean {
   return false;
 }
 
+/** Telegram «Orqaga» tugmasini vaqtincha shu funksiyaga bog'laydi (qaytaradi: tozalash). */
+export function tgBack(cb: () => void): () => void {
+  const b = tg()?.BackButton as (TgFull['BackButton'] & { offClick?: (cb: () => void) => void }) | undefined;
+  if (!b || !atLeast('6.1')) return () => undefined;
+  b.onClick?.(cb);
+  b.show?.();
+  return () => { b.offClick?.(cb); b.hide?.(); };
+}
+
 /** Bosh ekranga qo'shish (Telegram 8.0+). */
 export function canAddHome(): boolean { return !!tg()?.addToHomeScreen && atLeast('8.0'); }
 export function addHome(): void { tg()?.addToHomeScreen?.(); }
 
 const TOP_TABS = new Set(['', 'learn', 'practice', 'tutor', 'profile']);
-const OPENABLE = new Set(['learn', 'practice', 'tutor', 'profile', 'help', 'phrases', 'super']);
+const OPENABLE = new Set(['learn', 'practice', 'tutor', 'profile', 'help', 'phrases', 'dict', 'super']);
 
 function paint(): void {
   const t = tg();

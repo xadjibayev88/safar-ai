@@ -46,6 +46,8 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
   const pick = (code: TargetLang) => {
     if (code === cur) return onClose();
     haptic('select');
+    // Yangi tildan «Orqaga» bosilsa, shu tilga qaytamiz.
+    try { sessionStorage.setItem('safar.prevTarget', cur); } catch { /* e'tiborsiz */ }
     setTargetLang(code);
   };
 

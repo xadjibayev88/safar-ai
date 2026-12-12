@@ -32,9 +32,9 @@ export function Phrases() {
       </div>
 
       {t && (
-        <ul className="ph-list">
+        <ul className="ph-list" key={topic}>
           {t.lines[lang].map(([text, romaji], i) => (
-            <li key={text}>
+            <li key={text} style={{ ['--i' as string]: i }}>
               <button type="button" className="ph-row" onClick={() => speak(text, 0.85)} aria-label={`${text} — tinglash`}>
                 <span className="ph-text">
                   <b lang={targetMeta().locale}>{text}</b>

@@ -1,7 +1,8 @@
 import { currentLang, LANGUAGES, type Lang } from '../i18n';
-import { targetAcc, targetMeta } from '../langs';
+import { TARGETS, setTargetLang, targetAcc, targetLang, targetMeta, type TargetLang } from '../langs';
 import { chooseLanguage } from '../i18n/choose';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { tgBack } from '../engine/tg-app';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
 import { speak } from '../engine/audio';
@@ -74,6 +75,25 @@ export function Onboarding() {
   const [name, setName] = useState('');
 
   const { me } = useAccount();
+  // Til menyusidan yangi tilga o'tilgan bo'lsa — birinchi ekranda oldingi tilga qaytish mumkin (majburiy emas).
+  const prevLang = (() => {
+    try {
+      const p = sessionStorage.getItem('safar.prevTarget');
+      return p && p !== targetLang() && p in TARGETS ? (p as TargetLang) : null;
+    } catch { return null; }
+  })();
+  const backToPrev = () => {
+    if (!prevLang) return;
+    try { sessionStorage.removeItem('safar.prevTarget'); } catch { /* e'tiborsiz */ }
+    setTargetLang(prevLang);
+  };
+  // Telegram'ning o'z «Orqaga» tugmasi ham: 0-qadamda — oldingi tilga, keyingi qadamlarda — bir qadam orqaga.
+  useEffect(() => {
+    if (step > 0) return tgBack(() => setStep((s) => Math.max(0, s - 1)));
+    if (prevLang) return tgBack(backToPrev);
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, prevLang]);
   const [auth, setAuth] = useState<null | 'login' | 'register'>(null);
   const finish = () => {
     const jump = LEVELS.find((l) => l.id === level)?.jump;
@@ -111,6 +131,14 @@ export function Onboarding() {
 
   return (
     <div className="onboard">
+      {step === 0 && prevLang && (
+        <div className="onboard-top">
+          <button type="button" className="icon-btn" onClick={backToPrev} aria-label="Oldingi tilga qaytish">
+            ←
+          </button>
+          <span className="onboard-prev">{TARGETS[prevLang].flag} {TARGETS[prevLang].name}ga qaytish</span>
+        </div>
+      )}
       {step > 0 && (
         <div className="onboard-top">
           <button type="button" className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Orqaga">

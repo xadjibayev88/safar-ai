@@ -1,6 +1,5 @@
 import { ALL_LESSONS } from '../data/course';
 import { targetMeta } from '../langs';
-import { Globe3D } from '../components/Globe3D';
 import { Ic } from '../components/Icons';
 import { Romaji } from '../components/Romaji';
 import { wordRecall } from '../engine/game';
@@ -74,12 +73,17 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   return (
     <div className="page">
       <section className="sf-hero">
-        <div className="sf-hero-text">
-          <h1 className="page-title">So'zlar</h1>
-          <p>{Object.keys(state.words).length} ta so'z yodlandi · {targetMeta().flag} {targetMeta().name}</p>
-        </div>
-        <Globe3D height={200} />
+        <h1 className="page-title">So'zlar</h1>
+        <p>{Object.keys(state.words).length} ta so'z yodlandi · {targetMeta().flag} {targetMeta().name}</p>
       </section>
+      <a className="dict-entry" href="#/dict">
+        <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>{targetMeta().flag}</i></span>
+        <span>
+          <b>Lug'at</b>
+          <small>600 dan ortiq so'z — darajangizdan boshlab, kartochka va ovoz bilan</small>
+        </span>
+        <span aria-hidden="true">›</span>
+      </a>
       <a className="ph-entry" href="#/help">
         <span className="ph-entry-ic" aria-hidden="true"><Ic name="compass" size={20} /></span>
         <span>
