@@ -2,6 +2,11 @@
 // Birinchi 6 bo'lim qo'lda yozilgan (A1), qolganlari course-ext.ts da.
 import { COURSE_EXT } from './course-ext.ts';
 import { DE_COURSE } from './course-de.ts';
+import { DE_COURSE_EXT } from './course-de-ext.ts';
+import { EN_COURSE } from './course-en.ts';
+import { RU_COURSE } from './course-ru.ts';
+import { PL_COURSE } from './course-pl.ts';
+import { JA_COURSE } from './course-ja.ts';
 import { targetLang, type TargetLang } from '../langs';
 // Har bir dars: yangi so'zlar + shu so'zlardan tuzilgan gaplar.
 // `alt` — qabul qilinadigan muqobil tarjimalar.
@@ -588,10 +593,14 @@ const BASE_COURSE: Unit[] = [
 
 const FR_COURSE: Unit[] = [...BASE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...COURSE_EXT];
 
-/** Har til uchun kurs. Tayyor bo'lmagan til hozircha bo'sh — tanlash ekranida «tez kunda» deb ko'rsatiladi. */
+/** Har til uchun kurs (A1–A2: ish, hujjatlar, shifokor, uy-joy, transport, bank, shahar). */
 const COURSES: Partial<Record<TargetLang, Unit[]>> = {
   fr: FR_COURSE,
-  de: DE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })),
+  de: [...DE_COURSE.map((u) => ({ ...u, level: u.level ?? ('A1' as const) })), ...DE_COURSE_EXT],
+  en: EN_COURSE,
+  ru: RU_COURSE,
+  pl: PL_COURSE,
+  ja: JA_COURSE,
 };
 
 /** Joriy til kursi (til almashtirilganda ilova qayta yuklanadi). */

@@ -1,5 +1,6 @@
 import { ALL_LESSONS } from '../data/course';
 import { Ic } from '../components/Icons';
+import { Romaji } from '../components/Romaji';
 import { wordRecall } from '../engine/game';
 import { speak, ttsSupported } from '../engine/audio';
 import { useStore } from '../state/store';
@@ -146,6 +147,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
                   </span>
                   <span className="wr-text">
                     <b>{w.fr}</b>
+                    <Romaji text={w.fr} />
                     <small>{w.uz}</small>
                   </span>
                   <span className={`strength ${r < 0.35 ? 's-weak' : r < 0.7 ? 's-mid' : 's-strong'}`} title={`${Math.round(r * 100)}%`}>

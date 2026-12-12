@@ -2,6 +2,7 @@
 import type { Lesson, Sentence, Unit, Word } from '../data/course';
 import { sample, shuffle } from './random';
 import { normalize, tokenize } from './text';
+import { targetLang } from '../langs';
 
 export type Direction = 'fr2uz' | 'uz2fr';
 
@@ -144,11 +145,11 @@ export function makeSentenceExercise(
  * Ism va juda qisqa so'zlar yashirilmaydi.
  */
 export function clozeOf(fr: string, rand: () => number): { display: string; answer: string } | null {
-  const re = /[A-Za-zÀ-ÖØ-öø-ÿœŒæÆ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿœŒ]+)*/g;
+  const re = /\p{L}+(?:-\p{L}+)*/gu;
   const toks: { w: string; i: number }[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(fr))) toks.push({ w: m[0], i: m.index });
-  const cands = toks.filter((t, k) => t.w.length >= 4 && !(k > 0 && /^[A-ZÀ-Ý]/.test(t.w)));
+  const cands = toks.filter((t, k) => t.w.length >= 4 && !(k > 0 && /^\p{Lu}/u.test(t.w)));
   if (!cands.length) return null;
   // Fe'l shakllari (tuslangan yoki participe) ustun.
   const verbish = cands.filter((t) => /(ais|ait|aient|ions|iez|ons|ez|ent|é|ée|és|ées|ai|as|ira|era|rai|ront|sse|it|is)$/i.test(t.w));
@@ -173,6 +174,8 @@ function sentenceKinds(level: number, tts: boolean, cefr = 'A1'): SKind[] {
   if (r >= 2 && tts) kinds.push('dictation');
   if (r >= 3) kinds.push('cloze', 'type-uz2fr', ...(tts ? (['dictation'] as SKind[]) : []));
   if (r >= 4) kinds.push('type-uz2fr', 'cloze');
+  // Yapon tili: kana terish qiyin — bo'sh joy va diktant o'rniga plitka va tarjima mashqlari.
+  if (targetLang() === 'ja') return kinds.filter((k) => k !== 'cloze' && k !== 'dictation');
   return kinds;
 }
 

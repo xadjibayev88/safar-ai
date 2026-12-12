@@ -621,3 +621,11 @@ html[data-lang='en'] .ph-docs li > svg { color: var(--c-on); }
 .plan-card > *, .plan-card.empty > div { align-self: stretch; }
 .plan-card { align-items: stretch !important; }
 .plan-card.empty { align-items: center !important; }
+
+/* Yapon tili: kana ostidagi lotincha o'qilish (romaji). */
+.romaji { display: block; font-size: 0.72em; font-weight: 500; opacity: 0.62; letter-spacing: 0.01em; line-height: 1.2; margin-top: 2px; }
+.hint-sentence > .romaji { font-size: 0.6em; margin-top: 6px; }
+.token .romaji { font-size: 0.62em; margin-top: 1px; }
+
+/* «Hozirgi darsga» tugmasi: tekis, til rangida (binafsha gradientsiz). */
+html .lmap-down { background: var(--c-main) !important; color: var(--c-on, #fff) !important; box-shadow: none !important; background-image: none !important; }

@@ -18,7 +18,7 @@ o'rganiladi va o'z dizayn va kodimiz bilan qayta quriladi — kod va kontent 100
 
 ## Bosqichlar
 1. **Arxitektura (boshlandi):** maqsad til tanlash (`src/langs`), har til uchun alohida kurs va progress, ovoz (TTS) va
-   maxsus harflar klaviaturasi tilga moslandi. Tayyor: nemis (A1, 6 bo'lim), fransuz (A1–C2).
+   maxsus harflar klaviaturasi tilga moslandi. Tayyor: nemis, ingliz, rus, polyak, yapon (A1–A2, 13 bo'limdan), fransuz (A1–C2).
 2. **AI ustoz har tilda (asosiy qismi tayyor, 2026-12-12):** har so'rov `target` maydonini yuboradi; server (`server/targets.ts`)
    promptlar, rolli o'yinlar (o'sha mamlakat shaharlari, imtihonlar), xotira, xulosa, tarjima va Gemini STT ko'rsatmasini
    shu tilga moslaydi. Rollar va salomlashuvlar `src/data/role-phrases.ts` da (6 til). Brauzer ovozi va mikrofoni maqsad
@@ -26,7 +26,7 @@ o'rganiladi va o'z dizayn va kodimiz bilan qayta quriladi — kod va kontent 100
    Chirp 2 har til uchun mintaqadan ishlaydi (`VIVI_STT_LOCATION_DE/EN/RU/PL/JA`); Gemini TTS 6 tilni o'zi talaffuz qiladi.
    Qoldi: Chirp 2 yoqilsa, yangi tillar mintaqasini Locations API orqali tasdiqlash (`VIVI_STT_VERIFIED`).
 3. **Yangi dizayn va brend:** Safar AI logosi, ranglar, maskot, asosiy ekranlar; investor demo sifati.
-4. **Kurslar:** nemis → ingliz → rus → polyak → yapon. Har biri A1–A2, mavzular: ish suhbati, xavfsizlik, hujjatlar,
+4. **Kurslar (A1–A2 tayyor, 2026-12-12):** 13 mavzu × 2 dars, `src/data/course-build.ts` orqali; yapon kana bilan, ostida avtomatik romaji (`src/engine/romaji.ts`), javob romaji bilan ham qabul qilinadi. Keyingisi: B1 va imtihon modullari. nemis → ingliz → rus → polyak → yapon. Har biri A1–A2, mavzular: ish suhbati, xavfsizlik, hujjatlar,
    shifokor, uy-joy, transport, pul o'tkazmalari. Har bir dars tekshiruvdan o'tadi.
 5. **Migrantlar uchun maxsus:** imtihonga tayyorlov (Goethe A1/B1, IELTS Life Skills, JLPT N5, JFT-Basic), ish suhbati
    simulyatori, «hujjatlar yo'riqnomasi».

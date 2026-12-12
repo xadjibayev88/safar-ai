@@ -276,7 +276,7 @@ describe('qiyin mashqlar', () => {
   });
   it('yuqori darajada cloze va diktant chiqadi', () => {
     const u = { ...COURSE[0], level: 'B2' as const };
-    const exs = buildLesson(u.lessons[3], u, { level: 1, tts: true, rand: rng(5) });
+    const exs = buildLesson(u.lessons[u.lessons.length - 1], u, { level: 1, tts: true, rand: rng(5) });
     const modes = exs.filter((e) => e.kind === 'type').map((e) => (e as { mode?: string }).mode ?? 'translate');
     expect(modes.some((m) => m === 'cloze' || m === 'dictation')).toBe(true);
     expect(exs.length).toBeGreaterThanOrEqual(13);

@@ -1,7 +1,8 @@
 // Matnni solishtirish uchun normallashtirish va javob tekshiruvi.
+import { hasKana, toRomaji } from './romaji';
 
 const APOSTROPHES = /[‘’ʻʼ`´′]/g;
-const PUNCT = /[.,!?;:«»"()… ]|\s[-—–]\s/g;
+const PUNCT = /[.,!?;:«»"()… 。、？！「」]|\s[-—–]\s/g;
 
 export function normalize(s: string): string {
   return s
@@ -65,13 +66,24 @@ export function checkAnswer(input: string, accepted: string[]): CheckResult {
     const tolerance = na.length >= 16 ? 2 : na.length >= 6 ? 1 : 0;
     if (tolerance && levenshtein(nn, na) <= tolerance) return { verdict: 'typo', best: a };
   }
+  // Yapon tili: kana yoki romaji bilan yozilgan javob bir xil qabul qilinadi (bo'sh joylar hisobga olinmaydi).
+  if (accepted.some(hasKana)) {
+    const key = (s: string) => toRomaji(normalize(s)).replace(/[^a-z]/g, '');
+    const ki = key(input);
+    for (const a of accepted) if (ki && key(a) === ki) return { verdict: 'correct', best: a };
+    for (const a of accepted) {
+      const ka = key(a);
+      const tolerance = ka.length >= 16 ? 2 : ka.length >= 6 ? 1 : 0;
+      if (ki && tolerance && levenshtein(ki, ka) <= tolerance) return { verdict: 'typo', best: a };
+    }
+  }
   return { verdict: 'wrong', best };
 }
 
 /** Gapni so'z-plitkalarga ajratadi (tinish belgilarisiz). */
 export function tokenize(s: string): string[] {
   return s
-    .replace(/[.,!?;:«»"…]/g, ' ')
+    .replace(/[.,!?;:«»"…。、？！「」]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
 }

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { Romaji } from '../components/Romaji';
 import { COURSE, type Cefr, type Unit } from '../data/course';
 import { buildPath, isLessonUnlocked, nodeState, spinWheel, type PathNode, type WheelPrize } from '../engine/game';
 import { playSfx, speak } from '../engine/audio';
@@ -80,11 +81,19 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
   }, []);
 
   const order = COURSE.map((u, ui) => ({ u, ui })).reverse();
+  const topLevel = COURSE[COURSE.length - 1]?.level ?? 'A1';
+  const courseDone = COURSE.every((u) => u.lessons.every((l) => state.lessonsDone[l.id]));
   return (
     <div className="learn lmap">
       <div className="course-end">
         <Mascot mood="sleep" size={100} />
-        <p className="muted">Tabriklaymiz! Siz C2 — eng yuqori darajaga yetdingiz.</p>
+        <p className="muted">
+          {courseDone
+            ? topLevel === 'C2'
+              ? 'Tabriklaymiz! Siz C2 — eng yuqori darajaga yetdingiz.'
+              : `Tabriklaymiz! Siz ${topLevel} darajasini tugatdingiz. Keyingi daraja tez orada qo'shiladi.`
+            : `Yo'l oxiri — ${topLevel} darajasi. Keyingi darajalar tez orada qo'shiladi.`}
+        </p>
       </div>
       {order.map(({ u, ui }) => {
         const locked = !isLessonUnlocked(state, u.lessons[0].id);
@@ -485,6 +494,7 @@ function GuideModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
               .map((w) => (
                 <button key={w.fr + w.uz} type="button" className="vocab" onClick={() => speak(w.fr)}>
                   <b>{w.fr}</b>
+                  <Romaji text={w.fr} />
                   <small>{w.uz}</small>
                 </button>
               ))}

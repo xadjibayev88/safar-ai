@@ -9,6 +9,7 @@ import { normalize } from '../engine/text';
 import { shuffle } from '../engine/random';
 import { useStore } from '../state/store';
 import { Mascot } from './Mascot';
+import { Romaji } from './Romaji';
 
 interface ViewProps<E extends Exercise['kind']> {
   ex: Extract<Exercise, { kind: E }>;
@@ -73,6 +74,7 @@ export function HintSentence({ text, speakable = true }: { text: string; speakab
           </span>
         );
       })}
+      <Romaji text={text} />
     </span>
   );
 }
@@ -123,7 +125,7 @@ export function PickView({ ex, locked, onAnswer }: ViewProps<'pick'>) {
         {ex.options.map((w, i) => (
           <button key={w.fr} type="button" className={`pick-card ${sel === w.fr ? 'selected' : ''}`} onClick={() => choose(w)} disabled={locked}>
             <span className="pick-emoji">{w.emoji ?? '🔤'}</span>
-            <span className="pick-fr">{w.fr}</span>
+            <span className="pick-fr">{w.fr}<Romaji text={w.fr} /></span>
             <span className="kbd">{i + 1}</span>
           </button>
         ))}
@@ -186,6 +188,7 @@ export function BuildView({ ex, locked, onAnswer }: ViewProps<'build'> | ViewPro
         {picked.map((i) => (
           <button key={i} type="button" className="token in-answer" onClick={() => remove(i)} disabled={locked}>
             {ex.tokens[i]}
+            <Romaji text={ex.tokens[i]} />
           </button>
         ))}
       </div>
@@ -194,6 +197,7 @@ export function BuildView({ ex, locked, onAnswer }: ViewProps<'build'> | ViewPro
           <span key={i} className="token-slot">
             <button type="button" className={`token ${picked.includes(i) ? 'used' : ''}`} onClick={() => add(i)} disabled={locked || picked.includes(i)}>
               {t}
+              <Romaji text={t} />
             </button>
           </span>
         ))}
@@ -408,6 +412,7 @@ export function MatchView({ ex, locked, onAnswer, onComplete }: ViewProps<'match
               }}
             >
               {w.fr}
+              <Romaji text={w.fr} />
             </button>
           ))}
         </div>

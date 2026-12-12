@@ -28,11 +28,11 @@ export interface TargetMeta {
 
 export const TARGETS: Record<TargetLang, TargetMeta> = {
   de: { code: 'de', name: 'Nemis tili', native: 'Deutsch', flag: '🇩🇪', locale: 'de-DE', where: 'Germaniya, Avstriya, Shveytsariya', chars: ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'], hello: 'Hallo!', ready: true, sample: 'Hallo, danke, tschüss…', welcome: 'Hallo! Willkommen!' },
-  en: { code: 'en', name: 'Ingliz tili', native: 'English', flag: '🇬🇧', locale: 'en-GB', where: 'Buyuk Britaniya va butun dunyo', chars: [], hello: 'Hello!', ready: false, sample: 'Hello, thank you, goodbye…', welcome: 'Hello! Welcome!' },
+  en: { code: 'en', name: 'Ingliz tili', native: 'English', flag: '🇬🇧', locale: 'en-GB', where: 'Buyuk Britaniya va butun dunyo', chars: [], hello: 'Hello!', ready: true, sample: 'Hello, thank you, goodbye…', welcome: 'Hello! Welcome!' },
   fr: { code: 'fr', name: 'Fransuz tili', native: 'Français', flag: '🇫🇷', locale: 'fr-FR', where: 'Fransiya, Belgiya, Kanada', chars: ['é', 'è', 'ê', 'à', 'ç', 'ù', 'â', 'î', 'ô', 'û', 'ë', 'ï', 'œ'], hello: 'Bonjour !', ready: true, sample: 'Bonjour, merci, au revoir…', welcome: 'Salut ! Bienvenue !' },
-  ru: { code: 'ru', name: 'Rus tili', native: 'Русский', flag: '🇷🇺', locale: 'ru-RU', where: 'Rossiya, Qozog\'iston va MDH', chars: [], hello: 'Привет!', ready: false, sample: 'Привет, спасибо, пока…', welcome: 'Привет! Добро пожаловать!' },
-  ja: { code: 'ja', name: 'Yapon tili', native: '日本語', flag: '🇯🇵', locale: 'ja-JP', where: 'Yaponiya (TITP, SSW dasturlari)', chars: [], hello: 'こんにちは', ready: false, sample: 'こんにちは, ありがとう…', welcome: 'こんにちは！ようこそ！' },
-  pl: { code: 'pl', name: 'Polyak tili', native: 'Polski', flag: '🇵🇱', locale: 'pl-PL', where: 'Polsha va Yevropa Ittifoqi', chars: ['ą', 'ć', 'ę', 'ł', 'ń', 'ó', 'ś', 'ź', 'ż'], hello: 'Cześć!', ready: false, sample: 'Cześć, dziękuję, do widzenia…', welcome: 'Cześć! Witaj!' },
+  ru: { code: 'ru', name: 'Rus tili', native: 'Русский', flag: '🇷🇺', locale: 'ru-RU', where: 'Rossiya, Qozog\'iston va MDH', chars: [], hello: 'Привет!', ready: true, sample: 'Привет, спасибо, пока…', welcome: 'Привет! Добро пожаловать!' },
+  ja: { code: 'ja', name: 'Yapon tili', native: '日本語', flag: '🇯🇵', locale: 'ja-JP', where: 'Yaponiya (TITP, SSW dasturlari)', chars: [], hello: 'こんにちは', ready: true, sample: 'こんにちは, ありがとう…', welcome: 'こんにちは！ようこそ！' },
+  pl: { code: 'pl', name: 'Polyak tili', native: 'Polski', flag: '🇵🇱', locale: 'pl-PL', where: 'Polsha va Yevropa Ittifoqi', chars: ['ą', 'ć', 'ę', 'ł', 'ń', 'ó', 'ś', 'ź', 'ż'], hello: 'Cześć!', ready: true, sample: 'Cześć, dziękuję, do widzenia…', welcome: 'Cześć! Witaj!' },
 };
 
 /** «nemis tilini» kabi tushum kelishigi. */
