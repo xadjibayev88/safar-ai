@@ -78,6 +78,25 @@ export function tgBack(cb: () => void): () => void {
 export function canAddHome(): boolean { return !!tg()?.addToHomeScreen && atLeast('8.0'); }
 export function addHome(): void { tg()?.addToHomeScreen?.(); }
 
+// Brauzerda (Telegram'dan tashqarida): «Ilovani o'rnatish» oynasi (PWA).
+type InstallEvent = Event & { prompt: () => Promise<void> };
+let deferredInstall: InstallEvent | null = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e as InstallEvent;
+    window.dispatchEvent(new Event('safar:installable'));
+  });
+}
+export function canInstallPwa(): boolean { return !!deferredInstall; }
+export async function installPwa(): Promise<boolean> {
+  if (!deferredInstall) return false;
+  const e = deferredInstall;
+  deferredInstall = null;
+  await e.prompt();
+  return true;
+}
+
 const TOP_TABS = new Set(['', 'learn', 'practice', 'tutor', 'profile']);
 const OPENABLE = new Set(['learn', 'practice', 'tutor', 'profile', 'help', 'phrases', 'dict', 'super']);
 

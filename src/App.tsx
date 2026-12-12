@@ -2,6 +2,7 @@ import { motionAllowed } from './engine/motion';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
+import { flushSync } from 'react-dom';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
@@ -144,6 +145,8 @@ const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { i
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
+if (typeof document !== 'undefined' && 'startViewTransition' in document) document.documentElement.classList.add('has-vt');
+
 type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -256,10 +259,22 @@ export function App() {
     scrolls.current[tab] = window.scrollY;
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
-    setDir(to >= from ? 'fwd' : 'back');
+    const d = to >= from ? 'fwd' : 'back';
     history.replaceState(null, '', `#/${t}`);
-    setVisited((v) => (v.includes(t) ? v : [...v, t]));
-    setTab(t);
+    const apply = () => {
+      setDir(d);
+      setVisited((v) => (v.includes(t) ? v : [...v, t]));
+      setTab(t);
+    };
+    // Sahifa almashishi: View Transitions — eski sahifa orqaga chekinib xiralashadi, yangisi ustidan suriladi.
+    // Tepa va pastki panellar o'z nomi bilan alohida qoladi, shuning uchun ular qimirlamaydi.
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    const html = document.documentElement;
+    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !html.classList.contains('lite')) {
+      html.dataset.vt = d;
+      const vt = doc.startViewTransition(() => flushSync(apply));
+      void vt.finished.finally(() => { delete html.dataset.vt; });
+    } else apply();
   };
 
   const startRef = useRef<(c: SessionConfig) => void>(() => {});

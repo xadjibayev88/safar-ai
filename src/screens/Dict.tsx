@@ -115,12 +115,13 @@ export function Dict() {
             </span>
           </button>
           <div className="dict-ctrl">
-            <button type="button" className="dict-nav" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
-            <span className="dict-pos">{Math.min(idx, list.length - 1) + 1} / {list.length}</span>
             {ttsSupported() && (
               <button type="button" className="dict-nav dict-say" onClick={() => say(cur.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
             )}
-            <button type="button" className="dict-nav" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+            <span className="dict-pos">{Math.min(idx, list.length - 1) + 1} / {list.length}</span>
+            <span className="dict-ctrl-gap" />
+            <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
+            <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
           </div>
         </section>
       )}
@@ -209,12 +210,21 @@ function WordSheet({ list, index, onIndex, onClose, say, topicName }: {
           <span className="dict-meta-inline"><em>{e.level}</em>{topicName(e.topic)}</span>
           <button type="button" className="ws-close" onClick={onClose} aria-label="Yopish"><Ic name="close" size={20} /></button>
         </div>
-        <button key={`${e.word}-${index}`} type="button" className={`ws-word ${dir > 0 ? 'from-r' : 'from-l'} ${open ? 'is-open' : ''}`} onClick={() => { setOpen((o) => !o); haptic('tap'); }}>
-          {e.emoji && <span className="ws-emoji" aria-hidden="true">{e.emoji}</span>}
-          <b>{e.word}</b>
-          {e.reading && <i>{e.reading}</i>}
-          <span className="ws-tr">{open ? e.uz : "Bosing — tarjimasi"}</span>
-        </button>
+        <div key={`${e.word}-${index}`} className={`ws-enter ${dir > 0 ? 'from-r' : 'from-l'}`}>
+          <button type="button" className={`ws-flip ${open ? 'is-open' : ''}`} onClick={() => { setOpen((o) => !o); haptic('tap'); }} aria-label={open ? e.uz : `${e.word} — tarjimasini ko'rish`}>
+            <span className="ws-face ws-front">
+              {e.emoji && <span className="ws-emoji" aria-hidden="true">{e.emoji}</span>}
+              <b>{e.word}</b>
+              {e.reading && <i>{e.reading}</i>}
+              <small>Bosing — tarjimasi</small>
+            </span>
+            <span className="ws-face ws-back">
+              <small>Tarjimasi</small>
+              <b>{e.uz}</b>
+              <i>{e.word}</i>
+            </span>
+          </button>
+        </div>
         {e.ex && (
           <div className="ws-ex">
             <small>Misol</small>
@@ -226,9 +236,11 @@ function WordSheet({ list, index, onIndex, onClose, say, topicName }: {
           </div>
         )}
         <div className="dict-ctrl">
-          <button type="button" className="dict-nav" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
           <button type="button" className="dict-nav dict-say" onClick={() => say(e.word)} aria-label="Tinglash"><Ic name="speaker" size={20} /></button>
-          <button type="button" className="dict-nav" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
+          <span className="dict-pos">{index + 1} / {list.length}</span>
+          <span className="dict-ctrl-gap" />
+          <button type="button" className="dict-nav dict-big" onClick={() => go(-1)} aria-label="Oldingi so'z">‹</button>
+          <button type="button" className="dict-nav dict-big dict-next" onClick={() => go(1)} aria-label="Keyingi so'z">›</button>
         </div>
       </div>
     </div>,

@@ -733,17 +733,17 @@ html[data-theme='dark'] { background: var(--bg) !important; }
 /* Tepada xira nuqtali naqsh — pastga qarab yo'qoladi */
 html::before {
   content: ''; position: fixed; inset: 0 0 auto 0; height: 340px; z-index: -1; pointer-events: none;
-  background-image: linear-gradient(to bottom, transparent 0%, var(--bg) 100%), radial-gradient(color-mix(in srgb, var(--c-main) 30%, transparent) 1.3px, transparent 1.6px);
+  background-image: linear-gradient(to bottom, transparent 0%, var(--bg) 100%), radial-gradient(color-mix(in srgb, var(--c-alt) 42%, transparent) 1.3px, transparent 1.6px);
   background-size: 100% 100%, 20px 20px;
   transform: translateZ(0); contain: strict;
 }
 /* Kichik samolyot silueti (mask emas — oddiy rasm: telefonda har kadr qayta chizilmaydi) */
-:root, html[data-lang='de'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232F7BE5' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
-html[data-lang='fr'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E0525E' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
-html[data-lang='ja'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E46F35' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
-html[data-lang='en'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232E9D6B' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
-html[data-lang='ru'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231C98AE' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
-html[data-lang='pl'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23D2486A' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+:root, html[data-lang='de'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F2A93B' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+html[data-lang='fr'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232F7BE5' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+html[data-lang='ja'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232A9D8F' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+html[data-lang='en'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F08A5D' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+html[data-lang='ru'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F2A93B' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
+html[data-lang='pl'] { --sf-plane: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232A9D8F' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E"); }
 html::after {
   content: ''; position: fixed; top: 92px; left: -40px; width: 26px; height: 26px; z-index: -1; pointer-events: none;
   background: var(--sf-plane) center/contain no-repeat; opacity: .5;
@@ -1000,3 +1000,98 @@ button.page-back:active { transform: scale(.96); }
 .dict-row { grid-template-columns: 36px 1fr auto auto; }
 .dict-row-ex { font-style: normal; color: var(--c-main); font-weight: 800; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .ws-panel, .ws-scrim, .ws-word { animation: none !important; } }
+
+
+/* ===================== Egasi 2026-12-12 (kech): fon urg'usi, shisha panellar, View Transitions ===================== */
+/* Fondagi nuqtalar va samolyot — til rangiga mos ikkinchi (qarama-qarshi) rang */
+:root, html[data-lang='de'] { --c-alt: #F2A93B; }
+html[data-lang='fr'] { --c-alt: #2F7BE5; }
+html[data-lang='ja'] { --c-alt: #2A9D8F; }
+html[data-lang='en'] { --c-alt: #F08A5D; }
+html[data-lang='ru'] { --c-alt: #F2A93B; }
+html[data-lang='pl'] { --c-alt: #2A9D8F; }
+html::after { opacity: .75; }
+
+/* Tiniq «liquid glass» panellar: tepa va pastki menyu */
+.main > .topbar, .topbar {
+  background: color-mix(in srgb, var(--surface) 58%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important; backdrop-filter: blur(22px) saturate(180%) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.35) !important;
+}
+.bottombar {
+  background: color-mix(in srgb, var(--surface) 58%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important; backdrop-filter: blur(22px) saturate(180%) !important;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+html[data-theme='dark'] .topbar, html[data-theme='dark'] .bottombar { box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important; }
+
+/* Panellar sahifa o'tishida joyida qoladi */
+.topbar { view-transition-name: sf-top; }
+.bottombar { view-transition-name: sf-tabs; }
+::view-transition-group(sf-top), ::view-transition-group(sf-tabs),
+::view-transition-old(sf-top), ::view-transition-new(sf-top),
+::view-transition-old(sf-tabs), ::view-transition-new(sf-tabs) { animation: none; }
+::view-transition-new(sf-top), ::view-transition-new(sf-tabs) { opacity: 1; }
+::view-transition-old(sf-top), ::view-transition-old(sf-tabs) { display: none; }
+
+/* Sahifa: eski sahifa orqaga chekinadi (kichrayib, qorayib), yangisi yon tomondan ustiga suriladi */
+html.has-vt .tab-pane:not([hidden]) { animation: none !important; }
+::view-transition-old(root) { animation: vt-recede .46s cubic-bezier(.32,.72,0,1) both; }
+::view-transition-new(root) { animation: vt-arrive .46s cubic-bezier(.32,.72,0,1) both; }
+html[data-vt='back']::view-transition-old(root) { animation-name: vt-recede-back; }
+html[data-vt='back']::view-transition-new(root) { animation-name: vt-arrive-back; }
+::view-transition-image-pair(root) { isolation: auto; }
+@keyframes vt-recede { to { transform: translate3d(-22%, 0, 0) scale(.92); opacity: 0; filter: brightness(.85); } }
+@keyframes vt-arrive { from { transform: translate3d(100%, 0, 0); box-shadow: -20px 0 40px rgba(0,0,0,.18); } to { box-shadow: none; } }
+@keyframes vt-recede-back { to { transform: translate3d(22%, 0, 0) scale(.92); opacity: 0; filter: brightness(.85); } }
+@keyframes vt-arrive-back { from { transform: translate3d(-100%, 0, 0); box-shadow: 20px 0 40px rgba(0,0,0,.18); } to { box-shadow: none; } }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* Ko'rinish sozlamasi: kunduzgi rejimda ham bir qatorda */
+.theme-setting { flex-wrap: nowrap !important; align-items: center; gap: 10px; }
+.theme-setting > span { min-width: 0; }
+.theme-setting .seg, .theme-seg { flex: none; }
+.theme-setting .seg button, .theme-seg button { padding: 7px 10px !important; white-space: nowrap; }
+
+/* Lug'at: tugmalar o'ng barmoq tomonida, pastda */
+.dict-ctrl { justify-content: flex-start; gap: 10px; }
+.dict-ctrl-gap { flex: 1; }
+.dict-pos { min-width: 0; text-align: left; }
+.dict-big { width: 58px; height: 58px; font-size: 30px; }
+.dict-next { background: var(--c-main); border-color: var(--c-main); color: var(--c-on); }
+
+/* So'z oynasi: 3D ag'dariladigan karta */
+.ws-enter.from-r { animation: dict-in-r .42s cubic-bezier(.2,.8,.2,1) both; }
+.ws-enter.from-l { animation: dict-in-l .42s cubic-bezier(.2,.8,.2,1) both; }
+.ws-flip { position: relative; display: block; width: 100%; height: 210px; margin: 12px 0; padding: 0; border: none; background: none; perspective: 1100px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ws-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px;
+  border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transition: transform .7s cubic-bezier(.3,1.35,.4,1);
+}
+.ws-front { background: var(--bg); border: 1px solid var(--line); color: var(--text); }
+.ws-back { background: var(--c-main); color: var(--c-on); transform: rotateY(180deg) scale(.96); }
+.ws-flip.is-open .ws-front { transform: rotateY(-180deg) scale(.96); }
+.ws-flip.is-open .ws-back { transform: rotateY(0) scale(1); }
+.ws-face b { font-size: 32px; font-weight: 800; text-align: center; line-height: 1.15; }
+.ws-face i { font-style: normal; opacity: .75; }
+.ws-face small { font-size: 13px; opacity: .7; }
+.ws-flip:active .ws-face { filter: brightness(.97); }
+@media (prefers-reduced-motion: reduce) { .ws-face { transition: none; } .ws-enter { animation: none !important; } }
+
+/* Tepa panel hech qachon o'lchamini va joyini o'zgartirmaydi (aylantirganda ham, sahifa almashganda ham).
+   Telefonda: ekran tepasiga mahkamlangan to'liq kenglikdagi shisha panel; kontent uning ostidan boshlanadi. */
+@media (max-width: 899.98px) {
+  .main { padding-top: calc(var(--tg-top, 0px) + env(safe-area-inset-top) + 66px) !important; }
+  .main > .topbar, .main > .topbar.compact {
+    position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 30;
+    width: 100% !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important;
+    transform: none !important; transition: none !important;
+    padding: calc(10px + var(--tg-top, 0px) + env(safe-area-inset-top)) 16px 10px !important;
+  }
+  .main > .topbar .stat, .main > .topbar.compact .stat { padding-top: 6px !important; padding-bottom: 6px !important; }
+}

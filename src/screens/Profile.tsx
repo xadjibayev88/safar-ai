@@ -1,6 +1,6 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
-import { addHome, canAddHome, shareApp } from '../engine/tg-app';
+import { addHome, canAddHome, shareApp, canInstallPwa, installPwa } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
@@ -191,17 +191,30 @@ function LanguageSetting() {
 
 /** Faqat Telegram ichida: do'stga ulashish va bosh ekranga qo'shish. */
 function TelegramExtras() {
-  if (!inTelegram()) return null;
+  const [pwa, setPwa] = useState(canInstallPwa());
+  useEffect(() => {
+    const on = () => setPwa(canInstallPwa());
+    window.addEventListener('safar:installable', on);
+    return () => window.removeEventListener('safar:installable', on);
+  }, []);
+  const tgApp = inTelegram();
+  if (!tgApp && !pwa) return null;
+  const home = () => {
+    if (tgApp) {
+      if (canAddHome()) addHome();
+      else window.alert("Bosh ekranga qo'shish Telegram'ning yangi versiyasida ishlaydi. Telegram'ni yangilab, qayta urinib ko'ring.");
+    } else void installPwa().then(() => setPwa(false));
+  };
   return (
     <div className="tg-extras">
-      <button type="button" className="btn btn-ghost btn-lg" onClick={() => shareApp('')}>
-        <Ic name="heart" size={18} /> Do'stga ulashish
-      </button>
-      {canAddHome() && (
-        <button type="button" className="btn btn-ghost btn-lg" onClick={addHome}>
-          <Ic name="compass" size={18} /> Bosh ekranga qo'shish
+      {tgApp && (
+        <button type="button" className="btn btn-ghost btn-lg" onClick={() => shareApp('')}>
+          <Ic name="heart" size={18} /> Do'stga ulashish
         </button>
       )}
+      <button type="button" className="btn btn-ghost btn-lg" onClick={home}>
+        <Ic name="compass" size={18} /> Ilovani bosh ekranga qo'shish
+      </button>
     </div>
   );
 }
