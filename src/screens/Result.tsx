@@ -1,11 +1,10 @@
-import { currentLang } from '../i18n';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { Ic } from '../components/Icons';
 import { CoinIcon } from '../components/TopBarIcons';
 import { FishIcon } from '../components/TopBarIcons';
 import { ACHIEVEMENTS, type Reward } from '../engine/game';
-import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
+import { WeekStrip } from '../components/WeekStrip';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
 import { Burst3D } from '../components/Burst3D';
@@ -142,32 +141,5 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
 }
 
 /** Hafta kunlari qisqa nomi: o'zbekcha — o'zimizniki, boshqa tillar — brauzer Intl (dushanbadan). */
-function weekdayLabels(): string[] {
-  const lang = currentLang();
-  if (lang === 'uz') return WEEKDAYS_SHORT;
-  const f = new Intl.DateTimeFormat(lang, { weekday: 'short' });
-  // 2024-01-01 — dushanba
-  return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i)).replace(/\.$/, '').slice(0, 3));
-}
 
-export function WeekStrip() {
-  const { state } = useStore();
-  const today = dayKey();
-  const dow = (parseDay(today).getDay() + 6) % 7;
-  const monday = addDays(today, -dow);
-  return (
-    <div className="week-strip">
-      {weekdayLabels().map((d, i) => {
-        const k = addDays(monday, i);
-        const active = (state.xpByDay[k] ?? 0) > 0;
-        const frozen = state.frozenDays.includes(k);
-        return (
-          <div key={d} className={`wd ${k === today ? 'today' : ''}`}>
-            <span>{d}</span>
-            <div className={`wd-dot ${active ? 'on' : frozen ? 'frozen' : ''}`}>{active ? '☀' : frozen ? '⛱' : ''}</div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+export { WeekStrip };

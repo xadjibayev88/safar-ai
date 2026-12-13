@@ -17,5 +17,5 @@ export default defineConfig({
     },
   ],
   server: { proxy: { '/api': 'http://localhost:8787' } },
-  test: { environment: 'node' },
+  test: { environment: 'node', setupFiles: ['./src/test-setup.ts'] },
 } as any);

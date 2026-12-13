@@ -3,6 +3,7 @@
 // Bitta umumiy WebGL renderer barcha maskotlarni chizadi va har birini o'z <canvas> (2D) iga ko'chiradi —
 // shu sabab ekranda nechta maskot bo'lsa ham bitta WebGL konteksti ishlatiladi.
 import * as THREE from 'three';
+import { planePause } from './pause';
 
 export type PlaneMood = 'happy' | 'sad' | 'cheer' | 'think' | 'sleep';
 
@@ -319,15 +320,11 @@ let bufPx = 0;
 let lastDraw = 0;
 const FRAME_MS = 1000 / 30; // maskot fon harakati — 30 kadr/s yetarli, protsessor ikki barobar kam band bo'ladi
 
-let pausedUntil = 0;
-/** Sahifa almashayotganda maskot bir zumga to'xtaydi — o'tish kadrlari telefon uchun bo'sh qoladi. */
-export function pausePlanes(ms: number): void {
-  pausedUntil = performance.now() + ms;
-}
+export { pausePlanes } from './pause';
 
 function loop(now: number) {
   raf = 0;
-  if (now < pausedUntil) {
+  if (now < planePause.until) {
     raf = requestAnimationFrame(loop);
     return;
   }

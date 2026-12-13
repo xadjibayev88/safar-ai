@@ -1,5 +1,8 @@
 // Safar AI maskoti — Samolyotcha (3D, ./plane3d). Eski Ustoz (mushukcha) SVG chizmasi ovozli suhbat «cue» rejimi uchun qoldi.
-import { Plane3D } from './plane3d/Plane3D';
+import { lazy, Suspense } from 'react';
+
+// 3D dvigatel (three.js) faqat maskot ekranda chiqqanda yuklanadi.
+const Plane3D = lazy(() => import('./plane3d/Plane3D').then((m) => ({ default: m.Plane3D })));
 import type { CSSProperties } from 'react';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../shared/vivi-cue';
 
@@ -109,7 +112,12 @@ function SpeakingMouth({ level }: { level: number }) {
 export function Mascot(props: { mood?: Mood; size?: number; className?: string; cue?: unknown; level?: number }) {
   // Ovozli suhbatdagi cue'lar ham 3D samolyotga: kayfiyat cue yuzidan olinadi.
   const mood: Mood = props.cue !== undefined ? moodForCue(props.cue) : props.mood ?? 'happy';
-  return <Plane3D mood={mood} size={props.size ?? 120} level={props.level ?? 0} className={props.className ?? ''} />;
+  const size = props.size ?? 120;
+  return (
+    <Suspense fallback={<span className={`plane3d ${props.className ?? ''}`} style={{ display: 'inline-block', width: size, height: size }} aria-hidden="true" />}>
+      <Plane3D mood={mood} size={size} level={props.level ?? 0} className={props.className ?? ''} />
+    </Suspense>
+  );
 }
 
 function moodForCue(cue: unknown): Mood {

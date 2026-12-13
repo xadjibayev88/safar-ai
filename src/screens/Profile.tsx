@@ -13,7 +13,7 @@ import { Folder } from '../components/Folder';
 import { useEffect, useState } from 'react';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
-import { WeekStrip } from './Result';
+import { WeekStrip } from '../components/WeekStrip';
 import { AccountCard } from '../components/AccountCard';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { FlipStat } from '../components/fx2/FlipStat';

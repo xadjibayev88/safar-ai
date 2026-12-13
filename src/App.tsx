@@ -2,7 +2,7 @@ import { motionAllowed } from './engine/motion';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { pausePlanes } from './components/plane3d/engine';
+import { pausePlanes } from './components/plane3d/pause';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
@@ -20,7 +20,7 @@ const Helper = lazy(() => import('./screens/Helper').then((m) => ({ default: m.H
 const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 import { targetChosen, targetMeta } from './langs';
 import type { SessionConfig } from './screens/Session';
-import { WeekStrip } from './screens/Result';
+import { WeekStrip } from './components/WeekStrip';
 import { Mascot } from './components/Mascot';
 import { TabIcon } from './components/TabIcons';
 import { RewardedButton } from './components/RewardedButton';
@@ -28,7 +28,6 @@ import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
 import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
-import { pageFxSoon } from './engine/scroll-fx';
 // Og'ir sahifalar alohida yuklanadi (birinchi ochilish tezroq), bo'sh paytda oldindan olib qo'yiladi.
 const loaders = {
   Tutor: () => import('./screens/Tutor').then((m) => ({ default: m.Tutor })),
@@ -247,7 +246,19 @@ export function App() {
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
   // GSAP ScrollTrigger + Lenis: har sahifa ochilganda kartalar navbat bilan chiqadi, sarlavha parallaksi va h.k.
-  useEffect(() => pageFxSoon(), [tab]);
+  // Aylantirish effektlari (gsap + lenis) faqat sichqonchali qurilmada va kerak bo'lganda yuklanadi — telefonda umuman yuklanmaydi.
+  useEffect(() => {
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
+    let off: (() => void) | undefined;
+    let dead = false;
+    void import('./engine/scroll-fx').then((m) => {
+      if (!dead) off = m.pageFxSoon();
+    });
+    return () => {
+      dead = true;
+      off?.();
+    };
+  }, [tab]);
   const go = (t: Tab) => {
     if (t === tab) {
       // Darslar xaritasi pastdan tepaga — qayta bosilganda tepaga emas, joriy darsga qaytamiz.
