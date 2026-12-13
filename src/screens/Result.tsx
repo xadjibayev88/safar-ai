@@ -1,5 +1,6 @@
 import { currentLang } from '../i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { Ic } from '../components/Icons';
 import { CoinIcon } from '../components/TopBarIcons';
 import { FishIcon } from '../components/TopBarIcons';
@@ -45,10 +46,27 @@ export function Result({ reward, config, onDone }: { reward: Reward; config: Ses
     return () => window.removeEventListener('keydown', h);
   });
 
+  // Bitta yaxlit harakat (choreograph): sarlavha → izoh → kartalar navbat bilan → bonuslar. Faqat transform/opacity.
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!root.current) return;
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.timeline({ defaults: { ease: 'expo.out', duration: 0.7 } })
+          .from('.result-hero h1', { y: 18, autoAlpha: 0 }, 0.15)
+          .from('.result-hero p', { y: 12, autoAlpha: 0 }, 0.27)
+          .from('.rcard', { y: 24, scale: 0.94, autoAlpha: 0, stagger: 0.08 }, 0.38)
+          .from('.bonus-list li', { x: -12, autoAlpha: 0, stagger: 0.06, duration: 0.5 }, 0.62);
+      });
+    }, root);
+    return () => ctx.revert();
+  }, [step]);
+
   const title = config.kind === 'lesson' ? 'Dars tugadi!' : config.kind === 'review' ? "Bo'lim takrorlandi!" : 'Mashq tugadi!';
 
   return (
-    <div className="result">
+    <div className="result" ref={root}>
       {step === 'summary' && (
         <>
           <div className="result-hero">

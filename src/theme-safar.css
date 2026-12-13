@@ -1315,3 +1315,22 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .lvm-go { width: 100%; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvm-shape, .lvm-track span.cur::before { animation: none; } }
 html .btn.btn-text.danger { color: #D93B3B !important; }
+
+/* ===================== Impeccable «craft floor» (egasi 2026-12-13: skill'lar bo'yicha sayqal) =====================
+   Gradient matn o'rniga qalin bir rang; yon chiziqli kartalar o'rniga to'liq chegara; tizim yuzalari (tanlash,
+   kursor, fokus halqasi, raqamlar) brend rangida. */
+.logo, .brand, .result-hero h1, .about-hero h1, .ga-head h1 span, .kinetic .kt-last, .pf-week-head b,
+.wheel-sheet h3, .authx-inner h1, .voila-burst b, .box-prize-text, .lock-screen .pin-box.filled b {
+  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  color: var(--c-main) !important; -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme='dark'] :is(.result-hero h1, .about-hero h1, .authx-inner h1, .pf-week-head b) { color: #B9C2FF !important; }
+.dict-row.on { box-shadow: none !important; border: 1.5px solid var(--c-main) !important; background: color-mix(in srgb, var(--c-main) 6%, var(--surface)) !important; }
+.guide-card { border-left: 0 !important; border: 1.5px solid color-mix(in srgb, var(--unit, var(--c-main)) 35%, transparent) !important; }
+::selection { background: color-mix(in srgb, #8B5CF6 28%, transparent); color: inherit; }
+input, textarea { caret-color: #5A63F0; }
+:where(button, a, [role='button'], input, select, textarea, [tabindex]):focus-visible {
+  outline: 2.5px solid #5A63F0; outline-offset: 2px; border-radius: inherit;
+}
+:where(.rcard-v, .pf-stat b, .lvm b, .dict-pos, .hp-num, .streak-num, .xp, .coins) { font-variant-numeric: tabular-nums; }
+html { scrollbar-color: color-mix(in srgb, #5A63F0 35%, transparent) transparent; }
