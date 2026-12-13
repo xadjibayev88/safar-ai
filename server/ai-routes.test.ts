@@ -672,8 +672,8 @@ describe('AI route consent/quota middleware', () => {
     expect(privacy).toContain('server AI va STT o‘chiq');
     expect(privacy).toContain('server TTS inson tomonidan tekshirilmagan va runtime’da faqat matn rejimida');
     expect(privacy).toContain('Matnli tutor javobidagi fransuzcha qismlarni avtomatik o‘qish sozlamasi yangi profil uchun sukut bo‘yicha yoqilgan');
-    expect(privacy).toContain('Vivi AI uchun brauzer/qurilma SpeechSynthesis (telefon ovozi) ishlatilmaydi');
-    expect(privacy).toContain('server TTS orqali Vivi AI ovozida ovozlashtiriladi');
+    expect(privacy).toContain('Safar AI uchun brauzer/qurilma SpeechSynthesis (telefon ovozi) ishlatilmaydi');
+    expect(privacy).toContain('server TTS orqali Safar AI ovozida ovozlashtiriladi');
     expect(privacy).toContain('Server TTS o‘chiq, sozlanmagan yoki xatoga uchraganida, server oqimida brauzer SpeechSynthesis’ga yashirin fallback qilinmaydi');
     expect(privacy).toContain('Live ham o‘chiq');
     for (const legacy of ['GEMINI_API_KEY', 'FALLBACK_LLM', 'azureTts(', 'elevenLabsTts(', 'auth_tokens']) {

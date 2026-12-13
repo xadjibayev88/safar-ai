@@ -333,7 +333,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
     json(res, 200, { ok: true });
   },
 
-  // Reklama (rewarded video) oxirigacha ko'rilgach: Vivi bilan qo'shimcha daqiqalar.
+  // Reklama (rewarded video) oxirigacha ko'rilgach: AI ustoz bilan qo'shimcha daqiqalar.
   'POST /api/reward/vivi': async (req, res) => {
     if (!originOk(req)) return json(res, 403, { message: 'Ruxsat etilmagan manba' });
     const limited = take('reward', clientIp(req));
@@ -441,7 +441,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       ai,
       model: ai ? AI_RUNTIME_CONFIG.model : null,
       exhausted: [],
-      // Names only (never values) of what keeps Vivi AI closed, for hosts without log access.
+      // Names only (never values) of what keeps Safar AI closed, for hosts without log access.
       ...(ai ? {} : { aiProblems: [
         ...AI_CONFIG_PROBLEMS,
         ...(isAiQuotaStorageReady() ? [] : ['VIVI_AI_QUOTA_STORE_SHARED_DURABLE_VERIFIED (yoki baza)']),
@@ -889,7 +889,7 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
-// Vivi AI (suhbat, ovoz, tarjima chiplari, xotira) va Gemini Live — faqat Super obunachilar va adminlar uchun.
+// Safar AI (suhbat, ovoz, tarjima chiplari, xotira) va Gemini Live — faqat Super obunachilar va adminlar uchun.
 // AI_SUPER_ONLY=0 bilan o'chirish mumkin. Darslar AI ishlatmaydi — ular bepul qoladi.
 const SUPER_ONLY_ROUTES = new Set([
   'POST /api/tutor', 'POST /api/tutor/feedback', 'POST /api/tutor/memory', 'POST /api/stt', 'POST /api/tts', 'POST /api/translate', 'POST /api/live/token',
@@ -904,7 +904,7 @@ const server = createServer((req, res) => {
   const path = (req.url ?? '/').split('?')[0];
   const routeKey = `${req.method} ${path}`;
   if (SUPER_ONLY_ROUTES.has(routeKey) && superOnly() && !superAllowed(req)) {
-    return json(res, 402, { code: 'super_required', message: 'Vivi AI faqat Super obunachilar uchun. Super oling 💎' });
+    return json(res, 402, { code: 'super_required', message: "Safar AI yordamchisi tez orada ishga tushadi. Hozircha darslar, lug'at va internetsiz bo'limlardan foydalaning." });
   }
   // Gemini Live: o'z darvozasi bor (rejim/rozilik/limit); shartlar bajarilmasa — token berilmaydi.
   if (routeKey === 'POST /api/live/token') {

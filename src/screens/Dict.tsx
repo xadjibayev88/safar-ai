@@ -2,7 +2,7 @@
 // Foydalanuvchi darajasidan boshlanadi; tepada ag'dariladigan 3D karta, pastda qidiruv va ro'yxat.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DICT_LEVELS, TOPICS, dictFor, orderByLevel, searchDict, startLevel, type DictEntry, type DictLevel } from '../data/dict';
+import { DICT_LEVELS, TOPICS, dictFor, exampleFor, orderByLevel, searchDict, startLevel, type DictEntry, type DictLevel } from '../data/dict';
 import { COURSE } from '../data/course';
 import { JOB_FIELDS } from '../data/jobs-vocab';
 import { loadPlan } from '../engine/plan';
@@ -27,7 +27,7 @@ function buildList(): DictEntry[] {
         const k = w.fr.toLowerCase();
         if (!w.fr || !w.uz || seen.has(k)) continue;
         seen.add(k);
-        extra.push({ uz: w.uz, word: w.fr, emoji: w.emoji ?? '', level, topic: 'kurs' });
+        extra.push({ uz: w.uz, word: w.fr, emoji: w.emoji ?? '', level, topic: 'kurs', ex: exampleFor(w.uz, lang) });
       }
   }
   for (const f of JOB_FIELDS) {
@@ -35,7 +35,7 @@ function buildList(): DictEntry[] {
       const k = word.toLowerCase();
       if (seen.has(k)) return;
       seen.add(k);
-      extra.push({ uz: f.uz[i], word, reading, emoji: '', level: 'A2', topic: `job-${f.id}` });
+      extra.push({ uz: f.uz[i], word, reading, emoji: '', level: 'A2', topic: `job-${f.id}`, ex: exampleFor(f.uz[i], lang) });
     });
   }
   return [...base, ...extra];
