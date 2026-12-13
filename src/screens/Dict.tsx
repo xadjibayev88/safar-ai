@@ -68,7 +68,10 @@ export function Dict() {
     haptic('tap');
     setDir(d);
     setFlip(false);
-    setIdx((i) => (i + d + list.length) % list.length);
+    const n = (Math.min(idx, list.length - 1) + d + list.length) % list.length;
+    setIdx(n);
+    // Keyingi so'zga o'tganda uni avtomatik o'qib beradi (bosish — foydalanuvchi harakati, brauzer ruxsat beradi).
+    if (ttsSupported()) speak(list[n].word, state.settings.ttsRate);
   };
   const touch = useRef<number | null>(null);
   const [sheet, setSheet] = useState<number | null>(null);
@@ -199,7 +202,7 @@ function WordSheet({ list, index, onIndex, onClose, say, topicName }: {
     return () => { html.style.overflow = prev; removeEventListener('keydown', k); };
   }, [onClose]);
   useEffect(() => { say(e.word); }, [e.word]); // eslint-disable-line react-hooks/exhaustive-deps
-  const go = (d: 1 | -1) => { haptic('tap'); setDir(d); setOpen(false); onIndex((index + d + list.length) % list.length); };
+  const go = (d: 1 | -1) => { haptic('tap'); setDir(d); setOpen(false); const n = (index + d + list.length) % list.length; onIndex(n); say(list[n].word); };
   return createPortal(
     <div className="ws-scrim" onClick={onClose}>
       <div className="ws-panel" role="dialog" aria-modal="true" aria-label={e.word} onClick={(ev) => ev.stopPropagation()}
