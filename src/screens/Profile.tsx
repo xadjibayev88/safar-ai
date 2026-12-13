@@ -1,4 +1,5 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
+import { ReviewForm } from '../components/SocialProof';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { addHome, canAddHome, shareApp, canInstallPwa, installPwa } from '../engine/tg-app';
@@ -133,6 +134,10 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <ThemeSetting />
       </div>
       <TelegramExtras />
+      <h2 className="section-title">Fikringiz</h2>
+      <div className="panel rv-profile">
+        <ReviewForm />
+      </div>
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
