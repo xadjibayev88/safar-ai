@@ -1314,3 +1314,4 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .lvm-chips b { color: #fff; }
 .lvm-go { width: 100%; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .lvm-shape, .lvm-track span.cur::before { animation: none; } }
+html .btn.btn-text.danger { color: #D93B3B !important; }
