@@ -13,5 +13,6 @@ sifat birinchi, shoshilinch emas.
   darslar — parvoz xaritasi. Hamma narsa kreativ bo'lishi kerak.
 - Raqobatchilarning (Duolingo, Ewa, Praktika…) kodi, rasmi va dars matnlari ko'chirilmaydi — faqat g'oyalar o'rganiladi.
 - Kurs ma'lumotida maqsad tildagi matn `fr` maydonida saqlanadi (barcha tillar uchun bir xil sxema).
-- Til qo'shish: `src/langs/index.ts` (meta, `ready`), `src/data/course-<kod>.ts`, `src/data/course.ts` dagi COURSES.
+- Til qo'shish: `src/langs/index.ts` (meta, `ready`), `src/data/course-<kod>.ts`, `src/data/course-load.ts` dagi LOADERS.
+- **Tezlik (egasi 2026-12-14: «eng tez ilova»)**: faqat joriy til kursi yuklanadi (`main.tsx` → `loadCourse` → `boot.tsx`); three.js (maskot) va gsap/lenis asosiy paketga kirmaydi (lazy); maskot «nafas olib» harakatlanadi (4 s harakat, keyin 9 s tinch / 2.5 s harakat) — doimiy rAF yo'q; server statik fayllarni brotli/gzip bilan yuboradi (`server/compress.ts`). Yangi og'ir kutubxona faqat `import()` bilan.
 - Reja: `docs/SAFAR-PLAN.md`.

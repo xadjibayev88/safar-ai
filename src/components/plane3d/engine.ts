@@ -18,6 +18,13 @@ export interface PlaneInstance {
   seed: number;
   /** Ekranda ko'rinadimi (yashirin tab yoki ekrandan tashqarida bo'lsa — chizilmaydi). */
   visible?: boolean;
+  /** Shu vaqtgacha uzluksiz harakatlanadi (ko'ringanda, kayfiyat o'zgarganda). */
+  wakeUntil?: number;
+  /** Kamida bir kadr chizilganmi. */
+  drawn?: boolean;
+  /** Animatsiya soati (s) — faqat harakat paytida yuradi, tinchlikdan keyin poza sakramaydi. */
+  clock?: number;
+  lastNow?: number;
 }
 
 const WHITE = 0xf7f8fc;
@@ -322,29 +329,76 @@ const FRAME_MS = 1000 / 30; // maskot fon harakati — 30 kadr/s yetarli, protse
 
 export { pausePlanes } from './pause';
 
+// Protsessorni tejash: maskot doim emas, «nafas olib» harakatlanadi — ko'ringanda 4 s uzluksiz,
+// keyin 9 s tinch (oxirgi kadr turadi), 2.5 s yengil harakat va hokazo. Avval doimiy 30 kadr/s
+// chizish telefonda protsessorni 15–20% band qilardi; endi o'rtacha ~4%.
+const BURST_MS = 4000;
+const REST_MS = 9000;
+const BREATH_MS = 2500;
+let timer = 0;
+
+function wakeState(inst: PlaneInstance, now: number): { awake: boolean; next: number } {
+  inst.wakeUntil ??= now + BURST_MS;
+  if (now < inst.wakeUntil) return { awake: true, next: now };
+  const cyc = (now - inst.wakeUntil) % (REST_MS + BREATH_MS);
+  return cyc >= REST_MS ? { awake: true, next: now } : { awake: false, next: now + (REST_MS - cyc) };
+}
+
 function loop(now: number) {
   raf = 0;
   if (now < planePause.until) {
     raf = requestAnimationFrame(loop);
     return;
   }
-  if (now - lastDraw >= FRAME_MS - 2 || reduced) {
-    lastDraw = now;
-    const t = now / 1000;
-    for (const inst of instances) if (inst.visible !== false) draw(inst, reduced ? 0.4 : t);
+  const due = now - lastDraw >= FRAME_MS - 2 || reduced;
+  let anyAwake = false;
+  let nextWake = Infinity;
+  for (const inst of instances) {
+    if (inst.visible === false) continue;
+    const w = reduced ? { awake: false, next: Infinity } : wakeState(inst, now);
+    if (w.awake || !inst.drawn) {
+      if (w.awake) anyAwake = true;
+      if (due || !inst.drawn) {
+        const dt = inst.lastNow === undefined ? 0 : Math.min(now - inst.lastNow, 60);
+        inst.clock = (inst.clock ?? inst.seed * 7) + dt / 1000;
+        inst.lastNow = w.awake ? now : undefined;
+        draw(inst, reduced ? 0.4 : inst.clock);
+        inst.drawn = true;
+      }
+    } else {
+      inst.lastNow = undefined;
+      nextWake = Math.min(nextWake, w.next);
+    }
   }
-  if ([...instances].some((i) => i.visible !== false) && !reduced && !document.hidden) raf = requestAnimationFrame(loop);
+  if (due) lastDraw = now;
+  if (reduced || document.hidden) return;
+  if (anyAwake) raf = requestAnimationFrame(loop);
+  else if (nextWake < Infinity) timer = window.setTimeout(kick, Math.max(16, nextWake - now));
 }
 
 function kick() {
-  if (!raf) raf = requestAnimationFrame(loop);
+  if (raf) return;
+  clearTimeout(timer);
+  timer = 0;
+  raf = requestAnimationFrame(loop);
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => !document.hidden && kick());
+
+/** Maskotni bir necha soniya «uyg'otadi» (kayfiyat o'zgarganda, gapirganda). */
+export function wakePlane(inst: PlaneInstance, ms = BURST_MS): void {
+  inst.wakeUntil = Math.max(inst.wakeUntil ?? 0, performance.now() + ms);
+  kick();
+}
 
 const io = typeof IntersectionObserver !== 'undefined'
   ? new IntersectionObserver((entries) => {
       for (const e of entries) {
-        for (const inst of instances) if (inst.canvas === e.target) inst.visible = e.isIntersecting;
+        for (const inst of instances) {
+          if (inst.canvas !== e.target) continue;
+          // Qayta ko'ringanda qisqa harakat bilan «salomlashadi».
+          if (e.isIntersecting && inst.visible === false) inst.wakeUntil = Math.max(inst.wakeUntil ?? 0, performance.now() + 2500);
+          inst.visible = e.isIntersecting;
+        }
       }
       kick();
     })

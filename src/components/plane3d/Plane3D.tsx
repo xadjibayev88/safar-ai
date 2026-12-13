@@ -1,7 +1,7 @@
 // Samolyotcha — jonli 3D maskot. WebGL bo'lmasa — oddiy emoji.
 import { useEffect, useRef } from 'react';
 import { targetLang, type TargetLang } from '../../langs';
-import { addPlane, webglAvailable, type PlaneInstance, type PlaneMood } from './engine';
+import { addPlane, wakePlane, webglAvailable, type PlaneInstance, type PlaneMood } from './engine';
 
 /** Qanot chiziqlari — o'rganilayotgan til bayrog'i ranglari. */
 const STRIPES: Record<TargetLang, [string, string]> = {
@@ -35,8 +35,11 @@ export function Plane3D({ mood = 'happy', size = 120, level = 0, className = '' 
 
   useEffect(() => {
     if (inst.current) {
+      const changed = inst.current.mood !== mood;
       inst.current.mood = mood;
       inst.current.level = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 0;
+      // Kayfiyat o'zgarsa yoki gapirayotgan bo'lsa — maskot jonlanadi.
+      if (changed || inst.current.level > 0.02) wakePlane(inst.current, changed ? 4000 : 600);
     }
   }, [mood, level]);
 
