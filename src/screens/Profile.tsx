@@ -2,7 +2,7 @@ import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { ReviewForm } from '../components/SocialProof';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
-import { addHome, canAddHome, shareApp, canInstallPwa, installPwa } from '../engine/tg-app';
+import { addHome, shareApp, canInstallPwa, installPwa } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
@@ -208,8 +208,7 @@ function TelegramExtras() {
   if (!tgApp && !pwa) return null;
   const home = () => {
     if (tgApp) {
-      if (canAddHome()) addHome();
-      else window.alert("Bosh ekranga qo'shish Telegram'ning yangi versiyasida ishlaydi. Telegram'ni yangilab, qayta urinib ko'ring.");
+      addHome();
     } else void installPwa().then(() => setPwa(false));
   };
   return (

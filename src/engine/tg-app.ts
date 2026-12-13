@@ -76,7 +76,13 @@ export function tgBack(cb: () => void): () => void {
 
 /** Bosh ekranga qo'shish (Telegram 8.0+). */
 export function canAddHome(): boolean { return !!tg()?.addToHomeScreen && atLeast('8.0'); }
-export function addHome(): void { tg()?.addToHomeScreen?.(); }
+export function addHome(): void {
+  if (canAddHome()) { try { tg()!.addToHomeScreen!(); return; } catch { /* to'g'ridan-to'g'ri yo'l */ } }
+  // Telegram skripti versiyani aniqlay olmasa ham — buyruq Telegram'ga to'g'ridan-to'g'ri yuboriladi.
+  const w = window as unknown as { TelegramWebviewProxy?: { postEvent: (t: string, d: string) => void } };
+  if (w.TelegramWebviewProxy?.postEvent) w.TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '');
+  else if (window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType: 'web_app_add_to_home_screen', eventData: '' }), '*');
+}
 
 // Brauzerda (Telegram'dan tashqarida): «Ilovani o'rnatish» oynasi (PWA).
 type InstallEvent = Event & { prompt: () => Promise<void> };
