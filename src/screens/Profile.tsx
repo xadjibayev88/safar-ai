@@ -1,4 +1,5 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
+import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { addHome, canAddHome, shareApp, canInstallPwa, installPwa } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
@@ -91,6 +92,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
 
       <h2 className="section-title">Shu hafta</h2>
+      <LevelMap onPractice={() => { location.hash = '#/practice'; }} />
       <section className="pf-week">
         <div className="pf-week-head">
           <span>
