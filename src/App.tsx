@@ -162,6 +162,8 @@ const TAB_ITEMS: readonly TabItem<Tab>[] = TABS.map((t) => ({ id: t.id, label: t
 
 function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
+  // Telegram'dan «Brauzerda ochish» (o'rnatish uchun) — to'g'ri Profil sahifasiga.
+  if (!h && /[?&]install=1/.test(location.search)) return 'profile';
   return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'shop' || h === 'phrases' || h === 'help' || h === 'dict' ? h : 'learn';
 }
 

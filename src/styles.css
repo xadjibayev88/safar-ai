@@ -3410,3 +3410,10 @@ html.lite .vivi-cue-motion * { animation: none !important; transition: none !imp
 .vmodal { position: fixed; inset: 0; z-index: 200; background: rgba(8, 6, 20, .92); display: grid; place-items: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .vmodal video { width: min(100vw, calc(100dvh * 9 / 16)); max-height: 100dvh; background: #000; }
 .vclose { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .2); color: #fff; font-size: 20px; }
+
+.home-help { margin-top: 10px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--c-main, #5a63f0) 8%, transparent); border: 1px solid color-mix(in srgb, var(--c-main, #5a63f0) 30%, transparent); font-size: 14px; line-height: 1.45; text-align: left; }
+.home-help p { margin: 6px 0; }
+.home-help ol { margin: 6px 0 10px; padding-left: 20px; }
+.home-help li { margin: 4px 0; }
+.home-help .btn { margin-top: 6px; }
+.home-help.ok { color: var(--c-alt, #2dd4bf); font-weight: 700; }
