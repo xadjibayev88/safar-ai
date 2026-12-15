@@ -4,4 +4,4 @@ beats    91 beats · 22 bars · first bar line 2.00s  → assets/music.beats.jso
 energy   (start) -36.3 dB RMS — should rise in steps, dip at the stop and peak at the drop (rhythm.md)
 effects  none — mark the moments that land with OM.sfx(name, at) (om sound --list); a film without hits sounds like a slideshow
 voice    music ducked −10 dB and carved around 2 kHz under 68 words; bed -31.8 LUFS (voice -19.8)
-took     0.5s — nothing changed since the last run, assets/sound.wav reused (--fresh rebuilds it)
+took     0.4s — nothing changed since the last run, assets/sound.wav reused (--fresh rebuilds it)
