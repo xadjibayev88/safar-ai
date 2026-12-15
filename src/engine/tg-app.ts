@@ -31,6 +31,8 @@ export type TgFull = {
   shareMessage?: (id: string, cb?: (ok: boolean) => void) => void;
   switchInlineQuery?: (q: string, types?: string[]) => void;
   onEvent?: (e: string, cb: () => void) => void;
+  offEvent?: (e: string, cb: () => void) => void;
+  openLink?: (url: string, o?: { try_instant_view?: boolean }) => void;
   BackButton?: { show?: () => void; hide?: () => void; onClick?: (cb: () => void) => void };
   HapticFeedback?: Haptic;
 };
@@ -82,6 +84,42 @@ export function addHome(): void {
   const w = window as unknown as { TelegramWebviewProxy?: { postEvent: (t: string, d: string) => void } };
   if (w.TelegramWebviewProxy?.postEvent) w.TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '');
   else if (window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType: 'web_app_add_to_home_screen', eventData: '' }), '*');
+}
+
+/**
+ * Bosh ekranga qo'shish va natijani kutish. Telegram muvaffaqiyatda «homeScreenAdded» yuboradi; Android'da
+ * Telegram'ga «ish stoli yorliqlari» ruxsati berilmagan bo'lsa, u jim qoladi — 5 s ichida xabar kelmasa 'unknown'.
+ */
+export function addHomeWithResult(): Promise<'added' | 'already' | 'unknown'> {
+  const t = tg();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (r: 'added' | 'already' | 'unknown') => {
+      if (done) return;
+      done = true;
+      t?.offEvent?.('homeScreenAdded', onAdded);
+      resolve(r);
+    };
+    const onAdded = () => finish('added');
+    t?.onEvent?.('homeScreenAdded', onAdded);
+    if (canAddHome() && t?.checkHomeScreenStatus) {
+      try {
+        t.checkHomeScreenStatus((st) => {
+          if (st === 'added') finish('already');
+        });
+      } catch { /* e'tiborsiz */ }
+    }
+    addHome();
+    window.setTimeout(() => finish('unknown'), 5000);
+  });
+}
+
+/** Ilovani tashqi brauzerda ochish (u yerdan «Ilovani o'rnatish» — PWA). */
+export function openInBrowser(): void {
+  const url = `${location.origin}${location.pathname}?install=1`;
+  const t = tg();
+  if (t?.openLink && atLeast('6.4')) t.openLink(url);
+  else window.open(url, '_blank');
 }
 
 // Brauzerda (Telegram'dan tashqarida): «Ilovani o'rnatish» oynasi (PWA).
