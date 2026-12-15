@@ -660,7 +660,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       }
     }
     if (!ok) return json(res, 403, { message: "Ruxsat yo'q" });
-    json(res, 200, { at: Date.now(), 'voila': collectStats() });
+    json(res, 200, { at: Date.now(), safar: collectStats() });
   },
   'GET /api/admin/orders': (req, res) => {
     const uid = currentUserId(req);

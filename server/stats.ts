@@ -4,7 +4,7 @@
 import { createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 import { db } from './db.ts';
 
-export const APP_NAME = 'Voilà!';
+export const APP_NAME = 'Safar AI';
 const TZ_MS = 5 * 3600_000; // Toshkent (UTC+5)
 export type VisitSource = 'web' | 'app' | 'tg';
 
