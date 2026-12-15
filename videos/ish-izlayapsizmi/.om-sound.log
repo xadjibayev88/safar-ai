@@ -1,0 +1,8 @@
+warning  the page reported: network: Failed to load resource: net::ERR_FILE_NOT_FOUND (file:///home/user/safar-ai/videos/ish-izlayapsizmi/assets/sound.wav)
+sound    /home/user/safar-ai/videos/ish-izlayapsizmi/assets/sound.wav  16.60s  -35.6 LUFS, peak -19.3 dBFS
+music    "forward-motion" · 120.0 bpm, confidence 0.57 · from 4.4s  · fades out 15.6→16.6s
+beats    54 beats · 14 bars · first bar line 0.00s  → assets/music.beats.json, read by OM.beat / OM.downbeat / OM.drop
+energy   (start) -37.6 dB RMS — should rise in steps, dip at the stop and peak at the drop (rhythm.md)
+effects  none — mark the moments that land with OM.sfx(name, at) (om sound --list); a film without hits sounds like a slideshow
+voice    music ducked −10 dB and carved around 2 kHz under 31 words; bed -32.1 LUFS (voice -20.1)
+took     8.7s

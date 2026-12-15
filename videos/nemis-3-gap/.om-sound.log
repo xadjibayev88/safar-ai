@@ -1,0 +1,7 @@
+sound    /home/user/safar-ai/videos/nemis-3-gap/assets/sound.wav  35.71s  -34.5 LUFS, peak -18.1 dBFS
+music    "forward-drive" · 120.0 bpm, confidence 0.66 · from 6.2s  · fades out 34.0→35.7s
+beats    91 beats · 22 bars · first bar line 2.00s  → assets/music.beats.json, read by OM.beat / OM.downbeat / OM.drop
+energy   (start) -36.3 dB RMS — should rise in steps, dip at the stop and peak at the drop (rhythm.md)
+effects  none — mark the moments that land with OM.sfx(name, at) (om sound --list); a film without hits sounds like a slideshow
+voice    music ducked −10 dB and carved around 2 kHz under 68 words; bed -31.8 LUFS (voice -19.8)
+took     0.5s — nothing changed since the last run, assets/sound.wav reused (--fresh rebuilds it)
