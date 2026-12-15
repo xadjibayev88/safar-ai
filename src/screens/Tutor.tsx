@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { targetMeta } from '../langs';
 import { ViviPeek } from '../components/ViviPeek';
 import { Ic } from '../components/Icons';
 import { applyChatTurn } from '../engine/game';
@@ -8,7 +7,6 @@ import { aiSpeak, stopAiSpeak } from '../engine/voice/aiSpeak';
 import { askTutor, updateMemory, frenchParts, learnerContext, parseRich, SCENARIOS, TutorError, tutorFailureMessage, type ChatMessage, type Scenario } from '../engine/tutor';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
-import { useAccount } from '../state/account';
 import { FrChip } from '../components/FrChip';
 import { VoiceHub } from './voice/VoiceHub';
 import { loadPrefs } from '../engine/voice/prefs';
@@ -434,43 +432,7 @@ function TextChat() {
 
 const MODE_KEY = 'salut.tutor.mode';
 
-/** AI ustoz faqat Super uchun: obunasiz kirilganda chiroyli taklif ekrani. */
-function ViviPaywall() {
-  const go = (tab: string) => {
-    location.hash = `#/${tab}`;
-  };
-  return (
-    <div className="vpay">
-      <div className="vpay-preview" aria-hidden="true">
-        <div className="vpay-msg in">{targetMeta().welcome}</div>
-        <div className="vpay-msg out">Salom, ismim Ali</div>
-        <div className="vpay-msg in">{targetMeta().hello}</div>
-        <div className="vpay-wave">
-          {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 6) * 0.12}s` }} />)}
-        </div>
-      </div>
-      <div className="vpay-card">
-        <div className="vpay-mascot">
-          <Mascot mood="cheer" size={92} />
-        </div>
-        <h2>AI ustoz tez orada</h2>
-        <p className="muted">Ustoz bilan jonli ovozda va yozishib gaplashish tez orada ochiladi. Darslar, so'zlar va iboralar hozir ham ishlaydi.</p>
-        <ul className="vpay-perks">
-          <li><span><Ic name="bolt" size={20} /></span>Ovozli suhbat — real vaqtda</li>
-          <li><span><Ic name="chat" size={20} /></span>Cheksiz matnli suhbat va xatolar tahlili</li>
-          <li><span><Ic name="brain" size={20} /></span>Ustoz sizni eslab qoladi va darajangizga moslashadi</li>
-          <li><span><Ic name="globe" size={20} /></span>Tushuntirish o'z tilingizda</li>
-        </ul>
-        <button type="button" className="btn btn-primary btn-lg vpay-cta" onClick={() => go('learn')}>
-          Darslarni davom ettirish
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export function Tutor() {
-  const { premium, me } = useAccount();
   const [mode, setMode] = useState<'voice' | 'text'>(() => {
     try {
       return localStorage.getItem(MODE_KEY) === 'text' ? 'text' : 'voice';
@@ -486,7 +448,7 @@ export function Tutor() {
       /* e'tiborsiz */
     }
   };
-  if (!premium && !me.admin) return <ViviPaywall />;
+  // AI ustoz hamma uchun ochiq: bepul — telefon ovozi, Super — Gemini'ning tabiiy ovozi.
   return (
     <div className="tutor-wrap">
       <div className="seg tutor-mode-toggle" role="tablist">
