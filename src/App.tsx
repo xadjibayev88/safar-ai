@@ -35,6 +35,7 @@ const loaders = {
   About: () => import('./screens/About').then((m) => ({ default: m.About })),
   Admin: () => import('./screens/Admin').then((m) => ({ default: m.Admin })),
   Session: () => import('./screens/Session').then((m) => ({ default: m.Session })),
+  Leagues: () => import('./screens/Leagues').then((m) => ({ default: m.Leagues })),
 };
 const Tutor = lazy(loaders.Tutor);
 const Profile = lazy(loaders.Profile);
@@ -42,6 +43,7 @@ const SuperOnly = lazy(() => import('./screens/Super').then((m) => ({ default: m
 const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
 const Session = lazy(loaders.Session);
+const Leagues = lazy(loaders.Leagues);
 if (typeof window !== 'undefined') {
   const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
   idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
@@ -86,6 +88,7 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'learn' && <Learn onStart={onStart} />}
       {id === 'tutor' && <Tutor />}
       {id === 'practice' && <Practice onStart={onStart} />}
+      {id === 'leagues' && <Leagues />}
       {id === 'profile' && <Profile onManageAiConsent={onManageAiConsent} />}
       {id === 'shop' && <SuperOnly />}
       {id === 'about' && <About />}
@@ -151,6 +154,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '📘' },
   { id: 'practice', label: "So'zlar", icon: '🗂️' },
   { id: 'tutor', label: 'Gaplashish', icon: '💬' },
+  { id: 'leagues', label: 'Turnir', icon: '🏆' },
   { id: 'profile', label: 'Profil', icon: '👤' },
 ];
 
@@ -172,7 +176,7 @@ export function App() {
   // Asosiy bo'limlar foydalanuvchi bo'sh turganda birma-bir oldindan chizib qo'yiladi (yashirin) —
   // keyin pastki menyudan o'tish faqat ko'rsatish bo'ladi, qotmaydi (ayniqsa Android ilovada).
   useEffect(() => {
-    const order: Tab[] = ['practice', 'tutor', 'profile', 'learn'];
+    const order: Tab[] = ['practice', 'tutor', 'leagues', 'profile', 'learn'];
     const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     let i = 0;
     let timer = 0;

@@ -379,6 +379,40 @@ export function putProgress(userId: string, state: unknown, updatedAt: unknown, 
   return { ok: true, updatedAt: ts };
 }
 
+/**
+ * Turnir: shu haftada XP to'plagan haqiqiy foydalanuvchilar — har til kursi alohida (eng ko'pi 30 ta + so'ragan foydalanuvchi).
+ * Faqat ism (birinchi so'z) ko'rsatiladi — familiya, email va ID yuborilmaydi.
+ */
+export function leagueBoard(week: string, uid: string | null, langRaw?: unknown): { id: string; name: string; avatar: string; xp: number; isMe: boolean }[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return [];
+  const lang = progressLang(langRaw);
+  // Nemis tili eski foydalanuvchilarda `progress` jadvalida bo'lishi mumkin (tilga ajratishdan oldin).
+  const rows = db().prepare(
+    `WITH s AS (
+       SELECT user_id, state FROM progress_lang WHERE lang = ?
+       UNION ALL
+       SELECT p.user_id, p.state FROM progress p
+        WHERE ? = 'de' AND NOT EXISTS (SELECT 1 FROM progress_lang l WHERE l.user_id = p.user_id AND l.lang = 'de')
+     )
+     SELECT s.user_id AS id, u.name AS uname,
+            json_extract(s.state, '$.name') AS sname, json_extract(s.state, '$.avatar') AS av,
+            CAST(json_extract(s.state, '$.league.weeklyXp') AS INTEGER) AS xp
+       FROM s JOIN users u ON u.id = s.user_id
+      WHERE json_extract(s.state, '$.league.weekId') = ? AND CAST(json_extract(s.state, '$.league.weeklyXp') AS INTEGER) > 0
+      ORDER BY xp DESC LIMIT 200`,
+  ).all(lang, lang, week) as { id: string; uname: string | null; sname: string | null; av: string | null; xp: number }[];
+  const clean = (r: (typeof rows)[number], i: number) => {
+    const first = String(r.sname || r.uname || '').trim().split(/\s+/)[0]?.slice(0, 16) || "O'quvchi";
+    const av = typeof r.av === 'string' && r.av.length <= 400 && !r.av.startsWith('data:') ? r.av : '🙂';
+    return { id: r.id === uid ? 'me' : `u${i}`, name: first, avatar: av, xp: Number(r.xp) || 0, isMe: r.id === uid };
+  };
+  const ranked = rows.map(clean);
+  const top = ranked.slice(0, 30);
+  const mine = ranked.find((r) => r.isMe);
+  if (mine && !top.includes(mine)) top.push(mine);
+  return top;
+}
+
 /** Bot ID — tokenning ':' gacha bo'lgan raqamli qismi (Telegram uni ochiq ko'rsatadi); sir qismi hech qachon yuborilmaydi. */
 export function telegramBotId(token: string | undefined): number | null {
   const m = /^(\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec((token ?? '').trim());
