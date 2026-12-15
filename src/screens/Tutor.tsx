@@ -1,3 +1,4 @@
+import { targetMeta } from '../langs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ViviPeek } from '../components/ViviPeek';
 import { Ic } from '../components/Icons';
@@ -228,7 +229,8 @@ function TextChat() {
     };
     cloudRef.current = { stt, stream };
     stopAiSpeak();
-    stt.start(micLang);
+    // Til majburlanmaydi: o'zbekcha, maqsad til yoki aralash gap avtomatik aniqlanadi.
+    stt.start('auto');
     setMicError(null);
     setListening(true);
   }
@@ -246,7 +248,7 @@ function TextChat() {
       return;
     }
     const rec = new SpeechRec();
-    rec.lang = micLang;
+    rec.lang = micLang === 'fr-FR' ? targetMeta().locale : micLang;
     rec.interimResults = true;
     rec.continuous = false;
     const base = input ? `${input.trim()} ` : '';
@@ -374,7 +376,7 @@ function TextChat() {
             </button>
             {!cloudMic && (
             <button type="button" className="mic-lang" onClick={() => setMicLang(micLang === 'uz-UZ' ? 'fr-FR' : 'uz-UZ')} title="Mikrofon tili (Ustoz javobiga qarab o'zi almashadi)">
-              {micLang === 'uz-UZ' ? 'UZ' : 'FR'}
+              {micLang === 'uz-UZ' ? 'UZ' : targetMeta().code.toUpperCase()}
               <i className="auto-badge">avto</i>
             </button>
             )}
