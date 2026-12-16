@@ -1,31 +1,37 @@
-# Brand — Voilà!
+# Brand — Safar AI
 
 ## Name and what we do
-Voilà! — fransuz tilini o'zbek tilida, o'yin kabi o'rgatadigan ilova. Vivi AI ustoz, A1 → C2.
+Safar AI — chet elda ishlash va yashash uchun tillarni o'zbek tilida, AI ustoz bilan o'rgatadigan ilova:
+nemis 🇩🇪, ingliz 🇬🇧, rus 🇷🇺, yapon 🇯🇵, polyak 🇵🇱, fransuz 🇫🇷 (`src/langs/index.ts`).
+Har til — yangi yo'nalish, darslar — parvoz xaritasi.
 
 ## Audience
-Fransuz tilini o'rganmoqchi bo'lgan o'zbek yoshlari: talabalar, chet elda o'qish yoki ishlashni rejalashtirganlar.
+Chet elda ishlash yoki yashashni rejalashtirgan o'zbeklar: Germaniya, Polsha va Yevropa Ittifoqi, Yaponiya (TITP, SSW),
+Rossiya va MDH, Buyuk Britaniya, Fransiya.
 
 ## What we promote (with the real link)
-Ilovaning o'zi: https://voila-fr.up.railway.app — darslar bepul, Super obuna 69 000 so'm/oy.
-Qo'shimcha: Telegram bot https://t.me/VoilaAi_bot, Android ilova https://voila-fr.up.railway.app/download/Voila.apk.
-Instagram: @voila_ai.uz.
+Ilovaning o'zi: https://safar-ai-production-e24b5fdc.up.railway.app — «Bepul boshlang».
+Qo'shimcha: Telegram bot https://t.me/SafarAiUzBot. Instagram: @safar_ai.uz.
+Narx va obuna aytilmaydi (Super sahifasi va obuna tugmalari hozircha yashirin, egasi 2026-12-12).
 
 ## The feeling
-Premium, iliq.
+Ishonchli, toza, zamonaviy. Sifat birinchi (Aloqa Ventures'ga taqdim etiladi).
 
 ## Assets
-Ranglar (ilova kodidan, `src/styles.css`):
-- Fon: tungi `#0B0D24` (2-qatlam `#12153A`), kunduzgi `#F3F1FB` (2-qatlam `#E9E6F8`)
-- Asosiy binafsha: tungi `#B49CFF`, kunduzgi `#7B5CF0`
-- Urg'u pushti: tungi `#FF8FD0`, kunduzgi `#E0479E`
-- Oltin (XP, mukofot): tungi `#FFD23F`, kunduzgi `#E0A100`
-- Matn: tungi `#EEF0FF`, kunduzgi `#1A1640`
+Ranglar — Aurora brendi (egasi 2026-12-12, `src/theme-safar.css`), barcha tillarda bir xil:
+- Aurora gradienti: binafsha `#8B5CF6` → ko'k `#4F7CF7` → zangori `#14B8C6` → yalpiz `#2BD9A0`
+- Asosiy: `#5A63F0` (ustidagi matn `#FFFFFF`), ikkinchi: `#2DD4BF`
+- Fon: tungi `#070A1E` (kartalar `#11152E`, `#171C3A`), kunduzgi krem `#FAF8F1` (2-qatlam `#F1EEE4`)
+- Matn: tungi `#F1F6F3`, kunduzgi `#12211C`
 
-Shriftlar: Unbounded (sarlavha), Onest (matn).
-Logo: `public/icon.svg`, `public/icon-512.png`. Maskot: Vivi mushugi.
-Ovoz effektlari: `media/sfx/`.
-Namuna kadrlar: `media/motion-examples/`.
+Shrift: Plus Jakarta Sans (sarlavha 800, matn 500–700). Boshqa shrift yo'q.
+Logo: `public/brand/logo-512.png` (`logo-128.png`), banner `public/brand/banner.jpg`, ikonka `public/icon-512.png`.
+Maskot: Samolyotcha — haqiqiy yo'lovchi samolyoti (ko'zsiz, multfilm emas), jonli 3D; dumi va dvigatellari til bayrog'i rangida.
+Ovoz effektlari va musiqa: bu repoda yo'q — `xadjibayev88/Salut` dagi `media/sfx/` ishlatiladi.
 
 ## Never
-Oddiy grafika va oddiy slayd-shou bo'lmasin. Har bir videoda motion-design effektlari va kuchli o'tishlar bo'lsin. Effektlar foydalanuvchi yuborgan namuna Reels'lardan olinsin.
+- Oddiy grafika va oddiy slayd-shou bo'lmasin: har videoda motion-design effektlari va kuchli o'tishlar.
+- Voilà va Go Topic nomi, maskoti (Vivi, Hori) va ranglari Safar materialida ishlatilmaydi.
+- Raqobatchilarning (Duolingo, Ewa, Praktika…) nomi, rasmi va dars matnlari ko'chirilmaydi.
+- Emoji o'rniga ikonka, bitta urg'u rangi, sababsiz cheksiz animatsiya yo'q.
+- Tildagi so'z va iboralar faqat `src/data/course-<til>.ts` dan.
