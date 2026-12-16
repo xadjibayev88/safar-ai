@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="uz" data-composition-variables='[{"id":"endHold","type":"number","label":"Yakun (s)","default":1.3,"min":0.5,"max":6,"step":0.1}]'>
+<head>
+<title>Safar AI — das Mädchen</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/bright-step.mp3","name":"bright-step","start":9.36,"bpm":118,"confidence":0.739,"usable":true,"looped":false,"duration":43.2,"beats":[0.004,0.513,1.021,1.53,2.038,2.547,3.055,3.564,4.072,4.581,5.089,5.598,6.106,6.615,7.123,7.631,8.14,8.648,9.157,9.665,10.174,10.682,11.191,11.699,12.208,12.716,13.225,13.733,14.242,14.75,15.259,15.767,16.276,16.784,17.292,17.801,18.309,18.818,19.326,19.835,20.343,20.852,21.36,21.869,22.377,22.886,23.394,23.903,24.411,24.92,25.428,25.936,26.445,26.953,27.462,27.97,28.479,28.987,29.496,30.004,30.513,31.021,31.53,32.038,32.547,33.055,33.564,34.072,34.581,35.089,35.597,36.106,36.614,37.123,37.631,38.14,38.648,39.157,39.665,40.174,40.682,41.191,41.699,42.208,42.716,43.225,43.733,44.241,44.75,45.258,45.767,46.275,46.784,47.292,47.801,48.309,48.818,49.326,49.835,50.343,50.852,51.36,51.869,52.377,52.886],"downbeats":[0.004,2.038,4.072,6.106,8.14,10.174,12.208,14.242,16.276,18.309,20.343,22.377,24.411,26.445,28.479,30.513,32.547,34.581,36.614,38.648,40.682,42.716,44.75,46.784,48.818,50.852,52.886],"sections":[{"start":0,"end":81.36,"energy":1}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/textpath.js"></script>
+<style>
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-ext-800-normal.woff2") format("woff2"); font-weight:800; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-ext-700-normal.woff2") format("woff2"); font-weight:700; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0000-00FF,U+0131,U+02BB-02BC,U+2000-206F,U+2212; }
+@font-face { font-family:"PJS"; src:url("assets/fonts/plus-jakarta-sans-latin-ext-500-normal.woff2") format("woff2"); font-weight:500; unicode-range:U+0100-02BA,U+02BD-02C5,U+1E00-1EFF; }
+  :root { --bg:#070A1E; --text:#F3F4FF; --muted:#A3A9D6; --main:#5A63F0; --alt:#2DD4BF;
+          --grad:linear-gradient(100deg,#8B5CF6 0%,#4F7CF7 33%,#14B8C6 66%,#2BD9A0 100%); }
+  *, *::before, *::after { box-sizing:border-box; }
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); }
+  #film { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--text); font-family:"PJS",sans-serif; font-weight:700; }
+  .disp { font-weight:800; letter-spacing:-.03em; line-height:1.04; }
+  .ag { background:var(--grad); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .scene { position:absolute; inset:0; opacity:0; z-index:5; } .scene.first { opacity:1; }
+  .glass { position:absolute; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.16); border-radius:40px; box-shadow:0 40px 100px rgba(0,0,0,.45); }
+  #bgx { position:absolute; inset:0; overflow:hidden; z-index:0; }
+  .blob { position:absolute; width:1400px; height:1400px; border-radius:50%; opacity:.6; margin:-250px 0 0 -250px; }
+  #dots { position:absolute; inset:-100px; background-image:radial-gradient(rgba(255,255,255,.13) 2px, transparent 2.5px); background-size:54px 54px; }
+  #cut { position:absolute; inset:0; background:var(--grad); opacity:0; z-index:40; pointer-events:none; }
+  /* 1 hook */
+  #s1 .q { position:absolute; left:60px; right:60px; top:420px; text-align:center; font-size:112px; }
+  #s1 .big { position:absolute; left:0; right:0; top:1000px; text-align:center; font-size:150px; color:#2DD4BF; text-shadow:0 0 50px rgba(45,212,191,.45); }
+  #s1 .qm { position:absolute; left:0; right:0; top:1250px; text-align:center; font-size:60px; color:var(--muted); }
+  /* 2 uch jins */
+  #s2 .t { position:absolute; left:60px; right:60px; top:300px; text-align:center; font-size:92px; }
+  .row { position:absolute; left:110px; right:110px; height:240px; display:flex; align-items:center; gap:40px; padding:0 50px; }
+  .row .art { font-size:100px; font-weight:800; width:230px; }
+  .row .w { font-size:64px; font-weight:800; flex:1; } .row .w small { display:block; font-size:38px; color:var(--muted); font-weight:700; }
+  .row .g { font-size:38px; padding:16px 28px; border-radius:999px; background:rgba(255,255,255,.1); white-space:nowrap; }
+  .r1 { top:620px; } .r2 { top:920px; } .r3 { top:1220px; }
+  .r1 .art { color:#4F7CF7; } .r2 .art { color:#8B5CF6; } .r3 .art { color:#2DD4BF; }
+  #adot { position:absolute; left:58px; top:0; width:30px; height:30px; border-radius:50%; background:#fff; box-shadow:0 0 30px #fff; }
+  /* 3 Madchen */
+  #s3 .t { position:absolute; left:60px; right:60px; top:330px; text-align:center; font-size:84px; }
+  #s3 .word { position:absolute; left:0; right:0; top:640px; text-align:center; font-size:150px; }
+  #s3 .word .das { color:#2DD4BF; } #s3 .word .chen { color:#2DD4BF; }
+  #ul { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  #s3 .rule { position:absolute; left:120px; right:120px; top:1080px; padding:44px 50px; text-align:center; font-size:56px; line-height:1.3; }
+  #s3 .ex { position:absolute; left:0; right:0; top:1420px; text-align:center; font-size:50px; color:var(--muted); }
+  /* 4 maslahat */
+  #s4 .t { position:absolute; left:60px; right:60px; top:380px; text-align:center; font-size:96px; }
+  #s4 .logo { position:absolute; left:390px; top:1000px; width:300px; height:300px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 40px 140px rgba(90,99,240,.55); }
+  #s4 .logo img, #s6 .logo img { width:100%; height:100%; display:block; }
+  #s4 .sub { position:absolute; left:60px; right:60px; top:1360px; text-align:center; font-size:58px; }
+  /* 5 CTA */
+  #sub { position:absolute; left:150px; right:150px; top:560px; height:180px; border-radius:90px; background:var(--grad); color:#fff; display:flex; align-items:center; justify-content:center; font-size:58px; font-weight:800; }
+  #heart { position:absolute; left:440px; top:840px; width:200px; height:200px; }
+  #lk { position:absolute; left:0; right:0; top:1070px; text-align:center; font-size:50px; color:var(--muted); }
+  #hand { position:absolute; left:620px; top:700px; font-size:120px; z-index:9; }
+  /* 6 yakun */
+  #s6 .logo { position:absolute; left:360px; top:420px; width:360px; height:360px; border-radius:50%; overflow:hidden; box-shadow:0 0 0 6px rgba(255,255,255,.12), 0 40px 140px rgba(90,99,240,.55); }
+  #s6 .name { position:absolute; left:0; right:0; top:850px; text-align:center; font-size:132px; }
+  #s6 .tg { position:absolute; left:90px; right:90px; top:1030px; text-align:center; font-size:48px; line-height:1.35; color:var(--alt); }
+  #s6 .save { position:absolute; left:50%; top:1230px; transform:translateX(-50%); white-space:nowrap; font-size:48px; padding:26px 54px; border-radius:999px; background:var(--grad); color:#fff; font-weight:800; }
+  #s6 .url { position:absolute; left:0; right:0; top:1400px; text-align:center; font-size:32px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <div id="bgx"><div id="dots"></div>
+    <div class="blob" id="b1" style="left:-300px;top:-200px;background:radial-gradient(circle, #8B5CF6cc 0%, #8B5CF655 30%, #8B5CF600 65%)"></div>
+    <div class="blob" id="b2" style="left:500px;top:500px;background:radial-gradient(circle, #4F7CF7cc 0%, #4F7CF755 30%, #4F7CF700 65%)"></div>
+    <div class="blob" id="b3" style="left:-200px;top:1200px;background:radial-gradient(circle, #14B8C6cc 0%, #14B8C655 30%, #14B8C600 65%)"></div>
+    <div class="blob" id="b4" style="left:600px;top:1500px;background:radial-gradient(circle, #2BD9A0cc 0%, #2BD9A055 30%, #2BD9A000 65%);opacity:.35"></div>
+  </div>
+
+  <section class="scene first" id="s1" data-om-id="hook">
+    <div class="q disp">Nemischada «qiz» — <span class="ag">ayol jinsida</span> emas</div>
+    <div class="big disp">das Mädchen</div>
+    <div class="qm">nega «das»?</div>
+  </section>
+
+  <section class="scene" id="s2" data-om-id="genders">
+    <div class="t disp">Nemis tilida <span class="ag">3 ta jins</span></div>
+    <div id="adot"></div>
+    <div class="row glass r1"><div class="art">der</div><div class="w">Tisch<small>stol</small></div><div class="g">erkak</div></div>
+    <div class="row glass r2"><div class="art">die</div><div class="w">Lampe<small>lampa</small></div><div class="g">ayol</div></div>
+    <div class="row glass r3"><div class="art">das</div><div class="w">Buch<small>kitob</small></div><div class="g">o'rta</div></div>
+  </section>
+
+  <section class="scene" id="s3" data-om-id="rule">
+    <div class="t disp">Siri — <span class="ag">qo'shimchada</span></div>
+    <div class="word disp"><span class="das">das</span> Mäd<span class="chen">chen</span></div>
+    <svg id="ul" viewBox="0 0 1080 1920"><path id="ulp" d="M690 850 Q 850 880 1010 850" fill="none" stroke="#2DD4BF" stroke-width="12" stroke-linecap="round"/></svg>
+    <div class="rule glass"><b class="ag">-chen</b> bilan tugagan so'z<br>doim <b class="ag">das</b> bo'ladi</div>
+    <div class="ex">das Häuschen — uycha</div>
+  </section>
+
+  <section class="scene" id="s4" data-om-id="tip">
+    <div class="t disp">So'zni <span class="ag">artikli bilan</span> yodlang</div>
+    <div class="logo"><img src="assets/logo-512.png" alt=""></div>
+    <div class="sub">Safar AI'da, <span class="ag">AI ustoz</span> bilan</div>
+  </section>
+
+  <section class="scene" id="s5" data-om-id="cta">
+    <div id="tp5"></div>
+    <div id="sub">🔔 Obuna bo'lish</div>
+    <svg id="heart" viewBox="0 0 200 200"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#2BD9A0"/></linearGradient></defs><path id="hp" d="M100 175 C40 130 15 100 15 65 C15 35 40 15 65 15 C82 15 94 25 100 38 C106 25 118 15 135 15 C160 15 185 35 185 65 C185 100 160 130 100 175 Z" fill="none" stroke="#2DD4BF" stroke-width="12"/></svg>
+    <div id="lk">videoga layk bosing</div>
+    <div id="hand">👆</div>
+  </section>
+
+  <section class="scene" id="s6" data-om-id="end">
+    <div class="logo"><img src="assets/logo-512.png" alt=""></div>
+    <div class="name disp ag">Safar AI</div>
+    <div class="tg">Telegramda ham bor<br>@SafarAiUzBot</div>
+    <div class="save">🔖 Foydali bo'lsa, saqlab qo'ying</div>
+    <div class="url">safar-ai-production-e24b5fdc.up.railway.app</div>
+  </section>
+  <div id="cut"></div>
+</div>
+<script>
+  const V = OM.vars();
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+  const FXM = { swish: 'whip', whoosh: 'whoosh', click: 'click', pop: 'pop', ping: 'ding', success: 'ding', shine: 'chime', draw: 'draw' }; const fx = (f, t, g = 1) => OM.sfx(FXM[f] || f, Math.max(0, t), { gain: g });
+  OM.music({ src: 'assets/bright-step.mp3', start: 9.36 });
+  const B = 60 / 118; // zarb
+  const T = { s2: 4 * B * 1.25, s3: 0, s4: 0, s5: 0, s6: 0 };
+  T.s2 = 2.54; T.s3 = T.s2 + 7.1; T.s4 = T.s3 + 5.1; T.s5 = T.s4 + 3.56; T.s6 = T.s5 + 3.56;
+  const END = T.s6 + 4.2;
+  tl.fromTo('#b1', { x: 0, y: 0 }, { x: 420, y: 700, duration: END, ease: 'sine.inOut' }, 0)
+    .fromTo('#b2', { x: 0, y: 0 }, { x: -520, y: -300, duration: END, ease: 'sine.inOut' }, 0)
+    .fromTo('#b3', { x: 0, y: 0 }, { x: 560, y: -500, duration: END, ease: 'sine.inOut' }, 0)
+    .fromTo('#b4', { x: 0, y: 0 }, { x: -500, y: -600, duration: END, ease: 'sine.inOut' }, 0)
+    .fromTo('#dots', { y: 0 }, { y: -54 * 6, duration: END, ease: 'none' }, 0);
+
+  const SC = [['#s1', 0, T.s2], ['#s2', T.s2, T.s3], ['#s3', T.s3, T.s4], ['#s4', T.s4, T.s5], ['#s5', T.s5, T.s6], ['#s6', T.s6, END]];
+  SC.forEach(([s, a, b], i) => {
+    if (i) {
+      tl.set(s, { opacity: 1 }, a);
+      tl.fromTo(s, { scale: 1.14, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: .45 }, a);
+      tl.fromTo('#cut', { opacity: .45 }, { opacity: 0, duration: .25, ease: 'power2.out', immediateRender: false }, a);
+      fx('swish', a, .45);
+    }
+    if (i < SC.length - 1) { tl.to(s, { scale: .92, filter: 'blur(14px)', duration: .28, ease: 'power3.in' }, b - .28); tl.set(s, { opacity: 0 }, b); }
+    tl.fromTo(s, { scale: 1, y: 0 }, { scale: 1.06, y: -40, duration: Math.max(.3, b - a - .75), ease: 'sine.inOut', immediateRender: false }, a + .45);
+  });
+  tl.fromTo('.ag', { backgroundPosition: '0% 0' }, { backgroundPosition: '200% 0', duration: 2.4, ease: 'none', repeat: Math.ceil(END / 2.4) }, 0);
+
+  // 1 hook
+  tl.fromTo('#s1 .q', { scale: 1.12, filter: "blur(2px)", opacity: .9 }, { scale: 1, filter: 'blur(0px)', opacity: 1, duration: .55 }, 0)
+    .fromTo('#s1 .big', { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, .45)
+    .fromTo('#s1 .qm', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, 1.1)
+    .fromTo('#s1 .big', { scale: 1 }, { scale: 1.08, duration: .5, yoyo: true, repeat: 2, ease: 'sine.inOut', immediateRender: false }, 1.0);
+  fx('whoosh', .02, .6); fx('pop', .45, .6);
+
+  // 2 uch jins: qatorlar navbat bilan, faol nuqta
+  const s2 = T.s2;
+  tl.fromTo('#s2 .t', { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, s2 + .05);
+  ['.r1', '.r2', '.r3'].forEach((r, i) => {
+    const a = s2 + .8 + i * 1.6;
+    tl.fromTo(r, { x: 600, opacity: 0 }, { x: 0, opacity: 1, duration: .5 }, a)
+      .fromTo(`${r} .g`, { scale: 0 }, { scale: 1, duration: .4 }, a + .45)
+      .fromTo('#adot', { y: [620, 920, 1220][i] + 105 - (i ? 300 : 0) }, { y: [620, 920, 1220][i] + 105, duration: .45 }, a);
+    if (i) tl.to(['.r1', '.r2', '.r3'].slice(0, i).join(','), { opacity: .45, duration: .3, ease: 'none' }, a);
+    fx('click', a + .45, .55); fx('swish', a, .35);
+  });
+  tl.to('.r1, .r2, .r3', { opacity: 1, duration: .3, ease: 'none' }, s2 + 5.7)
+    .fromTo('.row', { y: 0 }, { y: -14, duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', stagger: .15, immediateRender: false }, s2 + 5.7);
+  fx('success', s2 + 5.7, .55);
+
+  // 3 Madchen qoidasi
+  const s3 = T.s3; const up = document.getElementById('ulp'); const UL = up.getTotalLength(); up.style.strokeDasharray = UL;
+  tl.fromTo('#s3 .t', { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, s3 + .05)
+    .fromTo('#s3 .word', { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .5 }, s3 + .4)
+    .fromTo(up, { strokeDashoffset: UL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, s3 + 1.2)
+    .fromTo('#s3 .chen', { scale: 1 }, { scale: 1.15, duration: .3, yoyo: true, repeat: 1, ease: 'sine.inOut', immediateRender: false }, s3 + 1.25)
+    .fromTo('#s3 .rule', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, s3 + 1.9)
+    .fromTo('#s3 .ex', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, s3 + 3.2)
+    .fromTo('#s3 .rule', { y: 0 }, { y: -18, duration: .6, yoyo: true, repeat: 2, ease: 'sine.inOut', immediateRender: false }, s3 + 2.5);
+  fx('draw', s3 + 1.2, .5); fx('ping', s3 + 1.9, .6); fx('pop', s3 + 3.2, .45);
+
+  // 4 maslahat + logo
+  const s4 = T.s4;
+  tl.fromTo('#s4 .t', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, s4 + .05)
+    .fromTo('#s4 .logo', { scale: .3, opacity: 0, rotation: -20 }, { scale: 1, opacity: 1, rotation: 0, duration: .55 }, s4 + .9)
+    .fromTo('#s4 .sub', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: .45 }, s4 + 1.5);
+  fx('shine', s4 + .9, .7);
+
+  // 5 obuna + layk
+  const s5 = T.s5;
+  TOP(tl, document.getElementById('tp5'), { d: 'M110 420 Q 540 200 970 420', text: "Bizga *qo'shiling*", at: s5 + .05, travel: 260, settle: .6, stagger: .15, size: 86, font: 'PJS', weight: 800, hl: '#2DD4BF' });
+  const hp = document.getElementById('hp'); const HL = hp.getTotalLength(); hp.style.strokeDasharray = HL;
+  tl.fromTo('#sub', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .45 }, s5 + .1)
+    .fromTo('#hand', { x: 200, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .4 }, s5 + .3)
+    .fromTo('#sub', { scale: 1 }, { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false }, s5 + .9)
+    .set('#sub', { textContent: '✓ Obuna bo\'ldingiz', background: 'rgba(255,255,255,.12)' }, s5 + 1.0)
+    .to('#hand', { x: -120, y: 260, duration: .45, ease: 'power3.inOut' }, s5 + 1.6)
+    .fromTo(hp, { strokeDashoffset: HL }, { strokeDashoffset: 0, duration: .45, ease: 'power2.out' }, s5 + 1.8)
+    .to(hp, { attr: { fill: 'url(#hg)' }, duration: .01, ease: 'none' }, s5 + 2.3)
+    .fromTo('#heart', { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, s5 + 2.3)
+    .fromTo('#lk', { opacity: 0 }, { opacity: 1, duration: .3, ease: 'none' }, s5 + 1.6);
+  fx('click', s5 + .9, .8); fx('pop', s5 + 2.3, .8);
+
+  // 6 yakun
+  const s6 = T.s6;
+  tl.fromTo('#s6 .logo', { scale: .3, rotation: -15 }, { scale: 1, rotation: 0, duration: .55 }, s6)
+    .fromTo('#s6 .name', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45 }, s6 + .1)
+    .fromTo('#s6 .tg', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4 }, s6 + .6)
+    .fromTo('#s6 .save', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .45 }, s6 + 1.3)
+    .fromTo('#s6 .url', { opacity: 0 }, { opacity: 1, duration: .4, ease: 'none' }, s6 + 1.6)
+    .fromTo('#s6 .logo', { y: 0, rotation: -4 }, { y: -30, rotation: 4, duration: .8, yoyo: true, repeat: Math.ceil((END - s6) / .8), ease: 'sine.inOut', immediateRender: false }, s6 + .6)
+    .fromTo('#s6 .save', { scale: 1 }, { scale: 1.06, duration: .5, yoyo: true, repeat: 5, ease: 'sine.inOut', immediateRender: false }, s6 + 1.8)
+    .to({}, { duration: .01 }, END);
+  fx('shine', s6, .8);
+  window.__timelines['film'] = tl;
+</script>
+</body>
+</html>
