@@ -28,6 +28,7 @@ import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
 import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
+import { SafarAssistant } from './components/SafarAssistant';
 // Og'ir sahifalar alohida yuklanadi (birinchi ochilish tezroq), bo'sh paytda oldindan olib qo'yiladi.
 const loaders = {
   Tutor: () => import('./screens/Tutor').then((m) => ({ default: m.Tutor })),
@@ -376,6 +377,7 @@ export function App() {
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
+      <SafarAssistant hidden={tab === 'tutor' || blocked || aiConsentOpen} />
 
       {blocked && (
         <div className="modal-back" onClick={() => setBlocked(false)}>
