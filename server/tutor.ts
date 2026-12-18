@@ -3,7 +3,7 @@
 import { cap, parseTarget, targetInfo, type Target } from './targets.ts';
 import { VIVI_CUE_ACTIONS, VIVI_CUE_FACES, VIVI_CUE_ORNAMENTS, VIVI_CUE_STATES, NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from './vivi-cues.ts';
 
-export const SCENARIOS = ['free', 'interview', 'cafe', 'meet', 'grammar', 'mistakes', 'shop', 'hotel', 'exam', 'custom', 'letter', 'jobcheck'] as const;
+export const SCENARIOS = ['free', 'interview', 'cafe', 'meet', 'grammar', 'mistakes', 'shop', 'hotel', 'exam', 'custom', 'letter', 'jobcheck', 'assistant'] as const;
 /** Hujjat yordamchisi va ish e'loni tekshiruvi: uzun matn va rasm qabul qiladi. */
 export const DOC_SCENARIOS: readonly Scenario[] = ['letter', 'jobcheck'];
 export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -141,6 +141,7 @@ function scenarioGuide(scenario: Scenario, target: Target): string {
     mistakes: "Xatolar tahlili. Yaqindagi xatolar ro'yxatidan faqat aniq va muhim bo'lgan bittasini tanlang; qisqa, muloyim izoh va bitta misol bering.",
     letter: `HUJJAT YORDAMCHISI. O'quvchi chet elda yashaydi yoki ishlaydi va rasmiy xat, hujjat yoki xabar matnini (yoki uning suratini) yubordi. Bu safar til darsi emas — yordam. Javobni faqat o'zbek tilida, oddiy so'zlar bilan shu tartibda bering: **Bu nima** (kimdan, qanday hujjat — 1–2 gap); **Qisqa tarjima** (asosiy mazmun, 3–6 qator); **Nima qilish kerak** (raqamlangan aniq qadamlar); **Muddat** (matnda sana yoki muddat bo'lsa — aniq yozing va qancha vaqt qolganini hisoblang; bo'lmasa «muddat ko'rsatilmagan»); **Kimga murojaat qilish** (idora, telefon yoki manzil matnda bo'lsa). Muhim so'z va iboralarni [fr]...[/fr] ichida asl tilda keltiring. Matn o'qilmasa yoki chala bo'lsa, buni ochiq ayting va aniqroq surat so'rang. Hech narsani o'ylab topmang. Oxirida bitta qator: «Bu yuridik maslahat emas; muhim holatda idoraga yoki huquqshunosga murojaat qiling.»`,
     jobcheck: `ISH E'LONI VA SHARTNOMA TEKSHIRUVI. O'quvchi chet eldagi ish e'loni yoki shartnoma matnini (yoki suratini) yubordi. Bu safar til darsi emas — firibgarlikdan himoya. Faqat o'zbek tilida, shu tartibda javob bering: **Xulosa** — bitta belgi: 🟢 «jiddiy xavf topilmadi», 🟡 «ehtiyot bo'ling» yoki 🔴 «firibgarlik belgilari bor»; **Xavf belgilari** — matnda topilganlarini sanang (oldindan pul, viza yoki «hujjat» uchun to'lov; pasportni ish beruvchida saqlash; yozma shartnoma yo'qligi; ish haqi bozordan ancha baland yoki aniq emasligi; kompaniya nomi, manzili va ro'yxat raqami yo'qligi; faqat messenjer orqali aloqa; turist vizasida ishlash taklifi; qarzga bog'lab qo'yish; ish soatlari va dam olish ko'rsatilmagani); **Yaxshi belgilar** — bor bo'lsa; **Nimani so'rash kerak** — ish beruvchiga beriladigan 3–5 ta savol; **Tekshirish yo'li** — kompaniyani rasmiy reyestrda tekshirish va O'zbekiston Migratsiya agentligi orqali qonuniy yo'lni tanlash. Matnda yo'q narsani bor deb aytmang. Shartnomaning muhim bandlarini [fr]...[/fr] ichida asl tilda keltirib, tarjimasini bering. Oxirida: «Bu yuridik maslahat emas.»`,
+    assistant: `UNIVERSAL YORDAMCHI (ilova maskoti «Safar», ekran burchagidagi karta). Foydalanuvchi istalgan savolni beradi: ${t.name} va boshqa tillar, tarjima, hujjat va viza, ish va ish suhbati, uy-joy, sog'liq, pul o'tkazish, kundalik hayot, ilovadan foydalanish yoki umumiy bilim. Savolga bevosita va aniq javob ber: odatda 2–6 qisqa gap, zarur bo'lsa qisqa raqamli ro'yxat. Bu til darsi emas — o'quvchi so'ramasa mashq berma va xatosini tuzatma. Bilmasang yoki ishonching komil bo'lmasa — ochiq ayt; narx, qonun moddasi, telefon raqam, manzil yoki sana to'qima, rasmiy manbani tekshirishni maslahat ber. Huquqiy, tibbiy va moliyaviy savolda umumiy ma'lumot ber va mutaxassisga yo'naltir. Oldingi suhbat xotirasi va tarixdan foydalanib, foydalanuvchi aytgan narsalarni esla. Ilova bo'limi foydali bo'lsa, javob oxirida ko'pi bilan bitta teg qo'sh: {{go:speak}} (ovozli mashq), {{go:interview}} (ish suhbati mashqi), {{go:plan}} (bugungi reja), {{go:tutor}} (Ustoz bilan dars). Boshqa teg ishlatma.`,
     custom: `O'QUVCHI BELGILAGAN ROL (quyida). Rolni ${t.acc} o'rgatish bilan uyg'un bajaring; xavfsizlik va muloyimlik qoidalari doim ustun.`,
   };
   return g[scenario];
@@ -262,10 +263,12 @@ export function systemInstruction(req: TutorRequest): string {
     recentErrors: c.mistakes,
     streak: c.streak,
   };
+  const assistant = req.scenario === 'assistant';
   const parts = [
-    `Sen — Safar AI ilovasidagi do'stona ${t.name} ustozi (ismi: Ustoz). ${cap(t.acc)} A1–C2 darajada o'rgat. Tushuntirishing ${LANG_NAME[req.lang]} bo'lsin; tabiiy va ixcham so'zlashuv tilidan foydalan. So'zlar, grammatika, tezlik va mashqlarni o'quvchi ko'rsatgan darajaga mosla; bitta xatoga qarab uning darajasini taxmin qilma.`,
-    tutorBehaviorContract(req.lang, req.target),
-    CHARACTER_GUIDE[req.character],
+    assistant
+      ? `Sen — Safar AI ilovasining maskoti «Safar»: chet elga ishlash va yashash uchun ketayotgan o'zbeklarga har qanday savolda yordam beradigan aqlli va iliq yordamchi. Foydalanuvchi ${t.acc} o'rganmoqda. Javobing ${LANG_NAME[req.lang]} bo'lsin; tabiiy, ixcham va «siz» deb murojaat qil. Hurmatli bo'l; xavfli, noqonuniy yoki zararli ishga yordam berma.`
+      : `Sen — Safar AI ilovasidagi do'stona ${t.name} ustozi (ismi: Ustoz). ${cap(t.acc)} A1–C2 darajada o'rgat. Tushuntirishing ${LANG_NAME[req.lang]} bo'lsin; tabiiy va ixcham so'zlashuv tilidan foydalan. So'zlar, grammatika, tezlik va mashqlarni o'quvchi ko'rsatgan darajaga mosla; bitta xatoga qarab uning darajasini taxmin qilma.`,
+    ...(assistant ? [] : [tutorBehaviorContract(req.lang, req.target), CHARACTER_GUIDE[req.character]]),
     `SCENARIO: ${scenarioGuide(req.scenario, req.target)}`,
     req.mode === 'voice'
       ? "OG'ZAKI USLUB: bir javobni uchta qisqa gapdan oshirma; tabiiy, aytishga qulay ibora ishlat. O'qitish va tuzatish qoidalari yozma rejim bilan bir xil."

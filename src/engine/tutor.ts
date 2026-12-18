@@ -8,7 +8,7 @@ import { ROLES } from '../data/characters';
 
 export type Scenario = 'free' | 'interview' | 'cafe' | 'meet' | 'grammar' | 'mistakes';
 /** Migrant markazidagi AI yordamchilar (alohida ekranda, suhbat sahnalari ro'yxatida emas). */
-export type HelperScenario = 'exam' | 'letter' | 'jobcheck';
+export type HelperScenario = 'exam' | 'letter' | 'jobcheck' | 'assistant';
 export interface TutorImage {
   mime: 'image/jpeg' | 'image/png' | 'image/webp';
   data: string;
