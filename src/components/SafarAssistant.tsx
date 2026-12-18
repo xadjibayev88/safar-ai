@@ -1,4 +1,4 @@
-// Safar AI'dagi Ziyo yordamchi: ekran burchagidagi maskot → AI ustoz, ish suhbati, tarjima va bugungi reja.
+// Safar AI'dagi «Safar» yordamchi (umumiy Ziyo maskoti, ilovada nomi «Safar» — egasi 2026-12-18): ekran burchagidagi maskot → AI ustoz, ish suhbati, tarjima va bugungi reja.
 // Maskot va karta umumiy modul — src/shared/ziyo (Xojibayev Islomjon ilovalarining yagona maskoti).
 import { ZiyoCard, type ZiyoSfx } from '../shared/ziyo/ZiyoCard';
 import { handTutor } from '../engine/tutor-handoff';
@@ -17,13 +17,14 @@ export function SafarAssistant({ hidden }: { hidden?: boolean }) {
   };
   return (
     <ZiyoCard
+      name="Safar"
       theme="zy-theme-safar"
       storageKey="safar.ziyo"
       hidden={hidden}
       tagline={`${lang.name} bo'yicha yordamchingiz`}
       cta="Boshladik"
       question="Bugun nima qilamiz?"
-      placeholder="Ziyo'ga yozing…"
+      placeholder="Safar'ga yozing…"
       sfx={sfx}
       chips={[
         { id: 'speak', label: 'Gapirib mashq qilay', icon: <Ic name="mic" size={16} /> },
