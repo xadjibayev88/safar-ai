@@ -7,6 +7,7 @@ import '@fontsource/plus-jakarta-sans/800.css';
 import './styles.css';
 import './theme-safar.css';
 import './redesign.css';
+import './motion-play.css';
 import { initTheme } from './engine/theme';
 import { targetLang } from './langs';
 import { loadCourse } from './data/course-load';
