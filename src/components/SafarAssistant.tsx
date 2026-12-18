@@ -18,6 +18,7 @@ export function SafarAssistant({ hidden }: { hidden?: boolean }) {
   return (
     <ZiyoCard
       name="Safar"
+      variant="safar"
       theme="zy-theme-safar"
       storageKey="safar.ziyo"
       hidden={hidden}
