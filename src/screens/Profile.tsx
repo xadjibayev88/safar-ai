@@ -2,7 +2,7 @@ import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { ReviewForm } from '../components/SocialProof';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
-import { addHomeWithResult, shareApp, canInstallPwa, installPwa, openInBrowser } from '../engine/tg-app';
+import { shareApp } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
 import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
@@ -198,60 +198,14 @@ function LanguageSetting() {
   );
 }
 
-/** Faqat Telegram ichida: do'stga ulashish va bosh ekranga qo'shish. */
+/** Faqat Telegram ichida: do'stga ulashish. «Bosh ekranga qo'shish» olib tashlandi (egasi 2026-12-19: ko'p telefonda ishlamadi). */
 function TelegramExtras() {
-  const [pwa, setPwa] = useState(canInstallPwa());
-  useEffect(() => {
-    const on = () => setPwa(canInstallPwa());
-    window.addEventListener('safar:installable', on);
-    return () => window.removeEventListener('safar:installable', on);
-  }, []);
-  const tgApp = inTelegram();
-  const [homeHelp, setHomeHelp] = useState<null | 'waiting' | 'help' | 'added'>(null);
-  // Telegram'dan «Brauzerda ochish» bilan kelganda (?install=1) — o'rnatish yo'riqnomasi ko'rsatiladi.
-  const wantInstall = !tgApp && /[?&]install=1/.test(location.search);
-  if (!tgApp && !pwa && !wantInstall) return null;
-  const home = () => {
-    if (tgApp) {
-      setHomeHelp('waiting');
-      void addHomeWithResult().then((r) => setHomeHelp(r === 'unknown' ? 'help' : 'added'));
-    } else void installPwa().then(() => setPwa(false));
-  };
+  if (!inTelegram()) return null;
   return (
     <div className="tg-extras">
-      {tgApp && (
-        <button type="button" className="btn btn-ghost btn-lg" onClick={() => shareApp('')}>
-          <Ic name="heart" size={18} /> Do'stga ulashish
-        </button>
-      )}
-      {(tgApp || pwa) && (
-        <button type="button" className={`btn btn-lg ${wantInstall ? 'btn-primary' : 'btn-ghost'}`} onClick={home}>
-          <Ic name="compass" size={18} /> Ilovani bosh ekranga qo'shish
-        </button>
-      )}
-      {wantInstall && !pwa && (
-        <div className="home-help">
-          <b>Ilovani telefonga o'rnatish</b>
-          <p>Android (Chrome): yuqoridagi <b>⋮</b> menyu → <b>«Ilovani o'rnatish»</b> yoki <b>«Bosh ekranga qo'shish»</b>.</p>
-          <p>iPhone (Safari): pastdagi <b>Ulashish</b> tugmasi → <b>«Bosh ekranga»</b>.</p>
-        </div>
-      )}
-      {homeHelp === 'added' && <p className="home-help ok">Tayyor — Safar AI bosh ekraningizda.</p>}
-      {homeHelp === 'help' && (
-        <div className="home-help">
-          <b>Belgi paydo bo'lmadimi?</b>
-          <p>Ko'p Android telefonlarda (Realme, Oppo, OnePlus, Xiaomi, Vivo) Telegram'ga bosh ekranga belgi qo'yish ruxsati o'chiq bo'ladi:</p>
-          <ol>
-            <li>Telefon <b>Sozlamalar</b> → <b>Ilovalar</b> → <b>Telegram</b></li>
-            <li><b>Ruxsatlar</b> (yoki «Boshqa ruxsatlar») → <b>Ish stoli yorliqlari</b> / «Home screen shortcuts» → <b>Ruxsat berish</b></li>
-            <li>Telegram'ga qaytib, tugmani yana bosing</li>
-          </ol>
-          <p>Yoki ilovani brauzerda ochib, «Ilovani o'rnatish» orqali qo'shing:</p>
-          <button type="button" className="btn btn-primary" onClick={openInBrowser}>
-            <Ic name="globe" size={18} /> Brauzerda ochish
-          </button>
-        </div>
-      )}
+      <button type="button" className="btn btn-ghost btn-lg" onClick={() => shareApp('')}>
+        <Ic name="heart" size={18} /> Do'stga ulashish
+      </button>
     </div>
   );
 }

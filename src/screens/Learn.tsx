@@ -110,7 +110,9 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
             ? topLevel === 'C2'
               ? 'Tabriklaymiz! Siz C2 — eng yuqori darajaga yetdingiz.'
               : `Tabriklaymiz! Siz ${topLevel} darajasini tugatdingiz. Keyingi daraja tez orada qo'shiladi.`
-            : `Yo'l oxiri — ${topLevel} darajasi. Keyingi darajalar tez orada qo'shiladi.`}
+            : topLevel === 'C2'
+              ? "Yo'l oxiri — C2, eng yuqori daraja."
+              : `Yo'l oxiri — ${topLevel} darajasi. Keyingi darajalar tez orada qo'shiladi.`}
         </p>
       </div>
       {order.map(({ u, ui }) => {

@@ -22,7 +22,13 @@ initTheme();
 document.documentElement.dataset.lang = targetLang();
 
 // Faqat joriy til kursi yuklanadi, keyin ilova (boot.tsx) — boshqa 5 tilning darslari yuklanmaydi.
-void Promise.all([loadCourse(targetLang()).catch(() => loadCourse('de')), import('./boot')]).then(([, m]) => m.boot());
+// Muhim: avval kurs, keyin ilova. course.ts COURSE ni modul yuklanganda bir marta oladi — ilova kursdan oldin
+// yuklansa ro'yxat bo'sh qolardi (egasi 2026-12-19: «darajalar yo'qoldi»).
+void loadCourse(targetLang())
+  .catch(() => loadCourse('de'))
+  .catch(() => [])
+  .then(() => import('./boot'))
+  .then((m) => m.boot());
 
 declare const __BUILD__: string;
 
