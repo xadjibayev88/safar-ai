@@ -229,10 +229,11 @@ function menuKb(admin: boolean) {
   const rows: { text: string; web_app?: { url: string } }[][] = [
     [{ text: MENU.app, web_app: { url: appUrl() } }],
     [{ text: MENU.quiz }, { text: MENU.word }],
-    [{ text: MENU.words, web_app: { url: tabUrl('practice') } }, { text: MENU.lang }],
-    HAS_DICT ? [{ text: MENU.dict }, { text: MENU.help }] : [{ text: MENU.help }],
+    [{ text: MENU.words, web_app: { url: tabUrl('practice') } }, { text: MENU.dict, web_app: { url: tabUrl('dict') } }],
+    [{ text: MENU.lang }],
   ];
-  if (admin) rows.push([{ text: ADMIN_STATS_BUTTON }, { text: ADMIN_DASH_BUTTON }]);
+  // GoTopic'dagidek (egasi 2026-12-19): Lug'at ilovada ochiladi, adminga faqat «Dashboard»; «Yordam» va «Statistika» tugmalari yo'q (/help va /stats buyruqlari qoladi).
+  if (admin) rows.push([{ text: ADMIN_DASH_BUTTON }]);
   return { keyboard: rows, resize_keyboard: true, is_persistent: true, input_field_placeholder: HAS_DICT ? "So'z yozing yoki menyudan tanlang" : 'Menyudan tanlang' };
 }
 
@@ -340,7 +341,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (arg.startsWith('pay_') || arg === 'plans') return send(chat, plansText(), { reply_markup: plansKb() });
       await send(chat, welcomeText(name), { reply_markup: mainKb() });
       const isAdmin = adminChats().includes(chat);
-      await send(chat, isAdmin ? '⌨️ Menyu pastda. 🔐 Admin: «📊 Statistika» — faqat sizga ko\'rinadi.' : '⌨️ Tezkor menyu pastda 👇', { reply_markup: menuKb(isAdmin) });
+      await send(chat, isAdmin ? '⌨️ Menyu pastda. 🔐 Admin: «📈 Dashboard» — faqat sizga ko\'rinadi.' : '⌨️ Tezkor menyu pastda 👇', { reply_markup: menuKb(isAdmin) });
       if (me.total === 0) await send(chat, "🌐 Qaysi tilni o'rganyapsiz? Tanlang — viktorina va kun so'zi shu tilda keladi.", { reply_markup: langKb(me.lang) });
       return;
     }
