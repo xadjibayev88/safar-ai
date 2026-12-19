@@ -2,6 +2,7 @@
 // Cheksiz animatsiya yo'q; «harakatni kamaytirish» yoqilgan bo'lsa chizilmaydi.
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { reducedMotion } from '../engine/reduce-motion';
 
 const N = 46;
 const LIFE = 3.6;
@@ -10,7 +11,7 @@ export function Burst3D({ height = 260 }: { height?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = ref.current;
-    if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!host || reducedMotion()) return;
     const w = host.clientWidth || 360;
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));

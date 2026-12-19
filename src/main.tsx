@@ -9,9 +9,13 @@ import './theme-safar.css';
 import './redesign.css';
 import './motion-play.css';
 import './mascot-motion.css';
+import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { targetLang } from './langs';
 import { loadCourse } from './data/course-load';
+import { initMotionPref } from './engine/reduce-motion';
+
+initMotionPref();
 
 initTheme();
 // Har til o'z rang palitrasini oladi (theme-safar.css, html[data-lang]).

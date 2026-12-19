@@ -4,6 +4,7 @@
 // shu sabab ekranda nechta maskot bo'lsa ham bitta WebGL konteksti ishlatiladi.
 import * as THREE from 'three';
 import { planePause } from './pause';
+import { reducedMotion } from '../../engine/reduce-motion';
 
 export type PlaneMood = 'happy' | 'sad' | 'cheer' | 'think' | 'sleep';
 
@@ -36,7 +37,7 @@ let renderer: THREE.WebGLRenderer | null = null;
 let failed = false;
 const instances = new Set<PlaneInstance>();
 let raf = 0;
-const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = reducedMotion();
 
 interface Rig {
   scene: THREE.Scene;

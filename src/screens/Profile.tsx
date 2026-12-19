@@ -18,6 +18,7 @@ import { AccountCard } from '../components/AccountCard';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { FlipStat } from '../components/fx2/FlipStat';
 import { useAccount } from '../state/account';
+import { MotionSetting } from '../components/MotionSetting';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
   const { state, update, reset } = useStore();
@@ -132,6 +133,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <TargetSetting />
       <LanguageSetting />
         <ThemeSetting />
+        <MotionSetting />
       </div>
       <TelegramExtras />
       <h2 className="section-title">Fikringiz</h2>
