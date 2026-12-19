@@ -378,7 +378,7 @@ export function App() {
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
-      <WelcomeBack app="safar" variant="safar" hidden={!!blocked} lost={state.lostStreak} />
+      <WelcomeBack app="safar" variant="safar" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} />
       <SafarAssistant hidden={tab === 'tutor' || blocked || aiConsentOpen} />
 
       {blocked && (
