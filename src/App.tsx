@@ -1,4 +1,5 @@
 import { motionAllowed } from './engine/motion';
+import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
@@ -319,8 +320,8 @@ export function App() {
     if (lvl === 'A2' || lvl === 'B1' || lvl === 'B2') setSession({ kind: 'jump', level: lvl });
   }, [state.onboarded]);
 
-  if (!state.onboarded && !targetChosen()) return <TargetPicker />;
-  if (!state.onboarded) return <Onboarding />;
+  if (!state.onboarded && !targetChosen()) return <><TargetPicker /><Intro app="safar" variant="safar" color="#2F7BFF" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
+  if (!state.onboarded) return <><Onboarding /><Intro app="safar" variant="safar" color="#2F7BFF" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
   if (session)
     return (
       <Suspense fallback={<Loading />}>
