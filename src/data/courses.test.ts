@@ -11,27 +11,32 @@ import { EN_COURSE_B } from './course-en-b';
 import { RU_COURSE_B } from './course-ru-b';
 import { PL_COURSE_B } from './course-pl-b';
 import { JA_COURSE_B } from './course-ja-b';
+import { DE_COURSE_C } from './course-de-c';
+import { EN_COURSE_C } from './course-en-c';
+import { RU_COURSE_C } from './course-ru-c';
+import { PL_COURSE_C } from './course-pl-c';
+import { JA_COURSE_C } from './course-ja-c';
+import { byLevel } from './course-build';
 import { TARGETS, type TargetLang } from '../langs';
 import { tokenize } from '../engine/text';
 import { hasKana, toRomaji } from '../engine/romaji';
 
 const COURSES: [TargetLang, Unit[]][] = [
-  ['de', [...DE_COURSE, ...DE_COURSE_EXT, ...DE_COURSE_B]],
-  ['en', [...EN_COURSE, ...EN_COURSE_B]],
-  ['ru', [...RU_COURSE, ...RU_COURSE_B]],
-  ['pl', [...PL_COURSE, ...PL_COURSE_B]],
-  ['ja', [...JA_COURSE, ...JA_COURSE_B]],
+  ['de', byLevel([...DE_COURSE, ...DE_COURSE_EXT, ...DE_COURSE_B, ...DE_COURSE_C])],
+  ['en', byLevel([...EN_COURSE, ...EN_COURSE_B, ...EN_COURSE_C])],
+  ['ru', byLevel([...RU_COURSE, ...RU_COURSE_B, ...RU_COURSE_C])],
+  ['pl', byLevel([...PL_COURSE, ...PL_COURSE_B, ...PL_COURSE_C])],
+  ['ja', byLevel([...JA_COURSE, ...JA_COURSE_B, ...JA_COURSE_C])],
 ];
 
 describe.each(COURSES)('%s kursi (Safar AI)', (lang, course) => {
-  it('23 ta mavzu: A1 (1–8), A2 (9–13), B1 (14–16), B2 (17–19), C1 (20–21), C2 (22–23)', () => {
-    expect(course.map((u) => u.id)).toEqual(Array.from({ length: 23 }, (_, i) => `u${i + 1}`));
-    const lv = (from: number, to: number) => course.slice(from - 1, to).map((u) => u.level);
-    expect(new Set(lv(9, 13))).toEqual(new Set(['A2']));
-    expect(new Set(lv(14, 16))).toEqual(new Set(['B1']));
-    expect(new Set(lv(17, 19))).toEqual(new Set(['B2']));
-    expect(new Set(lv(20, 21))).toEqual(new Set(['C1']));
-    expect(new Set(lv(22, 23))).toEqual(new Set(['C2']));
+  it("31 ta mavzu, daraja bo'yicha tartibda: A1 8, A2 5, B1 5, B2 5, C1 4, C2 4", () => {
+    expect(new Set(course.map((u) => u.id))).toEqual(new Set(Array.from({ length: 31 }, (_, i) => `u${i + 1}`)));
+    const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    const idx = course.map((u) => order.indexOf(u.level ?? 'A1'));
+    expect(idx).toEqual([...idx].sort((a, b) => a - b));
+    const count = (lv: string) => course.filter((u) => (u.level ?? 'A1') === lv).length;
+    expect(order.map(count)).toEqual([8, 5, 5, 5, 4, 4]);
   });
 
   it("har dars to'liq: noyob id, kamida 6 so'z va 4 gap, qo'llanma bor", () => {
@@ -65,7 +70,7 @@ describe.each(COURSES)('%s kursi (Safar AI)', (lang, course) => {
 
 describe('yapon kursi: romaji', () => {
   it("har bir kana matn to'liq lotinchaga o'giriladi", () => {
-    for (const u of JA_COURSE)
+    for (const u of [...JA_COURSE, ...JA_COURSE_B, ...JA_COURSE_C])
       for (const l of u.lessons)
         for (const t of [...l.words.map((w) => w.fr), ...l.sentences.map((s) => s.fr)]) {
           if (!hasKana(t)) continue;

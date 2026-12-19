@@ -47,6 +47,15 @@ export const TOPICS: Topic[] = [
   { id: 'u21', level: 'C1', title: 'Huquq va idoralar', description: 'Doimiy yashash, fuqarolik va huquqiy yordam', color: '#2DD4BF', lessons: ['Doimiy yashash', 'Huquqiy yordam'] },
   { id: 'u22', level: 'C2', title: 'Nozik til', description: 'Iboralar, kinoya va madaniy nozikliklar', color: '#FB923C', lessons: ['Iboralar', 'Kinoya va ohang'] },
   { id: 'u23', level: 'C2', title: 'Notiqlik', description: 'Taqdimot, nutq va bahs', color: '#38BDF8', lessons: ['Taqdimot', 'Bahs'] },
+  // Qo'shimcha yuqori daraja mavzulari (egasi 2026-12-19: «kurslarni C2 gacha yetkaz»). Yo'lda o'z darajasi ichida turadi.
+  { id: 'u24', level: 'B1', title: 'Telefon va onlayn xizmatlar', description: "Qo'ng'iroq, xabar va onlayn ariza", color: '#22D3EE', lessons: ['Telefonda', 'Onlayn ariza'] },
+  { id: 'u25', level: 'B1', title: 'Hamkasblar bilan', description: 'Tanaffusdagi suhbat, rejalar va taklif', color: '#A3E635', lessons: ['Tanaffusda', 'Rejalar'] },
+  { id: 'u26', level: 'B2', title: 'Xavfsizlik va qoidalar', description: "Ko'rsatma, xavf va hodisa haqida xabar", color: '#F97316', lessons: ["Ko'rsatma", 'Hodisa hisoboti'] },
+  { id: 'u27', level: 'B2', title: 'Soliq va ijtimoiy yordam', description: "Soliq qaytarish, nafaqa va pensiya badali", color: '#14B8A6', lessons: ['Soliq', 'Nafaqa'] },
+  { id: 'u28', level: 'C1', title: 'Yuqori darajadagi suhbat', description: "O'zingizni taqdim etish va qiyin savollar", color: '#8B5CF6', lessons: ["O'zimni taqdim etish", 'Qiyin savollar'] },
+  { id: 'u29', level: 'C1', title: 'Hisobot va yozishma', description: 'Hisobot, rasmiy xat va qisqa xulosa', color: '#0EA5E9', lessons: ['Hisobot', 'Rasmiy xat'] },
+  { id: 'u30', level: 'C2', title: 'Madaniyat va odob', description: "Urf-odat, odob qoidalari va nozik vaziyatlar", color: '#EC4899', lessons: ['Urf-odatlar', 'Nozik vaziyatlar'] },
+  { id: 'u31', level: 'C2', title: 'Murakkab muhokama', description: 'Dalil keltirish, e’tiroz va xulosa', color: '#6366F1', lessons: ['Dalillar', 'Xulosa'] },
 ];
 
 const word = ([fr, uz, emoji, alt]: W): Word => ({ fr, uz, ...(emoji ? { emoji } : {}), ...(alt?.length ? { alt } : {}) });
@@ -71,4 +80,13 @@ export function buildCourse(data: UnitData[], start = 0): Unit[] {
       lessons: d.lessons.map(([ws, ss], j) => ({ id: `${t.id}l${j + 1}`, title: t.lessons[j], words: ws.map(word), sentences: ss.map(sentence) })),
     };
   });
+}
+
+const LEVEL_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+/** Bo'limlarni daraja bo'yicha tartiblaydi (bir daraja ichida tartib saqlanadi). */
+export function byLevel(units: Unit[]): Unit[] {
+  return units
+    .map((u, i) => ({ u, i }))
+    .sort((a, b) => LEVEL_ORDER.indexOf(a.u.level ?? 'A1') - LEVEL_ORDER.indexOf(b.u.level ?? 'A1') || a.i - b.i)
+    .map((x) => x.u);
 }

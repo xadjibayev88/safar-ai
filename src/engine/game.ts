@@ -453,7 +453,10 @@ export function buildPath(unitIndex: number): PathNode[] {
 export function isLessonUnlocked(s: GameState, lessonId: string): boolean {
   const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
   if (idx <= 0) return true;
-  return !!s.lessonsDone[ALL_LESSONS[idx - 1].id];
+  if (s.lessonsDone[ALL_LESSONS[idx - 1].id]) return true;
+  // Yo'lga yangi bo'lim qo'shilganda oldin o'tilgan darslar qulflanib qolmasin: keyingi biror dars bajarilgan bo'lsa, bu dars ochiq.
+  for (let i = idx + 1; i < ALL_LESSONS.length; i++) if (s.lessonsDone[ALL_LESSONS[i].id]) return true;
+  return false;
 }
 
 export function nodeState(s: GameState, node: PathNode): 'locked' | 'active' | 'done' {
