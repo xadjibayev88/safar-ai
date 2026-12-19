@@ -1,4 +1,5 @@
 import { motionAllowed } from './engine/motion';
+import { WelcomeBack } from './components/WelcomeBack';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
@@ -377,6 +378,7 @@ export function App() {
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
+      <WelcomeBack app="safar" variant="safar" hidden={!!blocked} />
       <SafarAssistant hidden={tab === 'tutor' || blocked || aiConsentOpen} />
 
       {blocked && (
