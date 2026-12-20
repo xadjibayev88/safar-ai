@@ -9,6 +9,7 @@ import './theme-safar.css';
 import './redesign.css';
 import './motion-play.css';
 import './mascot-motion.css';
+import './fx-60.css';
 import './reduce-motion.css';
 import { initTheme } from './engine/theme';
 import { targetLang } from './langs';
