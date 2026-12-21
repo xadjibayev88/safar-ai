@@ -1397,5 +1397,20 @@
  "Zumrad": "祖母绿",
  "Русский": "Русский",
  "cheklovsiz.": "无限制。",
- "Tilni": "语言"
+ "Tilni": "语言",
+ "Qurilmangizda {0} ovoz topilmadi — Ustoz {1}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.": "您的设备上没有{0}语音，老师朗读{1}部分，其余以字幕显示。",
+ "o'zbekcha": "乌兹别克语",
+ "русский": "俄语",
+ "english": "英语",
+ "қазақша": "哈萨克语",
+ "кыргызча": "吉尔吉斯语",
+ "тоҷикӣ": "塔吉克语",
+ "türkçe": "土耳其语",
+ "中文": "中文",
+ "nemis tili": "德语",
+ "ingliz tili": "英语",
+ "fransuz tili": "法语",
+ "rus tili": "俄语",
+ "yapon tili": "日语",
+ "polyak tili": "波兰语"
 }

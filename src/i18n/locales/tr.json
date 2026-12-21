@@ -1397,5 +1397,20 @@
  "Zumrad": "Zümrüt",
  "Русский": "Русский",
  "cheklovsiz.": "sınırsızca.",
- "Tilni": "Dili"
+ "Tilni": "Dili",
+ "Qurilmangizda {0} ovoz topilmadi — Ustoz {1}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.": "Cihazınızda {0} ses bulunamadı — öğretmen {1} kısımlarını okur, gerisi altyazıda görünür.",
+ "o'zbekcha": "Özbekçe",
+ "русский": "Rusça",
+ "english": "İngilizce",
+ "қазақша": "Kazakça",
+ "кыргызча": "Kırgızca",
+ "тоҷикӣ": "Tacikçe",
+ "türkçe": "Türkçe",
+ "中文": "Çince",
+ "nemis tili": "Almanca",
+ "ingliz tili": "İngilizce",
+ "fransuz tili": "Fransızca",
+ "rus tili": "Rusça",
+ "yapon tili": "Japonca",
+ "polyak tili": "Lehçe"
 }

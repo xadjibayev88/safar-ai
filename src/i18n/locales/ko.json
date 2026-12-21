@@ -1397,5 +1397,20 @@
  "Zumrad": "에메랄드",
  "Русский": "Русский",
  "cheklovsiz.": "제한 없이.",
- "Tilni": "언어를"
+ "Tilni": "언어를",
+ "Qurilmangizda {0} ovoz topilmadi — Ustoz {1}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.": "기기에 {0} 음성이 없습니다. 선생님이 {1} 부분을 읽고, 나머지는 자막으로 표시됩니다.",
+ "o'zbekcha": "우즈베크어",
+ "русский": "러시아어",
+ "english": "영어",
+ "қазақша": "카자흐어",
+ "кыргызча": "키르기스어",
+ "тоҷикӣ": "타지크어",
+ "türkçe": "튀르키예어",
+ "中文": "중국어",
+ "nemis tili": "독일어",
+ "ingliz tili": "영어",
+ "fransuz tili": "프랑스어",
+ "rus tili": "러시아어",
+ "yapon tili": "일본어",
+ "polyak tili": "폴란드어"
 }

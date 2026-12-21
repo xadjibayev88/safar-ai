@@ -1397,5 +1397,20 @@
  "Zumrad": "Emerald",
  "Русский": "Русский",
  "cheklovsiz.": "बिना किसी सीमा के।",
- "Tilni": "भाषाएँ"
+ "Tilni": "भाषाएँ",
+ "Qurilmangizda {0} ovoz topilmadi — Ustoz {1}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.": "आपके डिवाइस पर {0} आवाज़ नहीं मिली — शिक्षक {1} वाले हिस्से पढ़ते हैं, बाकी उपशीर्षक में दिखता है।",
+ "o'zbekcha": "उज़्बेक",
+ "русский": "रूसी",
+ "english": "अंग्रेज़ी",
+ "қазақша": "कज़ाख़",
+ "кыргызча": "किर्गीज़",
+ "тоҷикӣ": "ताजिक",
+ "türkçe": "तुर्की",
+ "中文": "चीनी",
+ "nemis tili": "जर्मन",
+ "ingliz tili": "अंग्रेज़ी",
+ "fransuz tili": "फ़्रेंच",
+ "rus tili": "रूसी",
+ "yapon tili": "जापानी",
+ "polyak tili": "पोलिश"
 }
