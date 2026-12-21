@@ -19,6 +19,9 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { FlipStat } from '../components/fx2/FlipStat';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
+import { FingerIcon, PinSetupSheet } from '../components/PinLock';
+import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
+import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
 
 export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }) {
   const { state, update, reset } = useStore();
@@ -134,6 +137,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <LanguageSetting />
         <ThemeSetting />
         <MotionSetting />
+        <PinSetting />
       </div>
       <TelegramExtras />
       <h2 className="section-title">Fikringiz</h2>
@@ -236,6 +240,88 @@ function ThemeSetting() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+const APP_NAME = 'Safar AI';
+
+/** Shaxsiy PIN: qo'yilsa, ilova ochilganda «sling» uslubidagi qulf ekrani PIN so'raydi. */
+function PinSetting() {
+  const [on, setOn] = useState(hasPin);
+  const [sheet, setSheet] = useState<null | 'set' | 'change' | 'off'>(null);
+  const verifyCurrent = async (pin: string): Promise<true | string> => {
+    const r = await verifyPin(pin);
+    return r.ok ? true : r.waitMs ? `Juda ko'p urinish. ${Math.ceil(r.waitMs / 1000)} soniya kuting.` : "Noto'g'ri PIN.";
+  };
+  return (
+    <>
+    <div className="setting pin-setting">
+      <span>
+        <Ic name="lock" size={18} /> Kirish paroli (PIN)
+        <br />
+        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
+      </span>
+      {on ? (
+        <span className="pin-actions">
+          <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
+          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
+        </span>
+      ) : (
+        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+      )}
+      {sheet && (
+        <PinSetupSheet
+          mode={sheet}
+          verifyCurrent={verifyCurrent}
+          save={setPin}
+          remove={() => {
+            clearPin();
+            disableBio();
+          }}
+          onClose={() => {
+            setSheet(null);
+            setOn(hasPin());
+          }}
+        />
+      )}
+    </div>
+    {on && <BioSetting />}
+    </>
+  );
+}
+
+/** Barmoq izi / Face ID: PIN yoqilgan bo'lsa, qulfni bir tegishda ochish (PIN zaxira bo'lib qoladi). */
+function BioSetting() {
+  const [can, setCan] = useState(false);
+  const [bio, setBio] = useState(bioEnabled);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    void bioAvailable().then(setCan);
+  }, []);
+  if (!can) return null;
+  const label = bioLabel();
+  const toggle = async () => {
+    setMsg('');
+    if (bio) {
+      disableBio();
+      setBio(false);
+      return;
+    }
+    const r = await enableBio(APP_NAME);
+    if (r === true) setBio(true);
+    else setMsg(r);
+  };
+  return (
+    <div className="setting pin-setting">
+      <span>
+        <FingerIcon size={18} /> {label} bilan ochish
+        <br />
+        <small className="muted">{msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
+      </span>
+      <button type="button" className={`btn small ${bio ? 'btn-text' : 'btn-primary'}`} onClick={() => void toggle()}>
+        {bio ? "O'chirish" : 'Yoqish'}
+      </button>
     </div>
   );
 }

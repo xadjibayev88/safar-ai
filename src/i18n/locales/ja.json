@@ -1883,5 +1883,8 @@
  "Polyak tili": "ポーランド語",
  "Koreys tili": "韓国語",
  "Mos kelmadi": "一致しませんでした",
- "Shaxsiy PIN": "個人 PIN"
+ "Shaxsiy PIN": "個人 PIN",
+ "Yoqilgan — ilova ochilganda bir tegishda ochiladi.": "有効 — アプリを開いたときにシングルタップで開きます。",
+ "PIN o‘rniga barmoq izi yoki yuz bilan oching.": "PINの代わりに指紋または顔でロックを解除します。",
+ "Yoqish": "オンにする"
 }

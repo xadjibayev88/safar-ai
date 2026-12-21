@@ -9,15 +9,15 @@ html body .lock-screen {
 html body .lock-screen.sheet-mode { background: rgba(26, 22, 56, .42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html body .lock-screen .lock-aurora { display: none; }
 
-html body .pin-card.sling {
+html body .lock-screen .pin-card.sling {
   max-width: 360px; padding: 16px 20px 18px; border-radius: 30px; color: var(--sl-ink, #15131f); text-align: center;
   background: #fff; border: 1px solid rgba(108, 92, 231, .08);
   box-shadow: 0 30px 70px rgba(76, 60, 170, .16), 0 2px 6px rgba(76, 60, 170, .06);
 }
-html body .pin-card.sling .pin-grabber { background: #e4e2ec; margin-bottom: 14px; }
-html body .pin-card.sling .pin-title { color: #15131f; font-size: 20px; font-weight: 800; transition: color .25s; }
-html body .pin-card.sling .pin-sub { color: #8a8797; font-size: 13px; min-height: 18px; margin-top: 4px; }
-html body .pin-card.sling.sl-error .pin-title, html body .pin-card.sling.sl-error .pin-sub { color: #e5484d; }
+html body .lock-screen .pin-card.sling .pin-grabber { background: #e4e2ec; margin-bottom: 14px; }
+html body .lock-screen .pin-card.sling .pin-title { color: #15131f; font-size: 20px; font-weight: 800; transition: color .25s; }
+html body .lock-screen .pin-card.sling .pin-sub { color: #8a8797; font-size: 13px; min-height: 18px; margin-top: 4px; }
+html body .lock-screen .pin-card.sling.sl-error .pin-title, html body .lock-screen .pin-card.sling.sl-error .pin-sub { color: #e5484d; }
 
 /* ——— sling maydoni ——— */
 .sl-stage { position: relative; margin: 6px 0 4px; }
@@ -101,7 +101,7 @@ html body .lock-screen .pin-card.sling .pin-bio-msg { color: #8a8797; }
 html body .lock-screen .pin-close { background: #fff; color: #15131f; box-shadow: 0 8px 20px rgba(76, 60, 170, .14); }
 
 /* ——— yakuniy profil kartasi ——— */
-html body .pin-card.sling.sl-done { padding: 0; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+html body .lock-screen .pin-card.sling.sl-done { padding: 0; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .sl-profile { position: relative; width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; text-align: left;
   padding: 20px 20px 18px; border-radius: 26px; background: #fff; box-shadow: 0 30px 70px rgba(76, 60, 170, .16);
   animation: sl-card .5s cubic-bezier(.2, .9, .3, 1.15) both; }
@@ -141,3 +141,8 @@ html body .pin-card.sling.sl-done { padding: 0; background: none; border: 0; box
 }
 html[data-motion='reduce'] .sl-field > span, html[data-motion='reduce'] .sl-box, html[data-motion='reduce'] .sl-profile,
 html[data-motion='reduce'] .sl-verified, html[data-motion='reduce'] .sl-pava { transition-duration: .01s !important; animation: none !important; }
+
+/* Profil sozlamasidagi PIN qatori */
+.settings .pin-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
+.settings .pin-setting > span:first-child { flex: 1 1 200px; min-width: 0; }
+.settings .pin-setting .pin-actions { display: flex; gap: 8px; flex: none; }

@@ -1878,5 +1878,8 @@
  "Polyak tili": "Lehçe",
  "Koreys tili": "Korece",
  "Mos kelmadi": "Eşleşmedi",
- "Shaxsiy PIN": "Kişisel PIN"
+ "Shaxsiy PIN": "Kişisel PIN",
+ "Yoqilgan — ilova ochilganda bir tegishda ochiladi.": "Etkin — uygulama açıldığında tek bir dokunuşla açılır.",
+ "PIN o‘rniga barmoq izi yoki yuz bilan oching.": "PIN yerine parmak izi veya yüz kullanarak kilidi açın.",
+ "Yoqish": "Aç"
 }

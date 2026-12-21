@@ -1882,5 +1882,8 @@
  "Polyak tili": "Поляк тілі",
  "Koreys tili": "Корей тілі",
  "Mos kelmadi": "Сәйкес келмеді",
- "Shaxsiy PIN": "Жеке PIN"
+ "Shaxsiy PIN": "Жеке PIN",
+ "Yoqilgan — ilova ochilganda bir tegishda ochiladi.": "Қосылған — қолданба ашылғанда бір рет түрту арқылы ашылады.",
+ "PIN o‘rniga barmoq izi yoki yuz bilan oching.": "Құлыпты PIN орнына саусақ ізімен немесе бетпен ашыңыз.",
+ "Yoqish": "Қосу"
 }

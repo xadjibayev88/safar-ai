@@ -1887,5 +1887,8 @@
  "Polyak tili": "폴란드어",
  "Koreys tili": "한국어",
  "Mos kelmadi": "일치하지 않음",
- "Shaxsiy PIN": "개인 PIN"
+ "Shaxsiy PIN": "개인 PIN",
+ "Yoqilgan — ilova ochilganda bir tegishda ochiladi.": "활성화됨 — 앱이 열릴 때 한 번 탭하면 열립니다.",
+ "PIN o‘rniga barmoq izi yoki yuz bilan oching.": "PIN 대신 지문이나 얼굴로 잠금을 해제하세요.",
+ "Yoqish": "켜다"
 }
