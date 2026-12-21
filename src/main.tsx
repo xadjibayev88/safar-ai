@@ -13,6 +13,7 @@ import './fx-port.css';
 import './fx-60.css';
 import './reduce-motion.css';
 import './taste-pass.css';
+import './spells.css';
 import { initTheme } from './engine/theme';
 import { targetLang } from './langs';
 import { loadCourse } from './data/course-load';

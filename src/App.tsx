@@ -30,6 +30,7 @@ import { TabIcon } from './components/TabIcons';
 import { RewardedButton } from './components/RewardedButton';
 import { AiConsentDialog } from './components/AiConsentDialog';
 import { CountUp } from './components/CountUp';
+import { TearDay } from './components/TearDay';
 import { TabBar, type TabItem } from './components/TabBar';
 import { PullToRefresh } from './components/PullToRefresh';
 import { SafarAssistant } from './components/SafarAssistant';
@@ -471,7 +472,7 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
         </span>
       )}
       <StreakPop className={`stat streak ${active ? 'on' : ''}`}>
-        <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><CountUp value={state.streak} /></b>
+        <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><TearDay value={state.streak}><CountUp value={state.streak} /></TearDay></b>
       </StreakPop>
     </header>
   );
