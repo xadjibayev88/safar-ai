@@ -21,15 +21,39 @@ export interface PinWho {
 /** Sling geometriyasi (px, 300×212 maydon ichida). */
 const G = { w: 300, orbY: 38, anchorY: 118, anchorX: 16, pull: 84, ava: 60, pouch: 66 };
 
-function rope(x1: number, y1: number, x2: number, y2: number): CSSProperties {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  return {
-    left: `${x1}px`,
-    top: `${y1}px`,
-    width: `${Math.hypot(dx, dy)}px`,
-    transform: `rotate(${(Math.atan2(dy, dx) * 180) / Math.PI}deg)`,
-  } as CSSProperties;
+/** Bitta son uchun yengil prujina (rAF). Arqon, xalta va avatar hammasi shu qiymatdan hisoblanadi —
+ *  shuning uchun animatsiya o'rtasida ham arqon uchlari xaltadan ajralib qolmaydi. */
+function useSpring(target: number, k = 240, c = 22): number {
+  const [v, setV] = useState(target);
+  const st = useRef({ x: target, vel: 0, raf: 0, t: 0 });
+  useEffect(() => {
+    const s = st.current;
+    if (!motionAllowed()) {
+      s.x = target;
+      s.vel = 0;
+      setV(target);
+      return;
+    }
+    cancelAnimationFrame(s.raf);
+    s.t = 0;
+    const step = (now: number) => {
+      const dt = s.t ? Math.min(0.032, (now - s.t) / 1000) : 1 / 60;
+      s.t = now;
+      s.vel += (k * (target - s.x) - c * s.vel) * dt;
+      s.x += s.vel * dt;
+      if (Math.abs(target - s.x) < 0.05 && Math.abs(s.vel) < 0.05) {
+        s.x = target;
+        s.vel = 0;
+        setV(target);
+        return;
+      }
+      setV(s.x);
+      s.raf = requestAnimationFrame(step);
+    };
+    s.raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(s.raf);
+  }, [target, k, c]);
+  return v;
 }
 
 function Avatar({ who }: { who?: PinWho }) {
@@ -137,10 +161,13 @@ export function PinPad({
   const done = stage === 'card';
   const busy = stage !== 'input' && stage !== 'error';
   const filled = stage === 'error' ? 0.35 : pin.length / PIN_LENGTH;
-  const pull = stage === 'launch' || stage === 'burst' ? -14 : filled * G.pull;
-  const cy = G.anchorY + pull; // avatar markazi
+  const flying = stage === 'launch' || stage === 'burst';
+  // Otilishda arqon tez qaytadi (qattiqroq prujina), oddiy kiritishda yumshoq tortiladi.
+  const pull = useSpring(flying ? -14 : filled * G.pull, flying ? 520 : 240, flying ? 26 : 22);
+  const cy = G.anchorY + pull; // avatar markazi (arqonda)
   const pouchY = cy + G.ava / 2 - 6;
-  const avaY = stage === 'launch' || stage === 'burst' ? G.orbY : cy;
+  const fly = useSpring(flying ? 1 : 0, 300, 30);
+  const avaY = cy + (G.orbY - cy) * Math.min(1, Math.max(0, fly));
   const cx = G.w / 2;
   const half = G.pouch / 2;
 
@@ -210,9 +237,23 @@ export function PinPad({
             <i />
           </span>
           <span className="sl-trail" style={{ left: `${cx}px`, top: `${G.orbY}px`, height: `${G.anchorY - G.orbY}px` }} />
-          <span className="sl-rope" style={rope(G.anchorX, G.anchorY, cx - half + 4, pouchY)} />
-          <span className="sl-rope" style={rope(cx + half - 4, pouchY, G.w - G.anchorX, G.anchorY)} />
-          <span className="sl-pouch" style={{ left: `${cx - half}px`, top: `${pouchY - 6}px`, width: `${G.pouch}px` }} />
+          <svg className="sl-ropes" viewBox={`0 0 ${G.w} 238`} width={G.w} height="238">
+            <defs>
+              <linearGradient id="sl-rope-g" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#7FE3FF" />
+                <stop offset=".5" stopColor="#9B7BFF" />
+                <stop offset="1" stopColor="#7FE3FF" />
+              </linearGradient>
+            </defs>
+            <path
+              d={`M${G.anchorX} ${G.anchorY} L${cx - half + 2} ${pouchY} Q${cx} ${pouchY + 14} ${cx + half - 2} ${pouchY} L${G.w - G.anchorX} ${G.anchorY}`}
+              fill="none"
+              stroke="url(#sl-rope-g)"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span className="sl-anchor" style={{ left: `${G.anchorX}px`, top: `${G.anchorY}px` }} />
           <span className="sl-anchor" style={{ left: `${G.w - G.anchorX}px`, top: `${G.anchorY}px` }} />
           <span className="sl-ava" style={{ left: `${cx}px`, top: `${avaY}px` }}>
