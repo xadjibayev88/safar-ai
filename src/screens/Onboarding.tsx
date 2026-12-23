@@ -1,3 +1,4 @@
+import { Item3D, type Item3DName } from '../components/Item3D';
 import { currentLang, LANGUAGES, type Lang } from '../i18n';
 import { TARGETS, setTargetLang, targetAcc, targetLang, targetMeta, type TargetLang } from '../langs';
 import { chooseLanguage } from '../i18n/choose';
@@ -9,14 +10,14 @@ import { Mascot } from '../components/Mascot';
 import { speak } from '../engine/audio';
 import { AuthScreen } from './Auth';
 import { useAccount } from '../state/account';
-import { Ic, type IconName } from '../components/Icons';
+import { Ic } from '../components/Icons';
 import type { Cefr } from '../data/course';
 import { PlanFields, emptyPlan } from '../components/PlanCard';
 import { levelFromOnboarding, savePlan, type Plan } from '../engine/plan';
 
 /** Ilova haqida qisqa tanishtiruv kartalari. */
 const C = 'var(--c-main)';
-const FEATURES: { icon: IconName; title: string; text: string; c1: string; c2: string }[] = [
+const FEATURES: { icon: Item3DName; title: string; text: string; c1: string; c2: string }[] = [
   { icon: 'compass', title: 'Darslar', text: "Ish, hujjatlar, shifokor, uy-joy va transport — chet elda kerak bo'ladigan mavzular.", c1: C, c2: C },
   { icon: 'chat', title: 'AI ustoz', text: "Ovozli va matnli suhbat, ish suhbati mashqi va xatolar tahlili.", c1: C, c2: C },
   { icon: 'calendar', title: 'Shaxsiy reja', text: "Ketishingizgacha necha kun qolganini va bugun nima qilishni ko'rsatadi.", c1: C, c2: C },
@@ -179,7 +180,7 @@ export function Onboarding() {
             {FEATURES.map((f, i) => (
               <div key={f.title} className="ob-feature" style={{ ['--c1' as string]: f.c1, ['--c2' as string]: f.c2, ['--i' as string]: i }}>
                 <span className="ob-f-ico">
-                  <Ic name={f.icon} size={26} />
+                  <Item3D name={f.icon} size={52} />
                 </span>
                 <span>
                   <b>{f.title}</b>
