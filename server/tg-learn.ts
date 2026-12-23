@@ -111,6 +111,8 @@ export function learner(chat: string): Learner {
 }
 export const setLang = (chat: string, lang: TargetLang) => { learner(chat); table().prepare('UPDATE tg_learn SET lang = ? WHERE chat = ?').run(lang, chat); };
 export const setDaily = (chat: string, on: boolean) => { learner(chat); table().prepare('UPDATE tg_learn SET daily = ? WHERE chat = ?').run(on ? 1 : 0, chat); };
+/** Kunlik eslatma yoqilganmi (botni hali ochmagan yoki bloklagan odamda — yo'q). */
+export const dailyOn = (chat: string) => !!table().prepare('SELECT 1 FROM tg_learn WHERE chat = ? AND daily = 1 AND blocked = 0').get(chat);
 export const markBlocked = (chat: string) => table().prepare('UPDATE tg_learn SET blocked = 1 WHERE chat = ?').run(chat);
 export function score(chat: string, ok: boolean): { ok: number; total: number } {
   learner(chat);

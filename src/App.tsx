@@ -11,6 +11,8 @@ import { closeTopSheet, onSheetChange, sheetOpen } from './engine/sheetExit';
 import { openAtTop } from './engine/scrollTop';
 import { PaneGuard } from './components/Empty';
 import { StreakSheet, WeekRecapScene } from './components/StreakSheet';
+import { StreakWatcher } from './components/StreakScenes';
+import { useFriends } from './engine/friends';
 import { YearStory } from './components/YearStory';
 import { markYearSeen, yearReview, yearUnseen } from './engine/year';
 import { RewardScene } from './components/RewardScene';
@@ -19,7 +21,7 @@ import { wear } from './mascot3d';
 import { BoltIcon, CoinIcon, FlameIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { grantSuperFreeze, markRecapSeen, pendingLevel, pendingRecap, msToNextHeart, streakActiveToday, xpLevel } from './engine/game';
+import { canEarnBack, COMEBACK_GEMS, comebackReady, daysAway, grantSuperFreeze, markRecapSeen, pendingLevel, pendingRecap, msToNextHeart, streakActiveToday, xpLevel } from './engine/game';
 import { dayKey } from './engine/time';
 import { useStore } from './state/store';
 import { useAccount } from './state/account';
@@ -460,7 +462,7 @@ export function App() {
         }}
       /></SafeMount>
       {finding && <Suspense fallback={null}><SearchSheet onClose={closeSearch} onStart={stableStart} /></Suspense>}
-      <SafeMount><WelcomeBack app="safar" variant="safar" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} /></SafeMount>
+      <SafeMount><WelcomeBack app="safar" variant="safar" hidden={!!blocked} lost={state.lostStreak} earn={canEarnBack(state)} gift={comebackReady(state) ? { days: daysAway(state), gems: COMEBACK_GEMS } : null} skip={!!state.freezeUsed} muted={!state.settings.sound} /></SafeMount>
       <SafeMount><SafarAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} /></SafeMount>
 
       {blocked && (
@@ -476,6 +478,7 @@ export function App() {
           </div>
         </div>
       )}
+      <SafeMount><StreakWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
       <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <SafeMount><LevelWatcher hold={tab === 'tutor' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <SafeMount><OutfitWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
@@ -515,6 +518,8 @@ function TopBar({ onCoins }: { onCoins: () => void }) {
   const active = streakActiveToday(state);
   const compact = useScrolledPast(28);
   const boosted = state.xpBoostUntil > Date.now();
+  const { data } = useFriends();
+  const news = !!data && data.gifts.length + data.calls.length > 0;
   return (
     <header className={`ui-top ${compact ? 'compact' : ''}`}>
       {langOpen && <LangMenu onClose={() => setLangOpen(false)} />}
@@ -525,13 +530,14 @@ function TopBar({ onCoins }: { onCoins: () => void }) {
       <div className={`ui-wallet ${boosted ? 'boosted' : ''}`}>
         {boosted && <span className="ui-w boost" title="Ikki barobar XP faol"><BoltIcon play={0} /> <b>2x</b></span>}
         <button type="button" className={`ui-w streak ${active ? 'on' : ''}`} title="Kunlik seriya" onClick={() => setStreakOpen(true)}>
+          {news && <i className="st-news" aria-label="Do'stingizdan xabar bor" />}
           <FlameIcon on={active} play={state.streak} /> <b><TearDay value={state.streak}><CountUp value={state.streak} /></TearDay></b>
         </button>
         <button type="button" className="ui-w gems" data-coins title="Tangalar" onClick={onCoins}>
           <CoinIcon play={state.gems} /> <b><CountUp value={state.gems} short /></b>
         </button>
       </div>
-      {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
+      {streakOpen && <StreakSheet start={news ? 'friends' : 'me'} onClose={() => setStreakOpen(false)} />}
     </header>
   );
 }

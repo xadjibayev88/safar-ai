@@ -1,6 +1,6 @@
 import { Item3D, type Item3DName } from '../components/Item3D';
 import { currentLang, LANGUAGES, type Lang } from '../i18n';
-import { TARGETS, setTargetLang, targetAcc, targetLang, targetMeta, type TargetLang } from '../langs';
+import { TARGETS, setTargetLang, targetLang, targetMeta, type TargetLang } from '../langs';
 import { chooseLanguage } from '../i18n/choose';
 import { useEffect, useState } from 'react';
 import { tgBack } from '../engine/tg-app';
@@ -138,7 +138,7 @@ export function Onboarding() {
           <button type="button" className="icon-btn" onClick={backToPrev} aria-label="Oldingi tilga qaytish">
             ←
           </button>
-          <span className="onboard-prev">{TARGETS[prevLang].flag} {TARGETS[prevLang].name}ga qaytish</span>
+          <span className="onboard-prev"><span data-no-i18n>{TARGETS[prevLang].flag}</span> Oldingi tilga qaytish</span>
         </div>
       )}
       {step > 0 && (
@@ -199,7 +199,7 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot emotion="curious" size={120} />
-            <div className="bubble">{targetMeta().name}ni qanchalik bilasiz?</div>
+            <div className="bubble">Bu tilni qanchalik bilasiz?</div>
           </div>
           <div className="options ob-levels">
             {LEVELS.map((l) => (
@@ -231,7 +231,7 @@ export function Onboarding() {
         <div className="onboard-step">
           <div className="say">
             <Mascot emotion="thinking" size={120} />
-            <div className="bubble">Qayerga, qachon va qaysi ishga ketasiz? Shunga qarab {targetAcc()} o'rganish rejasini tuzamiz.</div>
+            <div className="bubble">Qayerga, qachon va qaysi ishga ketasiz? Shunga qarab o'quv reja tuzamiz.</div>
           </div>
           <PlanFields plan={plan} onChange={setPlan} showLevel={false} />
           <button type="button" className="btn btn-success btn-lg" disabled={!plan.job} onClick={() => setStep(3)}>

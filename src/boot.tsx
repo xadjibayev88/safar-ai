@@ -1,6 +1,7 @@
 // Ilovaning o'zi: main.tsx joriy til kursini yuklagach chaqiradi.
 import { StrictMode } from 'react';
 import { installVisitPing } from './engine/visit';
+import { catchInvite } from './engine/friends';
 import { installTelegramApp } from './engine/tg-app';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -24,6 +25,7 @@ export function boot(): void {
   installKeyboardFlag();
   installLiveTick();
   installVisitPing();
+  catchInvite();
   installTelegramApp();
   initTelegramChrome();
 

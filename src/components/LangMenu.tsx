@@ -58,10 +58,10 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
         <p className="lm-title">Mening tillarim</p>
         <div className="lm-grid">
           {started.map((s) => (
-            <button key={s.code} type="button" className={`lm-lang ${s.code === cur ? 'on' : ''}`} onClick={() => pick(s.code)} data-no-i18n>
-              <span className="lm-flag">{TARGETS[s.code].flag}</span>
+            <button key={s.code} type="button" className={`lm-lang ${s.code === cur ? 'on' : ''}`} onClick={() => pick(s.code)}>
+              <span className="lm-flag" data-no-i18n>{TARGETS[s.code].flag}</span>
               <b>{TARGETS[s.code].name}</b>
-              <small>{s.xp} ball{s.streak ? ` · ${s.streak} kun` : ''}</small>
+              <small>{s.streak ? `${s.xp} ball · ${s.streak} kun` : `${s.xp} ball`}</small>
               {s.code === cur && <span className="lm-tick"><Ic name="check" size={14} /></span>}
             </button>
           ))}
@@ -71,10 +71,10 @@ export function LangMenu({ onClose }: { onClose: () => void }) {
             <p className="lm-title">Yangi til qo'shish</p>
             <div className="lm-grid">
               {fresh.map((code) => (
-                <button key={code} type="button" className="lm-lang lm-new" onClick={() => pick(code)} data-no-i18n>
-                  <span className="lm-flag">{TARGETS[code].flag}</span>
+                <button key={code} type="button" className="lm-lang lm-new" onClick={() => pick(code)}>
+                  <span className="lm-flag" data-no-i18n>{TARGETS[code].flag}</span>
                   <b>{TARGETS[code].name}</b>
-                  <small>{TARGETS[code].native}</small>
+                  <small data-no-i18n>{TARGETS[code].native}</small>
                 </button>
               ))}
             </div>
