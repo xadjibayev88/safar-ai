@@ -1,3 +1,4 @@
+import { Item3D } from '../components/Item3D';
 import { ALL_LESSONS } from '../data/course';
 import { targetMeta } from '../langs';
 import { Ic } from '../components/Icons';
@@ -85,7 +86,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <span aria-hidden="true">›</span>
       </a>
       <a className="ph-entry" href="#/help">
-        <span className="ph-entry-ic" aria-hidden="true"><Ic name="compass" size={20} /></span>
+        <span className="ph-entry-ic" aria-hidden="true"><Item3D name="compass" size={48} /></span>
         <span>
           <b>Migrant markazi</b>
           <small>Hujjat tarjimasi, ish e'loni tekshiruvi, imtihonlar, mamlakat va kasb so'zlari</small>
@@ -93,7 +94,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <span aria-hidden="true">›</span>
       </a>
       <a className="ph-entry" href="#/phrases">
-        <span className="ph-entry-ic" aria-hidden="true"><Ic name="shield" size={20} /></span>
+        <span className="ph-entry-ic" aria-hidden="true"><Item3D name="shield" size={48} /></span>
         <span>
           <b>Zarur iboralar</b>
           <small>Shifokor, ish haqi, ijara, bank va hujjatlar — internetsiz ham</small>
@@ -141,13 +142,13 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
       </button>
       <div className="pr-grid">
         <button type="button" className="pr-tile" disabled={disabled || mistakes === 0} onClick={() => onStart({ kind: 'practice', mode: 'mistakes' })}>
-          <span className="pr-tile-icon"><Ic name="target" size={30} /></span>
+          <span className="pr-tile-icon"><Item3D name="target" size={54} /></span>
           {mistakes > 0 && <span className="pr-badge">{mistakes}</span>}
           <b>Xatolar ustida ishlash</b>
           <small>{mistakes ? `${mistakes} ta xato kutmoqda` : "Hozircha xato yo'q"}</small>
         </button>
         <button type="button" className="pr-tile" disabled={disabled || !ttsSupported()} onClick={() => onStart({ kind: 'practice', mode: 'listening' })}>
-          <span className="pr-tile-icon"><Ic name="headphones" size={30} /></span>
+          <span className="pr-tile-icon"><Item3D name="headphones" size={54} /></span>
           <b>Tinglash mashqi</b>
           <small>{ttsSupported() ? "Quloqni chet tili nutqiga o'rgating" : "Brauzeringiz ovozni qo'llamaydi"}</small>
         </button>
