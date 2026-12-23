@@ -7,7 +7,7 @@ import { COUNTRIES, loadPlan } from '../engine/plan';
 import { speak } from '../engine/audio';
 import { targetLang, targetMeta } from '../langs';
 import { Ic } from '../components/Icons';
-import { RichText } from './Tutor';
+import { RichText } from '../components/RichText';
 import { JOB_FIELDS, type JobField } from '../data/jobs-vocab';
 import { COUNTRY_GUIDES, EXAMS, GUIDE_TITLES, JOB_RED_FLAGS, type GuideStep } from '../data/migrant-guide';
 

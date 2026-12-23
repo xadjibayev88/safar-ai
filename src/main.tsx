@@ -1,22 +1,12 @@
 // Shriftlar ilovaning o'zidan beriladi (GDPR: foydalanuvchi IP'si Google'ga ketmaydi).
-import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/500.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
-import './styles.css';
-import './theme-safar.css';
-import './redesign.css';
-import './motion-play.css';
-import './mascot-motion.css';
-import './fx-port.css';
-import './fx-60.css';
-import './reduce-motion.css';
-import './taste-pass.css';
-import './spells.css';
-import './press.css';
+import './design/index.css';
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
+import { initPerf } from './engine/perf';
 import { targetLang } from './langs';
 import { loadCourse } from './data/course-load';
 import { initMotionPref } from './engine/reduce-motion';
@@ -28,6 +18,9 @@ initMotionPref();
 initTheme();
 // Har til o'z rang palitrasini oladi (theme-safar.css, html[data-lang]).
 document.documentElement.dataset.lang = targetLang();
+
+// Qurilma darajasi: lite (blur va og'ir soyalar yo'q), weak (3D o'rniga rasm, faqat xiralashish).
+initPerf();
 
 // Faqat joriy til kursi yuklanadi, keyin ilova (boot.tsx) — boshqa 5 tilning darslari yuklanmaydi.
 // Muhim: avval kurs, keyin ilova. course.ts COURSE ni modul yuklanganda bir marta oladi — ilova kursdan oldin

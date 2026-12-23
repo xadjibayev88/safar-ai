@@ -238,8 +238,8 @@
 
 /* «Kamroq harakat»: sakrash, uchqun, chayqalish va suzish yo'q — faqat yumshoq paydo bo'lish */
 @media (prefers-reduced-motion: reduce) {
-  .zy *, .zy-root * { animation: none !important; }
-  .zy-card, .zy-launch { animation: zy-fade .2s both !important; }
+  .zy *, .zy-root * { animation: none; }
+  .zy-card, .zy-launch { animation: zy-fade .2s both; }
   .zy-3d:active { transform: none; }
 }
 

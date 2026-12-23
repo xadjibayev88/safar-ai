@@ -1,5 +1,8 @@
 // "Biz haqimizda": ilova haqida, ijtimoiy tarmoqlar va do'stlarga ulashish.
+import { Sky } from '../components/Sky';
 import { useState } from 'react';
+import { Ic, type IconName } from '../components/Icons';
+import { Mascot } from '../components/Mascot';
 
 declare const __BUILD__: string;
 declare global {
@@ -34,16 +37,17 @@ export function About() {
   };
 
   const links = [
-    cfg.telegram && { href: cfg.telegram, icon: '✈️', title: 'Telegram kanal', sub: 'Yangiliklar, foydali iboralar, chegirmalar', cls: 'tg' },
-    cfg.telegramChat && { href: cfg.telegramChat, icon: '💬', title: 'Telegram guruh', sub: "Savol-javob va qo'llab-quvvatlash", cls: 'tg' },
-    cfg.instagram && { href: cfg.instagram, icon: '📸', title: 'Instagram', sub: 'Reels, hazillar va darslar', cls: 'ig' },
-    cfg.youtube && { href: cfg.youtube, icon: '▶️', title: 'YouTube', sub: 'Video darslar', cls: 'yt' },
-  ].filter(Boolean) as { href: string; icon: string; title: string; sub: string; cls: string }[];
+    cfg.telegram && { href: cfg.telegram, icon: 'send', title: 'Telegram kanal', sub: 'Yangiliklar, foydali iboralar, chegirmalar', cls: 'tg' },
+    cfg.telegramChat && { href: cfg.telegramChat, icon: 'chat', title: 'Telegram guruh', sub: "Savol-javob va qo'llab-quvvatlash", cls: 'tg' },
+    cfg.instagram && { href: cfg.instagram, icon: 'sun', title: 'Instagram', sub: 'Reels, hazillar va darslar', cls: 'ig' },
+    cfg.youtube && { href: cfg.youtube, icon: 'play', title: 'YouTube', sub: 'Video darslar', cls: 'yt' },
+  ].filter(Boolean) as { href: string; icon: IconName; title: string; sub: string; cls: string }[];
 
   return (
     <div className="page about">
-      <img className="about-banner" src="./brand/banner.jpg" alt="Safar AI — chet elga ishga ketayotganlar uchun til yordamchisi" />
       <div className="about-hero">
+        <Sky />
+        <span data-mascot-hero=""><Mascot mood="cheer" size={150} /></span>
         <h1>Safar AI</h1>
         <p className="muted">Chet elga ishga ketayotganlar uchun til yordamchisi — o'zbek tilida.</p>
       </div>
@@ -59,10 +63,10 @@ export function About() {
       </section>
 
       <button type="button" className="btn btn-primary btn-lg share-btn" onClick={share}>
-        {copied ? '✓ Havola nusxalandi' : "🎁 Ilovani do'stlarga ulashish"}
+        <Ic name={copied ? 'check' : 'share'} size={20} /> {copied ? 'Havola nusxalandi' : "Ilovani do'stlarga ulashish"}
       </button>
       <a className="btn btn-ghost btn-lg share-tg" href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(SHARE_TEXT)}`} target="_blank" rel="noreferrer">
-        ✈️ Telegram'da ulashish
+        <Ic name="send" size={20} /> Telegram'da ulashish
       </a>
 
       {links.length > 0 && (
@@ -70,7 +74,7 @@ export function About() {
           <h2>Biz ijtimoiy tarmoqlarda</h2>
           {links.map((l) => (
             <a key={l.href} className={`social ${l.cls}`} href={l.href} target="_blank" rel="noreferrer">
-              <span className="social-icon">{l.icon}</span>
+              <span className="social-icon"><Ic name={l.icon} size={24} /></span>
               <span className="social-text">
                 <b>{l.title}</b>
                 <small>{l.sub}</small>
@@ -84,7 +88,7 @@ export function About() {
       <section className="about-card small-card">
         {cfg.email && (
           <p>
-            ✉️ Aloqa: <a href={`mailto:${cfg.email}`}>{cfg.email}</a>
+            <Ic name="mail" size={18} /> Aloqa: <a href={`mailto:${cfg.email}`}>{cfg.email}</a>
           </p>
         )}
         <p className="legal-links">
@@ -96,6 +100,7 @@ export function About() {
             Foydalanish shartlari
           </a>
         </p>
+        <a className="btn btn-ghost btn-lg" href="#/studio"><Ic name="film" size={20} /> Safar animatsiya studiyasi</a>
         <p className="muted small">Versiya {typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}</p>
       </section>
     </div>

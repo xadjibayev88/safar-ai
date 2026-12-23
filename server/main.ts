@@ -8,6 +8,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compressible, encodeFor, warmCompressed } from './compress.ts';
 import { telegramBotId } from './accounts.ts';
+import { aiUsageToday, changePassword, exportAccount, finishReset, hasPassword, logoutEverywhere, mailReady, rateReply, resendMailer, startReset } from './account-security.ts';
 import { collectStats, dashSigOk, recordVisit, statsTokenOk, type VisitSource } from './stats.ts';
 import { sayAudio } from './say.ts';
 import { startTgLogin, takeTgLogin, tgLoginStatus } from './tglogin.ts';
@@ -55,6 +56,8 @@ const MIME: Record<string, string> = {
   '.apk': 'application/vnd.android.package-archive',
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
 };
 
 // ---------- Xotiradagi limitlar (har bir yo'nalish uchun alohida) ----------
@@ -70,6 +73,7 @@ const BUCKETS: Record<string, Bucket> = {
   visit: { perMinute: 6, perDay: 600 },
   ludo: { perMinute: 12, perDay: 300 },
   billing: { perMinute: 10, perDay: 100 },
+  rate: { perMinute: 20, perDay: 300 },
   live: { perMinute: 4, perDay: num('LIVE_TOKENS_PER_DAY', 40) },
 };
 const hits = new Map<string, number[]>();
@@ -471,7 +475,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       ttsTier: ttsReady ? 'gemini' : aiReady ? 'browser' : 'text',
       ttsProvider: ttsReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform') : null,
       audioTags: false,
-      voices: ttsReady ? [{ name: 'Vivi', id: GOOGLE_TTS_VOICE }] : [],
+      voices: ttsReady ? [{ name: 'Safar', id: GOOGLE_TTS_VOICE }] : [],
       sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : Math.min(SESSION_MIN, FREE_VOICE_MIN) + bonusMin(req),
       rewardMinutes: REWARD_VIVI_MIN,
       rewardsLeft: premium ? 0 : bonusClaimsLeft(req),
@@ -506,8 +510,10 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
         telegramBot: env.TELEGRAM_BOT_TOKEN ? botUsername() || env.TELEGRAM_BOT_USERNAME || null : null,
         // Botning ochiq raqamli ID'si (token ':' dan oldingi qismi) — maxfiy emas; Telegram.Login.auth uchun kerak.
         telegramBotId: telegramBotId(env.TELEGRAM_BOT_TOKEN),
+        passwordReset: mailReady(),
       },
       admin: user ? isAdmin(user.id) : false,
+      hasPassword: user ? hasPassword(user.id) : false,
       billing: { ...plansPayload(), telegram: !!botUsername() && plansPayload().providers.includes('card') } });
   },
 
@@ -589,6 +595,63 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
   'POST /api/auth/logout': (req, res) => {
     res.setHeader('set-cookie', clearCookie(isSecure(req)));
     json(res, 200, { ok: true });
+  },
+
+  'POST /api/account/password': (req, res) => {
+    const uid = currentUserId(req);
+    if (!uid) return json(res, 401, { message: 'Kirilmagan' });
+    return authRoute(req, res, (b) => changePassword(uid, b.current, b.next));
+  },
+
+  'POST /api/account/logout-all': (req, res) => {
+    const uid = currentUserId(req);
+    if (!uid) return json(res, 401, { message: 'Kirilmagan' });
+    return authRoute(req, res, () => logoutEverywhere(uid));
+  },
+
+  'GET /api/account/export': (req, res) => {
+    const limited = take('auth', clientIp(req));
+    if (limited) return json(res, 429, { message: limited });
+    const uid = currentUserId(req);
+    const data = uid ? exportAccount(uid) : null;
+    if (!data) return json(res, 401, { message: 'Kirilmagan' });
+    json(res, 200, data);
+  },
+
+  'GET /api/ai/usage': (req, res) => {
+    const uid = currentUserId(req);
+    if (!uid) return json(res, 401, { message: 'Kirilmagan' });
+    json(res, 200, aiUsageToday(uid));
+  },
+
+  // Email bor-yo'qligi javobdan ham, vaqtidan ham bilinmaydi: xat fonda yuboriladi.
+  'POST /api/auth/reset/start': async (req, res) => {
+    if (!originOk(req)) return json(res, 403, { message: 'Ruxsat etilmagan manba' });
+    const limited = take('auth', clientIp(req));
+    if (limited) return json(res, 429, { message: limited });
+    if (!mailReady()) return json(res, 503, { message: 'Parolni email orqali tiklash hali sozlanmagan' });
+    let body: { email?: unknown };
+    try {
+      body = (await readBody(req, 4 * 1024)) as typeof body;
+    } catch {
+      return json(res, 400, { message: "So'rov noto'g'ri" });
+    }
+    void startReset(body?.email, resendMailer()).catch((e) => console.warn(`Parol tiklash: ${(e as Error).name}`));
+    json(res, 200, { ok: true });
+  },
+
+  'POST /api/auth/reset/finish': (req, res) => authRoute(req, res, (b) => finishReset(b.email, b.code, b.password)),
+
+  'POST /api/tutor/rate': async (req, res) => {
+    if (!originOk(req)) return json(res, 403, { message: 'Ruxsat etilmagan manba' });
+    const limited = take('rate', clientIp(req));
+    if (limited) return json(res, 429, { message: limited });
+    try {
+      const b = (await readBody(req, 1024)) as { vote?: unknown; scenario?: unknown };
+      json(res, rateReply(b?.vote, b?.scenario) ? 200 : 400, {});
+    } catch {
+      json(res, 400, { message: "So'rov noto'g'ri" });
+    }
   },
 
   'DELETE /api/account': (req, res) => {
@@ -947,7 +1010,7 @@ server.keepAliveTimeout = 65_000;
 startBot();
 warmCompressed(ROOT);
 server.listen(PORT, () =>
-  console.log(`Voilà! server: http://localhost:${PORT} · AI: ${aiRoutesEffectivelyReady()
+  console.log(`Safar AI server: http://localhost:${PORT} · AI: ${aiRoutesEffectivelyReady()
     ? `yoqilgan (${AI_PROVIDER_MODE === 'gemini-api' ? 'Gemini API, bepul' : 'Google Cloud Vertex'} · ${AI_RUNTIME_CONFIG.model})`
     : "o'chiq (.env.example va `npm run ai:status` ni tekshiring)"}`),
 );

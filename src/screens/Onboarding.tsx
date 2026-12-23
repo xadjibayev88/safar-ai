@@ -4,6 +4,7 @@ import { chooseLanguage } from '../i18n/choose';
 import { useEffect, useState } from 'react';
 import { tgBack } from '../engine/tg-app';
 import { useStore } from '../state/store';
+import { Sky } from '../components/Sky';
 import { Mascot } from '../components/Mascot';
 import { speak } from '../engine/audio';
 import { AuthScreen } from './Auth';
@@ -45,7 +46,7 @@ function LangPick() {
   const [lang, setL] = useState<Lang>(() => currentLang());
   return (
     <label className="onboard-lang" data-no-i18n>
-      <span aria-hidden="true">🌐</span>
+      <Ic name="globe" size={18} />
       <select
         aria-label="Language"
         value={lang}
@@ -111,7 +112,7 @@ export function Onboarding() {
       <div className="onboard">
         <div className="onboard-top">
           <button type="button" className="icon-btn" onClick={() => setAuth(null)} aria-label="Orqaga">
-            ←
+            <Ic name="back" size={20} />
           </button>
         </div>
         <AuthScreen
@@ -142,7 +143,7 @@ export function Onboarding() {
       {step > 0 && (
         <div className="onboard-top">
           <button type="button" className="icon-btn" onClick={() => setStep(step - 1)} aria-label="Orqaga">
-            ←
+            <Ic name="back" size={20} />
           </button>
           <div className="progress">
             <div className="progress-fill" style={{ width: `${(step / LAST) * 100}%` }} />
@@ -152,9 +153,10 @@ export function Onboarding() {
 
       {step === 0 && (
         <div className="onboard-hero">
+          <Sky />
           <LangPick />
-          <img className="onb-logo bounce-in" src="./brand/logo-512.png" alt="" width="190" height="190" />
-          <h1 className="brand sr-brand">Safar AI</h1>
+          <Mascot emotion="greeting" size={260} />
+          <h1 className="brand">Safar AI</h1>
           <p className="lead">{targetMeta().name} — chet elda ishlash va yashash uchun, o'zbek tilida</p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => { speak(targetMeta().welcome); setStep(1); }}>
             Boshlash
@@ -170,8 +172,8 @@ export function Onboarding() {
       {step === 1 && (
         <div className="onboard-step ob-intro">
           <div className="say">
-            <Mascot mood="happy" size={90} />
-            <div className="bubble">Safar AI da sizni nimalar kutmoqda 👇</div>
+            <Mascot emotion="explaining" size={120} />
+            <div className="bubble">Safar AI da sizni nimalar kutmoqda</div>
           </div>
           <div className="ob-features">
             {FEATURES.map((f, i) => (
@@ -195,7 +197,7 @@ export function Onboarding() {
       {step === 3 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="think" size={90} />
+            <Mascot emotion="curious" size={120} />
             <div className="bubble">{targetMeta().name}ni qanchalik bilasiz?</div>
           </div>
           <div className="options ob-levels">
@@ -227,7 +229,7 @@ export function Onboarding() {
       {step === 2 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="think" size={90} />
+            <Mascot emotion="thinking" size={120} />
             <div className="bubble">Qayerga, qachon va qaysi ishga ketasiz? Shunga qarab {targetAcc()} o'rganish rejasini tuzamiz.</div>
           </div>
           <PlanFields plan={plan} onChange={setPlan} showLevel={false} />
@@ -243,7 +245,7 @@ export function Onboarding() {
       {step === 4 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="happy" size={90} />
+            <Mascot emotion="motivating" size={120} />
             <div className="bubble">Kunlik maqsadingizni tanlang</div>
           </div>
           <div className="options">
@@ -263,7 +265,7 @@ export function Onboarding() {
       {step === 5 && (
         <div className="onboard-step">
           <div className="say">
-            <Mascot mood="cheer" size={90} />
+            <Mascot emotion="listening" size={120} />
             <div className="bubble">Ismingiz nima?</div>
           </div>
           <input className="text-input" autoFocus value={name} maxLength={24} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && name.trim() && (me.user ? finish() : setAuth('register'))} />

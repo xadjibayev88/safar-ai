@@ -20,7 +20,7 @@ function resolve(p: ThemePref): 'light' | 'dark' {
 export function applyTheme(p: ThemePref = themePref()) {
   const t = resolve(p);
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#FAF8F1' : '#0D1714');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#eef2ff' : '#070b24');
 }
 
 export function setThemePref(p: ThemePref) {

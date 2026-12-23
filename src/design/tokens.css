@@ -1,0 +1,168 @@
+/* Ranglar, shakl, shrift va vaqt. Boshqa fayllarda yangi rang yozilmaydi: hammasi shu yerdan. */
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef2ff;
+  --bg-2: #dfe7ff;
+  --surface: #ffffff;
+  --surface-2: #e9eefe;
+  --surface-solid: #ffffff;
+  --text: #0b1238;
+  --muted: #4d5780;
+  --line: #d6def7;
+  --line-strong: #b3c0ea;
+  --primary: #2650f0;
+  --primary-2: #1a3fd6;
+  --primary-tint: #dee7ff;
+  --on-primary: #ffffff;
+  --blue: #2650f0;
+  --blue-deep: #1a3fd6;
+  --blue-tint: #dee7ff;
+  --accent: #7440f0;
+  --paw: #22c7f2;
+  --paw-tint: #ebe3ff;
+  --sky: #0b7ca3;
+  --sky-tint: #d3f3fd;
+  --success: #08805a;
+  --success-bg: #d8f5ea;
+  --success-tint: #d8f5ea;
+  --success-text: #065c40;
+  --danger: #c92a48;
+  --danger-bg: #ffe4e9;
+  --danger-tint: #ffe4e9;
+  --danger-text: #9a1832;
+  --gold: #8a5a00;
+  --gold-fill: #ffbe3d;
+  --gold-tint: #fff0cc;
+  --hero-a: #8fb4ff;
+  --hero-b: #c9d6ff;
+  --hero-c: #e6dcff;
+  --hero-ink: #0b1238;
+  --hero-muted: #334070;
+  --cloud: #ffffff;
+  --cloud-2: #dbe5ff;
+  --shadow-1: 0 1px 2px rgb(24 48 140 / 0.06), 0 8px 22px -10px rgb(24 48 140 / 0.2);
+  --shadow-2: 0 2px 4px rgb(24 48 140 / 0.06), 0 24px 50px -18px rgb(24 48 140 / 0.36);
+  --glass: rgb(255 255 255 / 0.84);
+  --glass-edge: rgb(255 255 255 / 0.95);
+  --scrim: rgb(11 18 56 / 0.48);
+  --track: #d5defa;
+  --route-1: #2650f0;
+  --route-2: #7440f0;
+  --route-3: #0b7ca3;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070b24;
+  --bg-2: #0c1233;
+  --surface: #111a42;
+  --surface-2: #1a2557;
+  --surface-solid: #111a42;
+  --text: #eef2ff;
+  --muted: #a6b4e3;
+  --line: #22306a;
+  --line-strong: #3a4c92;
+  --primary: #8ab0ff;
+  --primary-2: #6d99ff;
+  --primary-tint: #1b2d72;
+  --on-primary: #ffffff;
+  --blue: #8ab0ff;
+  --blue-deep: #2f5bff;
+  --blue-tint: #1b2d72;
+  --accent: #b7a2ff;
+  --paw: #22c7f2;
+  --paw-tint: #2e2468;
+  --sky: #63dbfa;
+  --sky-tint: #0e3a5a;
+  --success: #45d39a;
+  --success-bg: #0d3a3c;
+  --success-tint: #0d3a3c;
+  --success-text: #8becc4;
+  --danger: #ff8499;
+  --danger-bg: #451a3a;
+  --danger-tint: #451a3a;
+  --danger-text: #ffb3c0;
+  --gold: #ffd166;
+  --gold-fill: #ffbe3d;
+  --gold-tint: #37304a;
+  --hero-a: #0a1450;
+  --hero-b: #22318f;
+  --hero-c: #4a35a8;
+  --hero-ink: #ffffff;
+  --hero-muted: #c6d2ff;
+  --cloud: #2b3a97;
+  --cloud-2: #1c2a78;
+  --shadow-1: 0 1px 2px rgb(1 3 16 / 0.4), 0 8px 20px -10px rgb(1 3 16 / 0.6);
+  --shadow-2: 0 26px 56px -18px rgb(1 3 16 / 0.85);
+  --glass: rgb(13 20 54 / 0.86);
+  --glass-edge: rgb(138 176 255 / 0.2);
+  --scrim: rgb(2 4 18 / 0.68);
+  --track: #22306a;
+  --route-1: #3f6bff;
+  --route-2: #8a5cf6;
+  --route-3: #0f86ae;
+}
+
+:root,
+html[data-theme] {
+  /* To'ldirilgan tugma: ikkala mavzuda bir xil, ustidagi oq matn 4.6:1 dan yuqori. */
+  --fill: #2650f0;
+  --fill-solid: #2650f0;
+  --fill-edge: #1a3fd6;
+  /* Chipta: tungi osmon rangidagi karta. */
+  --ticket: linear-gradient(100deg, #1a3fd6, #2f5bff 46%, #7440f0);
+  --night-card: linear-gradient(100deg, #0d1a63, #3b35c4);
+  --notch: 10px;
+
+  --r-xs: 12px;
+  --r-item: 18px;
+  --r-btn: 18px;
+  --r-card: 28px;
+  --r-sheet: 36px;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.9, 0.35);
+  --t-press: 0.14s;
+  --t-in: 0.42s;
+  --t-out: 0.28s;
+
+  /* Eski nomlar: past qatlamdagi uslublar shulardan foydalanadi. */
+  --c-main: var(--primary);
+  --c-alt: var(--sky);
+  --c-on: #ffffff;
+  --c-light: var(--primary-tint);
+  --ui-link: var(--primary);
+  --au-grad: var(--ticket);
+  --teal: var(--sky);
+  --grad: var(--fill-solid);
+  --grad-soft: var(--primary-tint);
+  --coin: var(--gold);
+  --coffee: var(--gold);
+  --sunset: var(--accent);
+  --candy: var(--accent);
+  --mint: var(--sky-tint);
+  --mint-ink: var(--sky);
+  --sun: var(--gold-tint);
+  --sun-ink: var(--gold);
+  --peach: var(--paw-tint);
+  --peach-ink: var(--accent);
+  --lilac: var(--primary-tint);
+  --glass-hi: var(--glass-edge);
+  --pop-bg: #0b1238;
+  --pop-text: #ffffff;
+  --lg-bg: var(--glass);
+  --lg-edge: var(--line);
+  --lg-shadow: var(--shadow-1);
+  --lg-blur: none;
+  --lens-bg: var(--primary-tint);
+  --lens-shadow: none;
+  --tab-ink: var(--muted);
+  --tab-on: var(--primary);
+  --orange: var(--fill-solid);
+  --orange-ink: #ffffff;
+  --lime: var(--gold-fill);
+  --lime-ink: #3a2600;
+}

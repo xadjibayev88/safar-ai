@@ -1,12 +1,13 @@
 import { SafeMount } from './components/pal/SafeMount';
-import { PalWatcher } from './components/pal/PalWatcher';
-import { motionAllowed } from './engine/motion';
+import { MascotDock } from './components/MascotDock';
+import { bindMascot, mascot } from './mascot3d';
+import { openAssistant } from './shared/ziyo/ZiyoCard';
+import { SEARCH_EVENT, openSearch } from './components/openSearch';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { LangMenu } from './components/LangMenu';
 import { BoltIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { pausePlanes } from './components/plane3d/pause';
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
 import { dayKey } from './engine/time';
@@ -50,6 +51,9 @@ const About = lazy(loaders.About);
 const Admin = lazy(loaders.Admin);
 const Session = lazy(loaders.Session);
 const Leagues = lazy(loaders.Leagues);
+const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
+const Studio = lazy(() => import('./screens/Studio').then((m) => ({ default: m.Studio })));
+const SearchSheet = lazy(() => import('./components/SearchSheet'));
 if (typeof window !== 'undefined') {
   const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
   idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
@@ -72,8 +76,8 @@ const Loading = () => <div className="page-loading" aria-busy="true" />;
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
-const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', phrases: 'practice', help: 'practice', dict: 'practice' };
-const BACK_LABEL: Partial<Record<Tab, string>> = { practice: "So'zlar", profile: 'Profil' };
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', studio: 'about', phrases: 'practice', help: 'practice', dict: 'practice' };
+const BACK_LABEL: Partial<Record<Tab, string>> = { practice: "So'zlar", profile: 'Profil', about: 'Biz haqimizda' };
 
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
   const backTo = BACK_TO[id];
@@ -102,46 +106,13 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'help' && <Helper />}
       {id === 'dict' && <Dict />}
       {id === 'admin' && <Admin />}
+      {id === 'wardrobe' && <Wardrobe />}
+      {id === 'studio' && <Studio />}
     </Suspense>
   );
 });
 
 /** Sahifa qatlami: ko'rinmaydiganlari yashiriladi (o'chirilmaydi) — qaytib o'tish bir zumda. */
-/**
- * Tab almashganda: yangi sahifaning ekranda ko'rinib turgan bloklari (Turnir'dagi ro'yxat ↔ kartalar
- * almashinuvidagidek) kichrayib-siljigan holatdan o'z joyiga prujinadek «oqib» tushadi, navbatma-navbat.
- * Faqat ko'rinayotgan ≤ 10 ta blok, faqat transform/opacity — sekin telefonlarda ham qotmaydi.
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function morphPaneIn(): (() => void) | undefined {
-  if (!motionAllowed() || document.documentElement.classList.contains('lite')) return;
-  const pane = document.querySelector<HTMLElement>('.content > .tab-pane:not([hidden])');
-  const root = pane?.firstElementChild as HTMLElement | null;
-  if (!pane || !root) return;
-  const vh = window.innerHeight;
-  let blocks = Array.from(root.children) as HTMLElement[];
-  // Bitta katta o'ram bo'lsa — uning ichidagi bloklar.
-  if (blocks.length === 1) blocks = Array.from(blocks[0].children) as HTMLElement[];
-  const shown: HTMLElement[] = [];
-  for (const el of blocks) {
-    const r = el.getBoundingClientRect();
-    if (el.matches('[data-no-morph], .modal-back')) continue;
-    if (r.height === 0 || r.bottom < 0) continue;
-    if (r.top > vh) break;
-    shown.push(el);
-    if (shown.length >= 5) break;
-  }
-  shown.forEach((el, i) => {
-    el.style.setProperty('--mi', String(i));
-    el.classList.add('pane-morph');
-  });
-  const t = window.setTimeout(() => shown.forEach((el) => el.classList.remove('pane-morph')), 900);
-  return () => {
-    clearTimeout(t);
-    shown.forEach((el) => el.classList.remove('pane-morph'));
-  };
-}
-
 const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
   return (
     <div className={`tab-pane page-${dir}`} data-tab={id} hidden={!on} aria-hidden={!on}>
@@ -153,8 +124,7 @@ const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { i
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-
-type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict';
+type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict' | 'wardrobe' | 'studio';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '📘' },
@@ -170,22 +140,21 @@ function readTab(): Tab {
   const h = location.hash.replace('#/', '').split('?')[0] as Tab;
   // Telegram'dan «Brauzerda ochish» (o'rnatish uchun) — to'g'ri Profil sahifasiga.
   if (!h && /[?&]install=1/.test(location.search)) return 'profile';
-  return TABS.some((t) => t.id === h) || h === 'about' || h === 'admin' || h === 'shop' || h === 'phrases' || h === 'help' || h === 'dict' ? h : 'learn';
+  return TABS.some((t) => t.id === h) || EXTRA_PAGES.includes(h) ? h : 'learn';
 }
+const EXTRA_PAGES: readonly Tab[] = ['about', 'admin', 'shop', 'phrases', 'help', 'dict', 'wardrobe', 'studio'];
 
-// Maskot har sahifada qanday kayfiyatda va nima deydi (kunda bir marta).
-const PAL_PAGES = {
-  learn: { mood: 'happy', say: 'Bugun qaysi darsni o‘tamiz? Men kuzatib turaman!' },
-  practice: { mood: 'think', say: 'Takrorlash — eng yaxshi xotira mashqi.' },
-  leagues: { mood: 'cheer', say: 'Bu hafta reytingda ko‘tarilamiz!' },
-  
-  profile: { mood: 'proud', say: 'Natijalaringiz bilan faxrlanaman!' },
-  tutor: { mood: 'listen' },
-} as const;
+// Sahifaga birinchi kirganda (kuniga bir marta) Safar aytadigan gap.
+const PAGE_LINES: Partial<Record<Tab, string>> = {
+  practice: 'Takrorlash — eng yaxshi xotira mashqi.',
+  leagues: 'Bu hafta reytingda ko‘tarilamiz!',
+  profile: 'Natijalaringiz bilan faxrlanaman!',
+  help: 'Hujjatni suratga oling — birga tushunamiz.',
+};
 
 export function App() {
   const { state } = useStore();
-  const { premium, sync } = useAccount();
+  const { premium, sync, loaded } = useAccount();
   const [tab, setTab] = useState<Tab>(readTab);
   // Bir marta ochilgan sahifalar xotirada qoladi (qayta chizilmaydi) — qaytib o'tish bir zumda.
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
@@ -217,7 +186,6 @@ export function App() {
       firstPane.current = false;
       return;
     }
-    // Bloklarning alohida «oqishi» o'chirildi: endi butun sahifa bir tekis suriladi (theme-safar.css → pane-slide).
   }, [tab]);
   const [session, setSession] = useState<SessionConfig | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -231,6 +199,20 @@ export function App() {
     window.addEventListener('ai-consent-needed', on);
     return () => window.removeEventListener('ai-consent-needed', on);
   }, []);
+  const [finding, setFinding] = useState(false);
+  const closeSearch = useCallback(() => setFinding(false), []);
+  useEffect(() => {
+    const on = () => setFinding(true);
+    window.addEventListener(SEARCH_EVENT, on);
+    return () => window.removeEventListener(SEARCH_EVENT, on);
+  }, []);
+  // 3D Safar ilovaning haqiqiy voqealariga ulanadi (ochilish, qaytish, tinchlik, internet).
+  useEffect(() => (state.onboarded ? bindMascot() : undefined), [state.onboarded]);
+  const wasPremium = useRef(premium);
+  useEffect(() => {
+    if (premium && !wasPremium.current && loaded) mascot.emit('premium');
+    wasPremium.current = premium;
+  }, [premium, loaded]);
   const openAiConsent = useCallback(() => setAiConsentOpen(true), []);
 
   useEffect(() => {
@@ -267,20 +249,6 @@ export function App() {
 
   const wide = useMedia('(min-width: 1180px)');
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
-  // GSAP ScrollTrigger + Lenis: har sahifa ochilganda kartalar navbat bilan chiqadi, sarlavha parallaksi va h.k.
-  // Aylantirish effektlari (gsap + lenis) faqat sichqonchali qurilmada va kerak bo'lganda yuklanadi — telefonda umuman yuklanmaydi.
-  useEffect(() => {
-    if (!window.matchMedia?.('(pointer: fine)').matches) return;
-    let off: (() => void) | undefined;
-    let dead = false;
-    void import('./engine/scroll-fx').then((m) => {
-      if (!dead) off = m.pageFxSoon();
-    });
-    return () => {
-      dead = true;
-      off?.();
-    };
-  }, [tab]);
   const go = (t: Tab) => {
     if (t === tab) {
       // Darslar xaritasi pastdan tepaga — qayta bosilganda tepaga emas, joriy darsga qaytamiz.
@@ -289,7 +257,6 @@ export function App() {
       return;
     }
     scrolls.current[tab] = window.scrollY;
-    pausePlanes(450);
     const from = TABS.findIndex((x) => x.id === tab);
     const to = TABS.findIndex((x) => x.id === t);
     const d = to >= from ? 'fwd' : 'back';
@@ -300,7 +267,7 @@ export function App() {
       setTab(t);
     };
     // View Transitions butun sahifani rasmga olardi — uzun Darslar sahifasida telefon qotardi.
-    // Endi faqat yengil CSS (opacity + kichik siljish, GPU'da) — theme-safar.css → pane-in.
+    // Endi faqat yengil CSS (opacity + kichik siljish, GPU'da) — design/motion.css → pane-in.
     apply();
   };
 
@@ -333,8 +300,8 @@ export function App() {
     if (lvl === 'A2' || lvl === 'B1' || lvl === 'B2') setSession({ kind: 'jump', level: lvl });
   }, [state.onboarded]);
 
-  if (!state.onboarded && !targetChosen()) return <><TargetPicker /><Intro app="safar" variant="safar" color="#2F7BFF" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
-  if (!state.onboarded) return <><Onboarding /><Intro app="safar" variant="safar" color="#2F7BFF" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
+  if (!state.onboarded && !targetChosen()) return <><TargetPicker /><Intro app="safar" variant="safar" color="#2f5bff" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
+  if (!state.onboarded) return <><Onboarding /><Intro app="safar" variant="safar" color="#2f5bff" name="Safar" desc="Chet elda ish va hayot uchun tilni o‘rgatadigan yordamchingiz. Qisqa darslar, gapirish mashqi va kerakli iboralar." lines={["Salom!", "Qaysi davlatga ketyapsiz?", "Ish suhbatiga birga tayyorlanamiz", "Kuniga 5 daqiqa yetadi"]} note="Yordamchi doim pastki burchakda turadi" /></>;
   if (session)
     return (
       <Suspense fallback={<Loading />}>
@@ -388,35 +355,37 @@ export function App() {
 
       <TabBar
         tabs={TAB_ITEMS}
-        active={tab === 'phrases' || tab === 'help' || tab === 'dict' ? 'practice' : tab}
+        active={tab === 'phrases' || tab === 'help' || tab === 'dict' ? 'practice' : tab === 'wardrobe' || tab === 'studio' ? 'profile' : tab}
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
-      <SafeMount><PalWatcher
-        kind="pilot"
-        app="safar"
-        hidden={!!blocked}
-        pages={PAL_PAGES}
+      <SafeMount><MascotDock
+        page={tab}
+        pages={PAGE_LINES}
+        hidden={tab === 'tutor' || tab === 'wardrobe' || tab === 'studio' || !!blocked || aiConsentOpen}
+        onOpen={openAssistant}
         watch={() => {
           const h = new Date().getHours();
-          if (h >= 19 && state.streak > 0 && !streakActiveToday(state)) return { text: `Bugun hali dars qilmadingiz. ${state.streak} kunlik seriya uzilmasin!`, mood: 'nervous' };
-          if (h >= 9 && h < 19 && !streakActiveToday(state)) return { text: 'Bugungi 5 daqiqalik darsni boshlaymizmi?', mood: 'curious' };
-          if (state.hearts === 0) return { text: 'Yuraklar tugadi. Takrorlash mashqi bilan qayta to‘ldiramiz!', mood: 'think' };
+          const idle = !streakActiveToday(state);
+          if (h >= 19 && state.streak > 0 && idle) return { text: `Bugun hali dars qilmadingiz. ${state.streak} kunlik seriya kutib turibdi.`, event: 'streakRisk' };
+          if (state.hearts === 0 && !state.unlimitedHearts && !premium) return { text: 'Baliqchalar tugadi. Takrorlash mashqi bilan to‘ldiramiz!', event: 'heartsEmpty' };
+          if (h >= 9 && h < 19 && idle) return { text: 'Bugungi 5 daqiqalik darsni boshlaymizmi?' };
           return null;
         }}
       /></SafeMount>
+      {finding && <Suspense fallback={null}><SearchSheet onClose={closeSearch} onStart={stableStart} /></Suspense>}
       <SafeMount><WelcomeBack app="safar" variant="safar" hidden={!!blocked} lost={state.lostStreak} muted={!state.settings.sound} /></SafeMount>
-      <SafeMount><SafarAssistant hidden={tab === 'tutor' || blocked || aiConsentOpen} /></SafeMount>
+      <SafeMount><SafarAssistant hidden={tab === 'tutor' || !!blocked || aiConsentOpen} /></SafeMount>
 
       {blocked && (
         <div className="modal-back" onClick={() => setBlocked(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="big-emoji">💔</div>
+            <Mascot emotion="sad" size={170} />
             <h3>Baliqchalar tugadi</h3>
             <p className="muted">Keyingi baliqcha {Math.ceil((msToNextHeart(state) ?? 0) / 60000)} daqiqada tayyor bo'ladi. Mashq qilib baliqcha ishlab oling yoki do'kondan to'ldiring.</p>
             <RewardedButton compact onGranted={() => setBlocked(false)} />
             <button type="button" className="btn btn-primary btn-lg" onClick={() => { setBlocked(false); setSession({ kind: 'practice', mode: 'smart' }); }}>
-              Mashq qilish (+1 🐟)
+              Mashq qilish · +1 baliqcha
             </button>
           </div>
         </div>
@@ -464,8 +433,8 @@ function TopBar({ onProfile }: { onProfile: () => void }) {
         <span aria-hidden="true">{targetMeta().flag}</span> <b>{targetMeta().code.toUpperCase()}</b>
       </button>
       <span className="topbar-spacer" />
-      <img className="tb-logo" src="./brand/logo-128.png" alt="Safar AI" width="34" height="34" />
       <PlanPill />
+      <button type="button" className="topbar-find" onClick={openSearch} aria-label="Qidiruv"><Ic name="search" size={20} /></button>
       {state.xpBoostUntil > Date.now() && (
         <span className="stat boost" title="Ikki barobar XP faol">
           <BoltIcon /> <b>2x</b>

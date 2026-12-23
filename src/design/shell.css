@@ -1,0 +1,72 @@
+/* Yuqori panel, pastki menyu, yon menyu, qidiruv. */
+.main > .topbar, .topbar {
+  position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 6px; margin: 0; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; box-sizing: border-box;
+  background: none; border: 0; border-radius: 0; box-shadow: none; transition: background-color 0.25s;
+}
+.topbar::before, .topbar::after, .bottombar::before, .bottombar::after { content: none; }
+.topbar .stat .ico-flame, .topbar .stat .ico-flame * { animation: none; filter: none; box-shadow: none; }
+.topbar .stat .ico-flame::after, .topbar .stat .ico-flame::before { content: none; }
+.topbar:not(.compact), .main > .topbar:not(.compact) { -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
+.topbar.compact, .main > .topbar.compact { margin: 0; transform: none; box-shadow: none; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+.topbar .stat {
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: 16px; background: var(--surface); box-shadow: none; color: var(--text);
+  font: 800 15px/1 var(--font); font-variant-numeric: tabular-nums;
+}
+.topbar .stat.flag { width: auto; }
+.topbar .plan-pill .ic { color: var(--primary); }
+.topbar-spacer { flex: 1; }
+.topbar-find { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); }
+.rightbar .topbar { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 8px 0; }
+
+/* Pastki menyu: ekran chetigacha, faol bo'lim belgisi ostida ko'k «deraza». */
+.bottombar {
+  position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; translate: none; width: 100%; max-width: none; height: calc(72px + env(safe-area-inset-bottom)); margin: 0; padding: 0 max(8px, calc(50% - 280px)) env(safe-area-inset-bottom); box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(var(--tabs), 1fr); align-items: stretch; gap: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--surface); box-shadow: 0 -10px 34px -16px rgb(24 48 140 / 0.35);
+}
+.bottombar .tab {
+  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-width: 0; height: 100%; padding: 10px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--muted); font: 600 12px/1.1 var(--font); letter-spacing: 0; text-transform: none; transition: color 0.25s, transform var(--t-press) var(--ease);
+}
+.bottombar .tab .tab-ico-wrap { display: grid; place-items: center; width: 56px; height: 34px; }
+.bottombar .tab:active { transform: scale(0.95); }
+.bottombar .tab.active { color: var(--text); font-weight: 800; }
+.bottombar .tab.active .tab-ico-wrap { color: #fff; }
+.bottombar .tab small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; color: inherit; }
+.bottombar.tm-pill .tab-lens { display: none; }
+.bottombar .tab-pill { position: absolute; z-index: 1; top: 10px; bottom: auto; left: max(8px, calc(50% - 280px)); width: calc((100% - 2 * max(8px, 50% - 280px)) / var(--tabs)); height: 34px; margin: 0; padding: 0; translate: calc(100% * var(--i)) 0; transform: none; transition: translate 0.5s var(--ease); }
+.bottombar .tab-pill-body { position: absolute; inset: 0 auto 0 50%; width: 60px; height: 34px; margin: 0 0 0 -30px; border-radius: 14px; background: var(--fill); box-shadow: none; }
+.bottombar:not(:has(.tab.active)) .tab-pill { visibility: hidden; }
+.page-back:is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 0 16px; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); font: 700 15px/1 var(--font); text-decoration: none; box-shadow: none; }
+.main { padding: 0; max-width: none; }
+.content { padding: 0 0 calc(100px + env(safe-area-inset-bottom)); }
+
+.sidebar { background: var(--surface); border-right: 0; box-shadow: var(--shadow-1); }
+.sidebar .logo { font: 800 22px/1 var(--font); letter-spacing: -0.02em; color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
+.nav-item { border: 0; border-radius: var(--r-item); color: var(--muted); font: 700 16px/1.2 var(--font); text-transform: none; letter-spacing: 0; background: none; box-shadow: none; }
+.nav-item.active { background: var(--fill); color: #fff; }
+@media (min-width: 900px) { .bottombar { display: none; } .content { padding-bottom: 40px; } }
+
+/* ---------- Qidiruv ---------- */
+.find { position: fixed; inset: 0; z-index: 950; display: flex; flex-direction: column; background: var(--bg); }
+.find-bar { display: flex; align-items: center; gap: 10px; margin: calc(12px + env(safe-area-inset-top)) auto 10px; padding: 4px 8px 4px 16px; max-width: 608px; width: calc(100% - 32px); box-sizing: border-box; border-radius: 22px; background: var(--surface); }
+.find-bar input { flex: 1; min-width: 0; height: 50px; padding: 0 4px; border: 0; background: none; color: var(--text); font: 600 18px/1.2 var(--font); outline: 0; box-shadow: none; }
+.find-bar input::-webkit-search-cancel-button { display: none; }
+.find-bar .btn-text { width: auto; flex: none; padding: 0 8px; min-height: 44px; font: 700 16px/1 var(--font); }
+.find-body { flex: 1; overflow-y: auto; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; }
+.find-body h2 { margin: 0 0 8px; font-size: 16px; color: var(--muted); }
+.find-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.find-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); font: 600 15px/1 var(--font); }
+.find-list { list-style: none; margin: 0; padding: 0 14px; border-radius: var(--r-card); background: var(--surface); }
+.find-list li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.find-list li:last-child { border-bottom: 0; }
+.find-list li > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 0; border: 0; background: none; color: var(--text); text-align: left; }
+.find-list button:disabled { opacity: 0.6; }
+.find-ico { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 14px; background: var(--primary-tint); color: var(--primary); }
+.find-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.find-text b { font-size: 16px; overflow-wrap: anywhere; }
+.find-text small { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-none { display: grid; justify-items: center; text-align: center; color: var(--muted); }
+.save-word { display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 16px; background: none; color: var(--muted); }
+.save-word.on { background: var(--paw-tint); color: var(--accent); }
+.save-word .ic path { fill: none; stroke: currentColor; stroke-width: 2; }
+.save-word.on .ic path { fill: currentColor; }
