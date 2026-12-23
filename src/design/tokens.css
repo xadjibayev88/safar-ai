@@ -47,6 +47,8 @@ html[data-theme='light'] {
   --glass-edge: rgb(255 255 255 / 0.95);
   --scrim: rgb(11 18 56 / 0.48);
   --track: #d5defa;
+  --dock-bg: rgb(255 255 255 / 0.95);
+  --glow: 0 12px 26px -12px rgb(38 80 240 / 0.7);
   --route-1: #2650f0;
   --route-2: #7440f0;
   --route-3: #0b7ca3;
@@ -99,6 +101,8 @@ html[data-theme='dark'] {
   --glass-edge: rgb(138 176 255 / 0.2);
   --scrim: rgb(2 4 18 / 0.68);
   --track: #22306a;
+  --dock-bg: rgb(20 30 78 / 0.95);
+  --glow: 0 12px 28px -12px rgb(38 80 240 / 0.95);
   --route-1: #3f6bff;
   --route-2: #8a5cf6;
   --route-3: #0f86ae;
@@ -115,6 +119,21 @@ html[data-theme] {
   --night-card: linear-gradient(100deg, #0d1a63, #3b35c4);
   --notch: 10px;
 
+  /* Tungi sahna: mukofot, dars yakuni, PIN — ikkala mavzuda bir xil. */
+  --night: #070b24;
+  --night-ink: #eef2ff;
+  --night-a: rgb(47 91 255 / .6);
+  --night-b: rgb(116 64 240 / .46);
+  --night-1: #8ab0ff;
+  --night-2: #63dbfa;
+  --night-3: #b7a2ff;
+  --night-btn: #1a3fd6;
+  --night-panel: #111a42;
+  --night-fill: #2f5bff;
+  --night-error: #ff8499;
+  --night-error-2: #ffb3c0;
+  --night-sky: radial-gradient(90% 50% at 50% 26%, var(--night-a), transparent 72%), radial-gradient(70% 36% at 92% 4%, var(--night-b), transparent 72%), var(--night);
+
   --r-xs: 12px;
   --r-item: 18px;
   --r-btn: 18px;
@@ -128,6 +147,18 @@ html[data-theme] {
   --t-press: 0.14s;
   --t-in: 0.42s;
   --t-out: 0.28s;
+  --t-page: 0.3s;
+  --t-sheet: 0.34s;
+  --t-fast: 0.2s;
+
+  /* Xavfsiz chekkalar: telefon va Telegram Mini App. Dok o'lchami. */
+  --sat: max(env(safe-area-inset-top, 0px), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+  --sab: max(env(safe-area-inset-bottom, 0px), calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)));
+  --side: 14px;
+  --top-h: 56px;
+  --dock-h: 66px;
+  --dock-gap: 10px;
+  --dock-all: calc(var(--dock-h) + var(--dock-gap) + max(var(--sab), 4px));
 
   /* Eski nomlar: past qatlamdagi uslublar shulardan foydalanadi. */
   --c-main: var(--primary);

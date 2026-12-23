@@ -82,10 +82,10 @@ export function Dict() {
   const counts = useMemo(() => Object.fromEntries(DICT_LEVELS.map((l) => [l, all.filter((e) => e.level === l).length])), [all]);
 
   return (
-    <div className="page dict">
+    <div className="page dict ui-stagger">
       <section className="dict-head">
         <h1 className="page-title">Lug'at</h1>
-        <p>{all.length} ta so'z · {targetMeta().flag} {targetMeta().name} · sizning darajangiz: {from} dan</p>
+        <p><span>{`${all.length} ta so'z`}</span> · {targetMeta().flag} <span>{targetMeta().name}</span> · <span>{`${from} darajadan boshlab`}</span></p>
       </section>
 
       {cur && (

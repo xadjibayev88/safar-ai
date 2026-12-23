@@ -44,7 +44,7 @@ export function Learn({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const topLevel = COURSE[COURSE.length - 1]?.level ?? 'A1';
   const courseDone = COURSE.every((u) => u.lessons.every((l) => state.lessonsDone[l.id]));
   return (
-    <div className="learn sky">
+    <div className="learn sky ui-stagger">
       <HomeHero onStart={onStart} onLocate={toActive} />
       <PlanCard />
       {COURSE.map((u, ui) => {

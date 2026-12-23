@@ -55,7 +55,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.call, .session, .lock-screen');
+        const busy = document.querySelector('.call, .session, .pk');
         if (!busy) {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);

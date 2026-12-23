@@ -141,7 +141,6 @@ export async function installPwa(): Promise<boolean> {
   return true;
 }
 
-const TOP_TABS = new Set(['', 'learn', 'practice', 'tutor', 'profile']);
 const OPENABLE = new Set(['learn', 'practice', 'tutor', 'profile', 'help', 'phrases', 'dict', 'super']);
 
 function paint(): void {
@@ -169,19 +168,6 @@ function insets(): void {
   st.setProperty('--tg-bottom', `${(s.bottom ?? 0) + (c.bottom ?? 0)}px`);
 }
 
-function backButton(): void {
-  const t = tg();
-  const b = t?.BackButton;
-  if (!b || !atLeast('6.1')) return;
-  b.onClick?.(() => history.length > 1 ? history.back() : (location.hash = '#/learn'));
-  const sync = () => {
-    const page = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
-    if (TOP_TABS.has(page) || page.startsWith('tgWebApp')) b.hide?.(); else b.show?.();
-  };
-  window.addEventListener('hashchange', sync);
-  sync();
-}
-
 /** Bot tugmasi yoki t.me/bot?startapp=help havolasidan kelgan bo'limni ochadi. */
 function openStart(): void {
   const t = tg();
@@ -201,16 +187,11 @@ export function installTelegramApp(): void {
     t.ready();
     t.expand?.();
     if (atLeast('7.7')) t.disableVerticalSwipes?.();
-    paint(); insets(); backButton(); openStart();
+    paint(); insets(); openStart(); // «Orqaga» tugmasi — App.tsx (telegramBack)
     t.onEvent?.('safeAreaChanged', insets);
     t.onEvent?.('contentSafeAreaChanged', insets);
     t.onEvent?.('themeChanged', paint);
     new MutationObserver(() => setTimeout(paint, 50)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang', 'data-theme'] });
-    // Tugma, tab va javob variantlari bosilganda yengil tebranish.
-    document.addEventListener('click', (e) => {
-      const el = (e.target as Element | null)?.closest?.('button, a.btn, .tab, [role="button"]');
-      if (el) haptic('tap');
-    }, { passive: true, capture: true });
     return true;
   };
   if (!boot()) {

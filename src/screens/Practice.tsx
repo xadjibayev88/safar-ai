@@ -71,10 +71,10 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const undo = removed ? <UndoStrip key={removed.word.fr} label={removed.word.fr} onUndo={undoRemove} onExpire={clearRemoved} /> : null;
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       <section className="sf-hero">
         <h1 className="page-title">So'zlar</h1>
-        <p>{Object.keys(state.words).length} ta so'z yodlandi · {targetMeta().flag} {targetMeta().name}</p>
+        <p><span>{`${Object.keys(state.words).length} ta so'z yodlandi`}</span> · {targetMeta().flag} <span>{targetMeta().name}</span></p>
       </section>
       <a className="dict-entry" href="#/dict">
         <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>{targetMeta().flag}</i></span>

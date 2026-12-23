@@ -1,4 +1,5 @@
-// Haftalik faollik chizig'i (☀ — o'qilgan kun). Natija ekranidan ajratildi: gsap va 3D asosiy paketga tushmasin.
+// Haftalik faollik chizig'i (olov — o'qilgan kun). Natija ekranidan ajratildi: gsap va 3D asosiy paketga tushmasin.
+import { Ic } from './Icons';
 import { currentLang } from '../i18n';
 import { dayKey, addDays, WEEKDAYS_SHORT, parseDay } from '../engine/time';
 import { useStore } from '../state/store';
@@ -25,7 +26,7 @@ export function WeekStrip() {
         return (
           <div key={d} className={`wd ${k === today ? 'today' : ''}`}>
             <span>{d}</span>
-            <div className={`wd-dot ${active ? 'on' : frozen ? 'frozen' : ''}`}>{active ? '☀' : frozen ? '⛱' : ''}</div>
+            <div className={`wd-dot ${active ? 'on' : frozen ? 'frozen' : ''}`}>{active ? <Ic name="flame" size={18} /> : frozen ? <Ic name="shield" size={16} /> : null}</div>
           </div>
         );
       })}

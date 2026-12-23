@@ -4,8 +4,15 @@ import { useState } from 'react';
 import { DOC_TIPS, DOCUMENTS, EMERGENCY, ESSENTIALS, type EssentialTopic } from '../data/essentials';
 import { COUNTRIES, loadPlan } from '../engine/plan';
 import { speak } from '../engine/audio';
-import { targetLang, targetMeta } from '../langs';
+import { currentLang } from '../i18n';
+import { targetLang, targetMeta, type TargetLang } from '../langs';
 import { Ic } from '../components/Icons';
+
+/** Ma'nosi ilova tilida: ibora shu tilda ham bor bo'lsa — o'sha matn, aks holda o'zbekchasi. */
+function meaning(t: EssentialTopic, i: number): string {
+  const ui = currentLang();
+  return (ui !== targetLang() && t.lines[ui as TargetLang]?.[i]?.[0]) || t.uz[i];
+}
 
 export function Phrases() {
   const lang = targetLang();
@@ -15,10 +22,10 @@ export function Phrases() {
   const countries = COUNTRIES[lang].filter((c) => EMERGENCY[c]);
   const ordered = planCountry && EMERGENCY[planCountry] ? [planCountry, ...countries.filter((c) => c !== planCountry)] : countries;
   return (
-    <div className="page phrases">
+    <div className="page phrases ui-stagger">
       <h1 className="page-title">Zarur iboralar</h1>
       <p className="muted ph-note">
-        <Ic name="shield" size={16} /> Internetsiz ham ochiladi. Iborani bosing — {targetMeta().name.toLowerCase()}da o'qib beriladi.
+        <Ic name="shield" size={16} /> Internetsiz ham ochiladi. Iborani bosing, ovoz chiqarib o'qib beriladi.
       </p>
       <div className="plan-chips ph-topics" role="tablist" aria-label="Mavzular">
         {ESSENTIALS.map((x) => (
@@ -39,7 +46,7 @@ export function Phrases() {
                 <span className="ph-text">
                   <b lang={targetMeta().locale}>{text}</b>
                   {romaji && <small className="ph-romaji">{romaji}</small>}
-                  <small>{t.uz[i]}</small>
+                  <small>{meaning(t, i)}</small>
                 </span>
                 <Ic name="speaker" size={20} />
               </button>

@@ -1,5 +1,6 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
-import { AchIcon, LeagueBadge } from '../components/Badges';
+import { AchIcon } from '../components/Badges';
+import { LeagueBadge } from '../components/LeagueBadge';
 import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
@@ -44,7 +45,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
   const weekXp = state.league.weeklyXp; // dushanbadan beri (turnir haftasi bilan bir xil)
 
   return (
-    <div className="page">
+    <div className="page ui-stagger">
       {/* Profil kartasi: avatar, ism, chiplar; pastida ixcham hisob qatori */}
       <section
         className={`pf-hero ${accOpen ? 'acc-open' : ''}`}
@@ -61,7 +62,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
           </button>
           <div className="pf-id">
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
-            <p className="muted">{`${sinceLabel} · ${targetMeta().name}`}</p>
+            <p className="muted"><span>{sinceLabel}</span> · <span>{targetMeta().name}</span></p>
             <div className="pf-chips">
               {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
               <span className="pf-chip"><LeagueBadge tier={state.league.tier} size={18} /> {`${LEAGUES[state.league.tier].name} liga`}</span>

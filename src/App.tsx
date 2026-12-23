@@ -6,12 +6,19 @@ import { SEARCH_EVENT, openSearch } from './components/openSearch';
 import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { LangMenu } from './components/LangMenu';
-import { BoltIcon } from './components/TopBarIcons';
+import { telegramBack } from './engine/telegram';
+import { closeTopSheet, onSheetChange, sheetOpen } from './engine/sheetExit';
+import { openAtTop } from './engine/scrollTop';
+import { PaneGuard } from './components/Empty';
+import { StreakSheet, WeekRecapScene } from './components/StreakSheet';
+import { RewardScene } from './components/RewardScene';
+import { freshOutfits } from './engine/mascot-progress';
+import { wear } from './mascot3d';
+import { BoltIcon, CoinIcon, FlameIcon } from './components/TopBarIcons';
 import { Ic } from './components/Icons';
-import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { grantSuperFreeze, msToNextHeart, streakActiveToday } from './engine/game';
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { grantSuperFreeze, markRecapSeen, pendingLevel, pendingRecap, msToNextHeart, streakActiveToday, xpLevel } from './engine/game';
 import { dayKey } from './engine/time';
-import { StreakPop } from './components/fx2/StreakPop';
 import { useStore } from './state/store';
 import { useAccount } from './state/account';
 import { Learn } from './screens/Learn';
@@ -72,7 +79,7 @@ function useMedia(q: string): boolean {
   );
 }
 
-const Loading = () => <div className="page-loading" aria-busy="true" />;
+const Loading = () => <div className="ui-skel" aria-busy="true"><span /><span /><span /><span /><div className="ui-skel-vivi"><Mascot emotion="loading" size={132} /></div></div>;
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
@@ -82,17 +89,17 @@ const BACK_LABEL: Partial<Record<Tab, string>> = { practice: "So'zlar", profile:
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
   const backTo = BACK_TO[id];
   return (
-    <Suspense fallback={<Loading />}>
+    <PaneGuard><Suspense fallback={<Loading />}>
       {backTo && (
         <button
           type="button"
-          className="page-back"
+          className="back-pill"
           onClick={() => {
             stopSpeaking();
             location.hash = `#/${backTo}`;
           }}
         >
-          <span aria-hidden="true">←</span> {BACK_LABEL[backTo] ?? 'Orqaga'}
+          <span className="back-pill-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></span> {BACK_LABEL[backTo] ?? 'Orqaga'}
         </button>
       )}
       {id === 'learn' && <Learn onStart={onStart} />}
@@ -108,18 +115,26 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'admin' && <Admin />}
       {id === 'wardrobe' && <Wardrobe />}
       {id === 'studio' && <Studio />}
-    </Suspense>
+    </Suspense></PaneGuard>
   );
 });
 
-/** Sahifa qatlami: ko'rinmaydiganlari yashiriladi (o'chirilmaydi) — qaytib o'tish bir zumda. */
-const Pane = memo(function Pane({ id, on, dir, onStart, onManageAiConsent }: { id: Tab; on: boolean; dir: 'fwd' | 'back'; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
+type Dir = 'fwd' | 'back';
+
+/**
+ * Sahifa qatlami: ko'rinmaydiganlari o'chirilmaydi, faqat yashiriladi (shell.css: content-visibility) — qaytib
+ * o'tish bir zumda. Eski sahifa darhol ketadi, yangisi yon tomondan sirpanib kiradi: ikki sahifa hech qachon
+ * ustma-ust ko'rinmaydi. Kartalar faqat birinchi kirishda ketma-ket ochiladi (first). Harakat: design/motion.css.
+ */
+const Pane = memo(function Pane({ id, on, first, dir, onStart, onManageAiConsent }: { id: Tab; on: boolean; first: boolean; dir: Dir; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
   return (
-    <div className={`tab-pane page-${dir}`} data-tab={id} hidden={!on} aria-hidden={!on}>
-      <PaneBody id={id} onStart={onStart} onManageAiConsent={onManageAiConsent} />
+    <div className={`tab-pane page-${dir} ${first ? 'first' : ''}`} data-tab={id} hidden={!on} aria-hidden={!on}>
+      <div className="tab-pane-in">
+        <PaneBody id={id} onStart={onStart} onManageAiConsent={onManageAiConsent} />
+      </div>
     </div>
   );
-}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || a.dir === b.dir) && a.onStart === b.onStart && a.onManageAiConsent === b.onManageAiConsent);
+}, (a, b) => a.on === b.on && a.id === b.id && (!b.on || (a.dir === b.dir && a.first === b.first)) && a.onStart === b.onStart && a.onManageAiConsent === b.onManageAiConsent);
 
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
@@ -152,13 +167,51 @@ const PAGE_LINES: Partial<Record<Tab, string>> = {
   help: 'Hujjatni suratga oling — birga tushunamiz.',
 };
 
+/** O'tgan hafta yakuni: haftada bir marta, boshqa oyna ochiq bo'lmaganda. */
+function RecapWatcher({ hold }: { hold: boolean }) {
+  const { state, update } = useStore();
+  const [free, setFree] = useState(false);
+  const recap = pendingRecap(state);
+  const waiting = !hold && !!recap && !free;
+  useEffect(() => {
+    if (!waiting) return;
+    const id = window.setInterval(() => {
+      if (!document.querySelector('.modal-back, .rw, .cb, .in, .zy-card, .find, .pk')) setFree(true);
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, [waiting]);
+  if (hold || !free || !recap) return null;
+  return <WeekRecapScene recap={recap} onClose={() => update((s) => markRecapSeen(s, recap.id))} />;
+}
+
+/** Yangi ochilgan libos: bir marta ko'rsatiladi. Yangilanishgacha to'plangan natijalar uchun ham bitta sahna chiqadi. */
+function OutfitWatcher({ hold }: { hold: boolean }) {
+  const { state, update } = useStore();
+  const fresh = freshOutfits(state);
+  const ids = fresh.map((r) => r.id).join();
+  const scene = useMemo(() => ({ kind: 'outfit' as const, outfits: fresh.slice(-1) }), [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  const close = useCallback(() => update((s) => ({ ...s, outfitsSeen: [...new Set([...(s.outfitsSeen ?? []), ...freshOutfits(s).map((r) => r.id)])] })), [update]);
+  if (hold || !fresh.length || pendingLevel(state) !== null) return null;
+  return <RewardScene scene={scene} onClose={close} onWear={(id) => wear(id)} />;
+}
+
+function LevelWatcher({ hold }: { hold: boolean }) {
+  const { state, update } = useStore();
+  const { level } = xpLevel(state.xp);
+  useEffect(() => {
+    if (state.levelSeen === undefined) update((s) => (s.levelSeen === undefined ? { ...s, levelSeen: xpLevel(s.xp).level } : s));
+  }, [state.levelSeen, update]);
+  const close = useCallback(() => update((s) => ({ ...s, levelSeen: xpLevel(s.xp).level })), [update]);
+  if (hold || pendingLevel(state) === null) return null;
+  return <RewardScene scene={{ kind: 'level', level }} onClose={close} />;
+}
+
 export function App() {
   const { state } = useStore();
   const { premium, sync, loaded } = useAccount();
   const [tab, setTab] = useState<Tab>(readTab);
   // Bir marta ochilgan sahifalar xotirada qoladi (qayta chizilmaydi) — qaytib o'tish bir zumda.
   const [visited, setVisited] = useState<Tab[]>(() => [readTab()]);
-  const scrolls = useRef<Partial<Record<Tab, number>>>({});
   useEffect(() => setVisited((v) => (v.includes(tab) ? v : [...v, tab])), [tab]);
   // Asosiy bo'limlar foydalanuvchi bo'sh turganda birma-bir oldindan chizib qo'yiladi (yashirin) —
   // keyin pastki menyudan o'tish faqat ko'rsatish bo'ladi, qotmaydi (ayniqsa Android ilovada).
@@ -178,15 +231,8 @@ export function App() {
     timer = window.setTimeout(step, 2500);
     return () => clearTimeout(timer);
   }, []);
-  // Har sahifaning o'z joyiga qaytish (yangi sahifa — tepadan).
-  const firstPane = useRef(true);
-  useLayoutEffect(() => {
-    window.scrollTo(0, scrolls.current[tab] ?? 0);
-    if (firstPane.current) {
-      firstPane.current = false;
-      return;
-    }
-  }, [tab]);
+  // Har bir sahifa har doim tepasidan ochiladi (oldingi joy eslab qolinmaydi).
+  useLayoutEffect(openAtTop, [tab]);
   const [session, setSession] = useState<SessionConfig | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [aiConsentOpen, setAiConsentOpen] = useState(false);
@@ -215,8 +261,10 @@ export function App() {
   }, [premium, loaded]);
   const openAiConsent = useCallback(() => setAiConsentOpen(true), []);
 
+  const tabNow = useRef(tab);
+  tabNow.current = tab;
   useEffect(() => {
-    const on = () => setTab(readTab());
+    const on = () => switchTo.current(readTab());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -248,27 +296,45 @@ export function App() {
   }, [premium, state.onboarded, update]);
 
   const wide = useMedia('(min-width: 1180px)');
-  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const [dir, setDir] = useState<Dir>('fwd');
+  // Kartalar ketma-ket ochilishi — har sahifada faqat birinchi kirishda.
+  const [seen, setSeen] = useState<readonly Tab[]>([]);
+  // Menyudagi tanlov sahifadan oldin yonadi: og'ir sahifa chizilayotganda ham tugma darhol javob beradi.
+  const [picked, setPicked] = useState<Tab | null>(null);
+  const pending = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(pending.current), []);
+  // Menyu, havola va «orqaga» — hammasi shu bitta yo'ldan o'tadi.
+  const switchTo = useRef<(t: Tab) => void>(() => {});
+  switchTo.current = (t) => {
+    const cur = tabNow.current;
+    if (t === cur) return;
+    const from = TABS.findIndex((x) => x.id === (BACK_TO[cur] ?? cur));
+    const to = TABS.findIndex((x) => x.id === (BACK_TO[t] ?? t));
+    const deeper = Number(!!BACK_TO[t]) - Number(!!BACK_TO[cur]);
+    setDir((from === to ? deeper >= 0 : to > from) ? 'fwd' : 'back');
+    setSeen((v) => (v.includes(cur) ? v : [...v, cur]));
+    setPicked(null);
+    setVisited((v) => (v.includes(t) ? v : [...v, t]));
+    setTab(t);
+  };
   const go = (t: Tab) => {
-    if (t === tab) {
+    cancelAnimationFrame(pending.current);
+    if (t === tabNow.current) {
+      setPicked(null);
       // Darslar xaritasi pastdan tepaga — qayta bosilganda tepaga emas, joriy darsga qaytamiz.
       if (t === 'learn') window.dispatchEvent(new Event('learn:focus'));
       else window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    scrolls.current[tab] = window.scrollY;
-    const from = TABS.findIndex((x) => x.id === tab);
-    const to = TABS.findIndex((x) => x.id === t);
-    const d = to >= from ? 'fwd' : 'back';
-    history.replaceState(null, '', `#/${t}`);
-    const apply = () => {
-      setDir(d);
-      setVisited((v) => (v.includes(t) ? v : [...v, t]));
-      setTab(t);
-    };
-    // View Transitions butun sahifani rasmga olardi — uzun Darslar sahifasida telefon qotardi.
-    // Endi faqat yengil CSS (opacity + kichik siljish, GPU'da) — design/motion.css → pane-in.
-    apply();
+    // Avval menyu chiziladi (1 kadr), keyin sahifa almashadi. Tez-tez bosilsa — faqat oxirgi tanlov ochiladi.
+    setPicked(t);
+    pending.current = requestAnimationFrame(() => {
+      pending.current = requestAnimationFrame(() => {
+        history.replaceState(null, '', `#/${t}`);
+        window.dispatchEvent(new Event('tab:change'));
+        switchTo.current(t);
+      });
+    });
   };
 
   const startRef = useRef<(c: SessionConfig) => void>(() => {});
@@ -286,6 +352,21 @@ export function App() {
     setSession(c);
   };
   startRef.current = start;
+
+  // Telegram'ning «orqaga» tugmasi: ochiq oyna → yopiladi (ilova emas), dars → yopiladi, ichki sahifa → o'z bo'limiga qaytadi.
+  const parent = BACK_TO[tab];
+  const sheet = useSyncExternalStore(onSheetChange, sheetOpen);
+  useEffect(
+    () =>
+      telegramBack(sheet || finding || !!session || !!parent, () => {
+        if (closeTopSheet()) return;
+        if (finding) return setFinding(false);
+        if (sessionOpen.current) history.back();
+        else if (parent) location.hash = `#/${parent}`;
+        else setSession(null);
+      }),
+    [session, parent, sheet, finding],
+  );
 
   // Tanishuvda «A2/B1/B2» tanlangan bo'lsa — darhol o'sha darajaga qisqa test (o'tsa, oldingi darslar ochiladi).
   useEffect(() => {
@@ -339,10 +420,10 @@ export function App() {
       </nav>
 
       <div className="main">
-        <TopBar onProfile={() => go('profile')} />
+        <TopBar onCoins={() => go('leagues')} />
         <div className="content">
             {visited.map((id) => (
-              <Pane key={id} id={id} on={id === tab} dir={dir} onStart={stableStart} onManageAiConsent={openAiConsent} />
+              <Pane key={id} id={id} on={id === tab} first={!seen.includes(id)} dir={dir} onStart={stableStart} onManageAiConsent={openAiConsent} />
             ))}
         </div>
       </div>
@@ -355,7 +436,7 @@ export function App() {
 
       <TabBar
         tabs={TAB_ITEMS}
-        active={tab === 'phrases' || tab === 'help' || tab === 'dict' ? 'practice' : tab === 'wardrobe' || tab === 'studio' ? 'profile' : tab}
+        active={BACK_TO[picked ?? tab] === 'about' ? 'profile' : BACK_TO[picked ?? tab] ?? picked ?? tab}
         onSelect={go}
       />
       <PullToRefresh onRefresh={sync} disabled={tab === 'tutor' || !!blocked || aiConsentOpen} />
@@ -390,6 +471,9 @@ export function App() {
           </div>
         </div>
       )}
+      <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><LevelWatcher hold={tab === 'tutor' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><OutfitWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <AiConsentDialog open={aiConsentOpen} preselectAll={aiConsentNeeded} onClose={() => (setAiConsentOpen(false), setAiConsentNeeded(false))} />
     </div>
   );
@@ -414,35 +498,35 @@ function useScrolledPast(px: number): boolean {
   return past;
 }
 
-function TopBar({ onProfile }: { onProfile: () => void }) {
+function TopBar({ onCoins }: { onCoins: () => void }) {
   const { state } = useStore();
-  const active = streakActiveToday(state);
-  const compact = useScrolledPast(28);
-  const glass = false; // Safar «D · Yumshoq»: tekis panel, shishasiz
+  const [streakOpen, setStreakOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  void onProfile;
   useEffect(() => {
     const open = () => setLangOpen(true);
     window.addEventListener('safar:lang-menu', open);
     return () => window.removeEventListener('safar:lang-menu', open);
   }, []);
+  const active = streakActiveToday(state);
+  const compact = useScrolledPast(28);
+  const boosted = state.xpBoostUntil > Date.now();
   return (
-    <header className={`topbar ${compact ? 'compact' : ''} ${glass ? 'lg-on' : ''}`}>
+    <header className={`ui-top ${compact ? 'compact' : ''}`}>
       {langOpen && <LangMenu onClose={() => setLangOpen(false)} />}
-      <button type="button" className={`stat flag target-chip ${langOpen ? 'open' : ''}`} title={targetMeta().name} aria-label={`${targetMeta().name} — tilni almashtirish`} aria-expanded={langOpen} onClick={() => setLangOpen((v) => !v)}>
-        <span aria-hidden="true">{targetMeta().flag}</span> <b>{targetMeta().code.toUpperCase()}</b>
-      </button>
-      <span className="topbar-spacer" />
+      <button type="button" className="ui-top-flag target-chip" title={targetMeta().name} aria-label={`${targetMeta().name} — tilni almashtirish`} aria-expanded={langOpen} onClick={() => setLangOpen((v) => !v)}><span aria-hidden="true">{targetMeta().flag}</span></button>
+      <button type="button" className="ui-top-find" onClick={openSearch} aria-label="Qidiruv"><Ic name="search" size={20} /></button>
+      {/* Hamyon: seriya va tanga — 3D belgi tabletka chetidan chiqib turadi. */}
       <PlanPill />
-      <button type="button" className="topbar-find" onClick={openSearch} aria-label="Qidiruv"><Ic name="search" size={20} /></button>
-      {state.xpBoostUntil > Date.now() && (
-        <span className="stat boost" title="Ikki barobar XP faol">
-          <BoltIcon /> <b>2x</b>
-        </span>
-      )}
-      <StreakPop className={`stat streak ${active ? 'on' : ''}`}>
-        <span className={`ico-anim ico-flame ${active ? 'on' : ''}`}><StreakFlame on={active} /></span> <b><TearDay value={state.streak}><CountUp value={state.streak} /></TearDay></b>
-      </StreakPop>
+      <div className={`ui-wallet ${boosted ? 'boosted' : ''}`}>
+        {boosted && <span className="ui-w boost" title="Ikki barobar XP faol"><BoltIcon play={0} /> <b>2x</b></span>}
+        <button type="button" className={`ui-w streak ${active ? 'on' : ''}`} title="Kunlik seriya" onClick={() => setStreakOpen(true)}>
+          <FlameIcon on={active} play={state.streak} /> <b><TearDay value={state.streak}><CountUp value={state.streak} /></TearDay></b>
+        </button>
+        <button type="button" className="ui-w gems" data-coins title="Tangalar" onClick={onCoins}>
+          <CoinIcon play={state.gems} /> <b><CountUp value={state.gems} short /></b>
+        </button>
+      </div>
+      {streakOpen && <StreakSheet onClose={() => setStreakOpen(false)} />}
     </header>
   );
 }
@@ -453,7 +537,7 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
   const p = Math.min(1, todayXp / state.dailyGoal);
   return (
     <>
-      <TopBar onProfile={() => onGo('profile')} />
+      <TopBar onCoins={() => onGo('leagues')} />
       <div className="panel">
         <div className="panel-h">
           <b>Kunlik maqsad</b>
@@ -482,22 +566,5 @@ function SidePanels({ onGo }: { onGo: (t: Tab) => void }) {
         </p>
       </div>
     </>
-  );
-}
-
-/** Seriya olovchasi: bugun dars qilingan bo'lsa — yonib, qimirlab turadi (Duolingo uslubida). */
-function StreakFlame({ on }: { on: boolean }) {
-  return (
-    <svg className={`streak-flame ${on ? 'lit' : ''}`} viewBox="0 0 24 28" width="22" height="26" aria-hidden="true">
-      <path className="sf-outer" d="M12 1.5c1.2 4.2 6.8 6.6 6.8 13.6A6.8 6.8 0 0 1 12 26a6.8 6.8 0 0 1-6.8-6.9c0-3.4 1.7-5.2 3-6.6.3 2 1.3 3.1 2.3 3.4C9.6 11 10.4 5.6 12 1.5z" />
-      <path className="sf-inner" d="M12 12.5c.8 2.4 3.6 3.8 3.6 7.2A3.6 3.6 0 0 1 12 23.4a3.6 3.6 0 0 1-3.6-3.7c0-2.3 1.4-3.2 2.1-4.6.4 1 .9 1.5 1.5 1.6-.4-1.6-.4-2.9 0-4.2z" />
-      {on && (
-        <g className="sf-sparks">
-          <circle className="s1" cx="9" cy="8" r="1" />
-          <circle className="s2" cx="15" cy="6" r=".8" />
-          <circle className="s3" cx="12" cy="3" r=".7" />
-        </g>
-      )}
-    </svg>
   );
 }
