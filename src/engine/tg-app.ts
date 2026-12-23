@@ -1,6 +1,7 @@
 // Telegram Mini App imkoniyatlari: ranglar, «Orqaga» tugmasi, tebranish (haptic), yopishni tasdiqlash,
 // to'liq balandlik, xavfsiz hudud chekkalari, bosh ekranga qo'shish va bot havolasidan bo'lim ochish.
 // Oddiy brauzerda hech narsa qilmaydi.
+import { haptic as vibrate } from './haptic';
 import { inTelegram } from './telegram';
 
 type Haptic = {
@@ -44,12 +45,7 @@ const atLeast = (v: string) => !!tg()?.isVersionAtLeast?.(v);
 
 /** Tebranish: oddiy bosish, to'g'ri/xato javob. Telegram tashqarisida — telefonning vibratsiyasi (bo'lsa). */
 export function haptic(kind: 'tap' | 'success' | 'error' | 'select' = 'tap'): void {
-  const h = tg()?.HapticFeedback;
-  if (h && atLeast('6.1')) {
-    if (kind === 'tap') h.impactOccurred?.('light');
-    else if (kind === 'select') h.selectionChanged?.();
-    else h.notificationOccurred?.(kind);
-  }
+  vibrate(kind === 'tap' ? 'light' : kind);
 }
 
 /** Dars davomida yopishdan oldin «Chiqasizmi?» deb so'raydi. */

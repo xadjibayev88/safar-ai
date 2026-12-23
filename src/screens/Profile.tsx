@@ -23,6 +23,8 @@ import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
+import { Seg } from '../components/ui';
+import { SettingRow, SoundSetting, Switch } from '../components/Setting';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
 import { clearPin, hasPin, setPin, verifyPin } from '../engine/applock';
@@ -38,7 +40,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
   const c = new Date(state.createdAt);
   // Sana ilova tilida: o'zbekcha — qo'lda, boshqalar — brauzer Intl formati.
   const since = currentLang() === 'uz' ? `${c.getFullYear()}-yil ${MONTHS[c.getMonth()]}` : new Intl.DateTimeFormat(currentLang(), { year: 'numeric', month: 'long' }).format(c);
-  const sinceLabel = `${since} dan beri`;
+  const sinceLabel = currentLang() === 'uz' ? `${since}dan beri` : `${since} dan beri`;
 
   // So'nggi 14 kun XP grafigi
   const today = dayKey();
@@ -66,7 +68,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
             <p className="muted"><span>{sinceLabel}</span> · <span>{targetMeta().name}</span></p>
             <div className="pf-chips">
-              {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
+              {premium && <span className="pf-chip plus"><Ic name="crown" size={14} /> SUPER</span>}
               <span className="pf-chip"><LeagueBadge tier={state.league.tier} size={18} /> {`${LEAGUES[state.league.tier].name} liga`}</span>
               <span className="pf-chip"><Ic name="star" size={14} /> {`${state.xp} XP`}</span>
             </div>
@@ -178,8 +180,9 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
         <TargetSetting />
-      <LanguageSetting />
+        <LanguageSetting />
         <ThemeSetting />
+        <SoundSetting />
         <MotionSetting />
         <PinSetting />
       </div>
@@ -208,15 +211,15 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
 function TargetSetting() {
   const cur = targetMeta();
   return (
-    <Folder className="setting-folder lang-folder" icon={<Ic name="compass" size={22} />} title="O'rganilayotgan til" summary={<span data-no-i18n>{cur.flag} {cur.name}</span>}>
+    <Folder className="setting-folder lang-folder" icon={<Ic name="compass" size={22} />} title="O'rganilayotgan til" summary={<span><span data-no-i18n>{cur.flag}</span> {cur.name}</span>}>
       {TARGET_ORDER.map((code) => {
         const t = TARGETS[code];
         const on = code === cur.code;
         return (
-          <button key={code} type="button" role="radio" aria-checked={on} disabled={!t.ready} className={`lang-chip ${on ? 'on' : ''}`} onClick={() => !on && t.ready && setTargetLang(code)} data-no-i18n>
-            <span className="lang-flag">{t.flag}</span>
+          <button key={code} type="button" role="radio" aria-checked={on} disabled={!t.ready} className={`lang-chip ${on ? 'on' : ''}`} onClick={() => !on && t.ready && setTargetLang(code)}>
+            <span className="lang-flag" data-no-i18n>{t.flag}</span>
             <b>{t.name}</b>
-            {on ? <span className="lang-tick">✓</span> : !t.ready && <small style={{ opacity: 0.6, marginLeft: 'auto' }}>tez kunda</small>}
+            {on ? <span className="lang-tick"><Ic name="check" size={16} /></span> : !t.ready && <small style={{ opacity: 0.6, marginLeft: 'auto' }}>tez kunda</small>}
           </button>
         );
       })}
@@ -258,6 +261,8 @@ function TelegramExtras() {
   );
 }
 
+const THEMES = [['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const;
+
 function ThemeSetting() {
   const [pref, setPref] = useState<ThemePref>(themePref());
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
@@ -271,20 +276,21 @@ function ThemeSetting() {
     window.setTimeout(() => html.classList.remove('theme-anim'), 700);
   };
   return (
-    <div className="setting theme-setting">
-      <span>
-        <Ic name="palette" size={18} /> Ko'rinish
-        <br />
-        <small className="muted">{pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}</small>
-      </span>
-      <div className="seg theme-seg" role="radiogroup" aria-label="Ko'rinish">
-        {([['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const).map(([id, label]) => (
-          <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <SettingRow
+      icon={<Ic name="palette" size={22} />}
+      tone="gold"
+      title="Ko'rinish"
+      note={pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}
+      below={
+        <Seg at={THEMES.findIndex(([id]) => id === pref)} className="theme-seg" role="radiogroup" aria-label="Ko'rinish">
+          {THEMES.map(([id, label]) => (
+            <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
+              {label}
+            </button>
+          ))}
+        </Seg>
+      }
+    />
   );
 }
 
@@ -300,20 +306,18 @@ function PinSetting() {
   };
   return (
     <>
-    <div className="setting pin-setting">
-      <span>
-        <Ic name="lock" size={18} /> Kirish paroli (PIN)
-        <br />
-        <small className="muted">{on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}</small>
-      </span>
-      {on ? (
-        <span className="pin-actions">
+    <SettingRow
+      icon={<Ic name="lock" size={22} />}
+      tone="blue"
+      title="Kirish paroli (PIN)"
+      note={on ? 'Yoqilgan — ilova ochilganda PIN so‘raladi.' : 'O‘chiq. Shaxsiy 4 xonali PIN qo‘ying.'}
+      below={!on ? <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button> : (
+        <>
           <button type="button" className="btn btn-ghost small" onClick={() => setSheet('change')}>O'zgartirish</button>
-          <button type="button" className="btn btn-text small" onClick={() => setSheet('off')}>O'chirish</button>
-        </span>
-      ) : (
-        <button type="button" className="btn btn-primary small" onClick={() => setSheet('set')}>PIN qo'yish</button>
+          <button type="button" className="btn btn-ghost small danger" onClick={() => setSheet('off')}>O'chirish</button>
+        </>
       )}
+    />
       {sheet && (
         <PinSetupSheet
           mode={sheet}
@@ -329,7 +333,6 @@ function PinSetting() {
           }}
         />
       )}
-    </div>
     {on && <BioSetting />}
     </>
   );
@@ -357,15 +360,11 @@ function BioSetting() {
     else setMsg(r);
   };
   return (
-    <div className="setting pin-setting">
-      <span>
-        <FingerIcon size={18} /> {label} bilan ochish
-        <br />
-        <small className="muted">{msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}</small>
-      </span>
-      <button type="button" className={`btn small ${bio ? 'btn-text' : 'btn-primary'}`} onClick={() => void toggle()}>
-        {bio ? "O'chirish" : 'Yoqish'}
-      </button>
-    </div>
+    <SettingRow
+      icon={<FingerIcon size={22} />}
+      title={`${label} bilan ochish`}
+      note={msg || (bio ? 'Yoqilgan — ilova ochilganda bir tegishda ochiladi.' : 'PIN o‘rniga barmoq izi yoki yuz bilan oching.')}
+      control={<Switch on={bio} label={`${label} bilan ochish`} onChange={() => void toggle()} />}
+    />
   );
 }
