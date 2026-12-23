@@ -792,7 +792,7 @@
  "O‘chirilmoqda…": "हटाया जा रहा है…",
  "O'chirish": "हटाएं",
  "o'quvchi Voilà bilan fransuz tilini o'rganmoqda": "छात्र Voilà के साथ फ्रेंच सीख रहा है",
- "O'rganilgan so'z": "सीखा गया शब्द",
+ "O'rganilgan so'z": "सीखे शब्द",
  "O'rningiz": "आपकी रैंक",
  "O'rta": "मध्यम",
  "O'rtacha": "औसत",
@@ -1496,7 +1496,7 @@
  "Bo'limlar:": "अनुभाग:",
  "Boshqa": "अन्य",
  "Boshqa davlat": "दूसरा देश",
- "Bosing — tarjimasi": "प्रेस - अनुवाद",
+ "Bosing — tarjimasi": "अनुवाद के लिए दबाएँ",
  "bot yuryapti": "बॉट चल रहा है",
  "Botlar bilan mashq": "बॉट्स के साथ व्यायाम करें",
  "Botni olib tashlash": "बॉट हटाएँ",
@@ -1540,9 +1540,9 @@
  "Gapira boshlang — Ustoz jim bo'lib tinglaydi": "बात करना शुरू करें - शिक्षक चुपचाप सुनता है",
  "Gapirib mashq qilay": "बात करने का अभ्यास करें",
  "Gapirib mashq qilish": "बोलने का अभ्यास करें",
- "Gapirish": "बोल रहा हूँ",
+ "Gapirish": "बोलना",
  "Gapirish uchun Ustozni yoki Space'ni bosib turing": "बोलने के लिए शिक्षक या Space दबाएं",
- "Gaplashish": "बात कर रहे हैं",
+ "Gaplashish": "बातचीत",
  "Hali aniq emas": "अभी तक निश्चित नहीं हूं",
  "Hammasi": "हर चीज़",
  "Har 30 daqiqada bitta baliqcha qaytadi. Yoki mashq qilib baliqcha ishlab oling — Ustoz och qolmasin!": "हर 30 मिनट में एक मछली लौट आती है। या अभ्यास करें और थोड़ी मछली कमाएँ - गुरु भूखा नहीं रहता!",
@@ -2198,5 +2198,7 @@
  "Qanday javob beraman?": "मैं कैसे जवाब दूँ?",
  "Qanday tanishtiraman o'zimni?": "मैं अपना परिचय कैसे दूँ?",
  "Savolni tushunmadim": "सवाल समझ नहीं आया",
- "Baho ber": "अंक दें"
+ "Baho ber": "अंक दें",
+ "kun": "दिन",
+ "{0}-daraja / {1}": "स्तर {0} / {1}"
 }
