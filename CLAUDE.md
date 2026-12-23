@@ -14,3 +14,4 @@ sifat birinchi, shoshilinch emas.
 - Til qo'shish: `src/langs/index.ts` (meta, `ready`), `src/data/course-<kod>.ts`, `src/data/course-load.ts` dagi LOADERS.
 - **Tezlik (egasi 2026-12-14: «eng tez ilova»)**: faqat joriy til kursi yuklanadi (`main.tsx` → `loadCourse` → `boot.tsx`); three.js va maskot modeli asosiy paketga kirmaydi (lazy); maskot bir marta harakat qilib tinchlanadi, doimiy rAF yo'q; server statik fayllarni brotli/gzip bilan yuboradi (`server/compress.ts`). Yangi og'ir kutubxona faqat `import()` bilan.
 - Reja: `docs/SAFAR-PLAN.md`.
+- **Yil yakuni va reytingda ko'tarilish (2026-12-23, naqsh: 21ar/open-ui)**: `components/YearStory.tsx` + `engine/year.ts` (10-dekabr – 15-yanvar, faqat foydalanuvchining o'z yozuvlari; 3 kundan kam bo'lsa chiqmaydi), `engine/climb.ts` (`useClimb`: o'z qatori ko'ringanda eski o'rindan yangisiga siljiydi). Ko'rinish: `design/year.css`.
