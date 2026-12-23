@@ -18,11 +18,11 @@
 
 /* Chipta: ikki qism orasida teshik chizig'i va ikki chetida o'yiq. */
 .tkt { --cut: 82px; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) var(--cut); width: 100%; min-height: 92px; padding: 0; border: 0; border-radius: 26px; background: var(--ticket); color: #fff; text-align: left; transition: transform var(--t-press) var(--ease); }
-.tkt, .ml-level, .plan-count {
+.tkt, .ml-level, .trip-count {
   -webkit-mask: radial-gradient(circle at calc(100% - var(--cut)) 0, transparent var(--notch), #000 calc(var(--notch) + 0.6px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--cut)) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.6px)) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle at calc(100% - var(--cut)) 0, transparent var(--notch), #000 calc(var(--notch) + 0.6px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--cut)) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.6px)) bottom / 100% 51% no-repeat;
 }
-.tkt::after, .ml-level::after, .plan-count::after { content: ''; position: absolute; right: calc(var(--cut) - 1px); top: 18px; bottom: 18px; border-left: 2px dashed currentColor; opacity: 0.45; }
+.tkt::after, .ml-level::after, .trip-count::after { content: ''; position: absolute; right: calc(var(--cut) - 1px); top: 18px; bottom: 18px; border-left: 2px dashed currentColor; opacity: 0.45; }
 .tkt:active { transform: scale(0.98); }
 .tkt-main { display: grid; align-content: center; gap: 5px; min-width: 0; padding: 14px 18px 14px 20px; }
 .tkt-main small { font: 600 14px/1.2 var(--font); color: #e0e8ff; }
@@ -42,14 +42,17 @@
 .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .week-strip .wd { display: grid; justify-items: center; gap: 6px; color: var(--muted); font: 600 13px/1 var(--font); }
 .week-strip .wd.today { color: var(--text); background: none; border: 0; padding: 0; font-weight: 800; }
-.week-strip .wd-dot { display: grid; place-items: center; width: min(36px, 100%); aspect-ratio: 1; height: auto; border: 0; border-radius: 13px; background: var(--surface-2); color: var(--muted); box-shadow: none; }
-.week-strip .wd.today .wd-dot { box-shadow: inset 0 0 0 2.5px var(--primary); }
-.week-strip .wd-dot.on { background: var(--gold-fill); color: #3a2600; }
-.week-strip .wd-dot.frozen { background: var(--sky-tint); color: var(--sky); }
+.week-strip .wd-dot { display: grid; place-items: center; width: min(38px, 100%); aspect-ratio: 1; height: auto; box-sizing: border-box; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); box-shadow: none; }
+.week-strip .wd-dot em { font: 700 14px/1 var(--font); font-style: normal; font-variant-numeric: tabular-nums; }
+.week-strip .wd.next .wd-dot { border-style: dashed; border-color: var(--line-strong); background: none; }
+.week-strip .wd.today .wd-dot { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-tint); }
+.week-strip .wd-dot.on { border-color: transparent; background: linear-gradient(180deg, var(--gold-hi), var(--gold-fill)); color: var(--gold-ink); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--gold-rim) 45%, transparent); }
+.week-strip .wd-dot.on .ic path { fill: currentColor; fill-opacity: 1; stroke: none; }
+.week-strip .wd-dot.frozen { border-color: transparent; background: var(--sky-tint); color: var(--sky); }
 
 .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.quick button { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 14px 10px 10px; border: 0; border-radius: 24px; background: var(--surface); color: var(--text); font: 700 15px/1.2 var(--font); text-align: left; transition: transform var(--t-press) var(--ease); }
-.quick button > span { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 17px; background: var(--primary-tint); color: var(--primary); }
+.quick button { display: flex; align-items: center; gap: 9px; min-height: 68px; padding: 10px 6px 10px 11px; border: 0; border-radius: 24px; background: var(--surface); color: var(--text); font: 700 15px/1.2 var(--font); text-align: left; transition: transform var(--t-press) var(--ease); }
+.quick button > span { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 16px; background: var(--primary-tint); color: var(--primary); }
 .quick button:nth-child(2) > span { background: var(--paw-tint); color: var(--accent); }
 .quick button:nth-child(3) > span { background: var(--sky-tint); color: var(--sky); }
 .quick button:nth-child(4) > span { background: var(--gold-tint); color: var(--gold); }
@@ -80,32 +83,41 @@
 /* Uchish chizig'i: oldinda punktir, ortda to'liq iz. */
 .ml-track { position: relative; }
 .ml-rail { position: absolute; inset: 0; overflow: visible; }
-.ml-rail path { fill: none; stroke-width: 5; stroke-linecap: round; }
+.ml-rail path { fill: none; stroke-width: 6; stroke-linecap: round; }
 .ml-rail .rest { stroke: var(--line-strong); stroke-dasharray: 1 15; }
 .ml-rail .done { stroke: var(--unit); }
-.ml-stop { position: absolute; width: 0; height: 0; }
-.ml-dot { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 66px; height: 66px; padding: 0; border: 0; border-radius: 24px; background: var(--surface); color: var(--unit); box-shadow: var(--shadow-1); transition: transform var(--t-press) var(--ease); }
-.ml-dot:active { transform: scale(0.93); }
-.ml-dot .ic :is(path, circle, rect) { fill: none; stroke: currentColor; }
-.ml-stop.done .ml-dot { background: var(--unit); color: #fff; }
-.ml-stop.locked .ml-dot { background: var(--bg-2); color: var(--muted); box-shadow: none; }
-.ml-stop.next .ml-dot { width: 82px; height: 82px; border-radius: 30px; background: var(--fill); color: #fff; box-shadow: 0 0 0 7px var(--primary-tint); }
-.ml-plane { position: absolute; top: -54px; width: 68px; height: 68px; pointer-events: none; }
+/* Nuqta bulut ustida turadi: tugmaning qirrasi qalin, tepasida yorug'lik. */
+.ml-stop { --rim: color-mix(in srgb, var(--unit) 74%, var(--night)); --puff: var(--cloud); position: absolute; width: 0; height: 0; }
+.ml-stop::before { content: ''; position: absolute; left: -66px; top: 4px; width: 132px; height: 44px; background: radial-gradient(circle at 17px 29px, var(--puff) 14.6px, transparent 15.2px), radial-gradient(circle at 46px 20px, var(--puff) 18.6px, transparent 19.2px), radial-gradient(circle at 84px 22px, var(--puff) 20.6px, transparent 21.2px), radial-gradient(circle at 115px 29px, var(--puff) 14.6px, transparent 15.2px), linear-gradient(var(--puff), var(--puff)) 17px 28px / 98px 15.6px no-repeat; }
+.ml-stop.locked { --puff: var(--cloud-2); }
+.ml-dot { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 70px; height: 70px; padding: 0 0 5px; box-sizing: border-box; border: 0; border-radius: 25px; background: radial-gradient(64% 46% at 50% 12%, rgb(255 255 255 / 0.34), transparent 72%), var(--unit); color: #fff; box-shadow: inset 0 -6px 0 var(--rim), 0 12px 20px -8px color-mix(in srgb, var(--unit) 60%, transparent); }
+.ml-dot .ic :is(path, circle, rect) { stroke: currentColor; }
+.ml-stop.done .ml-dot .ic path { stroke-width: 3.2; }
+.ml-stop.locked .ml-dot { background: radial-gradient(64% 46% at 50% 12%, rgb(255 255 255 / 0.6), transparent 72%), color-mix(in srgb, var(--unit) 14%, var(--surface)); color: color-mix(in srgb, var(--unit) 42%, var(--muted)); box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--unit) 32%, var(--surface)), 0 10px 16px -10px color-mix(in srgb, var(--unit) 50%, transparent); }
+html[data-theme='dark'] .ml-stop.locked .ml-dot { background: color-mix(in srgb, var(--unit) 26%, var(--surface-2)); color: var(--muted); }
+.ml-stop.next .ml-dot { width: 86px; height: 86px; padding-bottom: 6px; border-radius: 31px; background: radial-gradient(64% 46% at 50% 10%, rgb(255 255 255 / 0.36), transparent 72%), var(--ticket); color: #fff; box-shadow: inset 0 -7px 0 var(--fill-edge), 0 0 0 7px color-mix(in srgb, var(--primary) 26%, var(--surface)), 0 18px 28px -10px color-mix(in srgb, var(--primary) 70%, transparent); }
+.ml-stop.next .ml-dot .ic { scale: 1.25; }
+.ml-plane { position: absolute; top: -58px; width: 72px; height: 72px; pointer-events: none; }
 .to-left .ml-plane { left: 34px; }
 .to-right .ml-plane { right: 34px; }
-.ml-stop.t-chest .ml-dot { width: 76px; height: 76px; }
-.ml-stop.t-chest .ml-box { width: 62px; height: 62px; }
-.ml-stop.t-chest.locked .ml-box { filter: grayscale(0.85) opacity(0.6); }
-.ml-name { position: absolute; top: 0; translate: 0 -50%; display: grid; gap: 7px; width: max-content; max-width: min(150px, 36vw); }
-.to-right .ml-name { left: 48px; }
-.to-left .ml-name { right: 48px; justify-items: end; text-align: right; }
-.next.to-right .ml-name { left: 60px; }
-.next.to-left .ml-name { right: 60px; }
-.ml-name b { font: 700 15px/1.25 var(--font); overflow-wrap: anywhere; }
-.locked .ml-name b { color: var(--muted); font-weight: 600; }
-.ml-stars { display: inline-flex; gap: 2px; color: var(--line-strong); }
-.ml-stars .ic path { fill: currentColor; stroke: none; }
+.ml-stop.t-chest .ml-dot { width: 82px; height: 82px; padding: 0; background: radial-gradient(circle at 50% 40%, var(--gold-tint), color-mix(in srgb, var(--gold-fill) 26%, var(--surface)) 78%); box-shadow: 0 12px 20px -10px color-mix(in srgb, var(--gold-fill) 80%, transparent); }
+.ml-stop.t-chest .ml-box { width: 66px; height: 66px; }
+.ml-stop.t-chest.locked .ml-dot { background: var(--surface); box-shadow: var(--shadow-1); }
+.ml-stop.t-chest.locked .ml-box { filter: saturate(0.35) opacity(0.72); }
+.ml-stop.t-review:not(.locked) .ml-dot { --rim: var(--gold-rim); background: radial-gradient(64% 46% at 50% 12%, rgb(255 255 255 / 0.5), transparent 72%), var(--gold-fill); color: var(--gold-ink); }
+.ml-name { position: absolute; top: 0; translate: 0 -50%; display: grid; gap: 7px; width: max-content; max-width: min(136px, 34vw); }
+.to-right .ml-name { left: 52px; }
+.to-left .ml-name { right: 52px; justify-items: end; text-align: right; }
+.next.to-right .ml-name { left: 64px; }
+.next.to-left .ml-name { right: 64px; }
+.ml-name b { font: 800 16px/1.25 var(--font); overflow-wrap: anywhere; }
+.locked .ml-name b { color: var(--muted); font-weight: 700; }
+.ml-name .btn { min-height: 48px; padding-inline: 16px; }
+.ml-stars { display: inline-flex; gap: 3px; color: var(--line-strong); }
+.ml-stars .ic { width: 20px; height: 20px; }
+.ml-stars .ic path { fill: currentColor; fill-opacity: 1; stroke: currentColor; stroke-width: 1.6; }
 .ml-stars .on { color: var(--gold-fill); }
+.ml-stars .on path { stroke: var(--gold-rim); }
 .ml-end { display: grid; justify-items: center; padding: 26px 0 10px; text-align: center; font-weight: 700; }
 .ml-end p { margin: 0; }
 

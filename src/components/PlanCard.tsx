@@ -5,7 +5,10 @@ import { COUNTRIES, JOBS, PLAN_LEVELS, PLAN_MINUTES, dateIn, daysLeft, loadPlan,
 import { loadPrefs, savePrefs } from '../engine/voice/prefs';
 import { dayKey } from '../engine/time';
 import { useStore } from '../state/store';
+import { CountUp } from './CountUp';
 import { Ic } from './Icons';
+
+const CHEVRON = <svg className="trip-go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Joriy til rejasi; boshqa joyda saqlansa yangilanadi. */
 export function usePlan(): Plan | null {
@@ -157,7 +160,8 @@ export function PlanCard() {
   const [edit, setEdit] = useState(false);
   if (!plan) {
     return (
-      <section className="plan-card empty">
+      <section className="trip-card empty">
+        <span className="trip-ic" aria-hidden="true"><Ic name="compass" size={24} /></span>
         <div>
           <b>Shaxsiy rejangizni tuzing</b>
           <p className="muted">Qayerga, qachon va qaysi ishga ketishingizni ayting — kunlik reja va ketishingizgacha kunlarni hisoblab beramiz.</p>
@@ -173,47 +177,55 @@ export function PlanCard() {
   const t = todayPlan(plan, state);
   const lessonsOk = t.lessonsDone >= t.lessons;
   return (
-    <section className="plan-card">
-      <header className="plan-head">
+    <section className="trip-card">
+      <header className="trip-head">
         <span>
           <small>Mening rejam</small>
-          <b>
-            {plan.country}
-            {plan.job && plan.job !== 'Boshqa' ? ` · ${plan.job}` : ''}
-          </b>
+          <b>{plan.country}</b>
+          {plan.job && plan.job !== 'Boshqa' && <small>{plan.job}</small>}
         </span>
-        <button type="button" className="plan-edit" onClick={() => setEdit(true)}>
-          Tahrirlash
+        <button type="button" className="icon-btn" aria-label="Tahrirlash" onClick={() => setEdit(true)}>
+          <Ic name="pencil" size={20} />
         </button>
       </header>
-      <div className="plan-count">
+      <div className={`trip-count ${days === null ? 'none' : ''}`}>
         {days === null ? (
-          <p className="muted">Ketish sanasi hali aniq emas. Sanani kiritsangiz, ketishingizgacha necha kun qolganini ko'rsatamiz.</p>
+          <p>Ketish sanasi hali aniq emas. Sanani kiritsangiz, ketishingizgacha necha kun qolganini ko'rsatamiz.</p>
         ) : (
           <>
-            <b className="plan-days">{days}</b>
+            <b className="trip-days"><CountUp value={days} /></b>
             <span>{days === 0 ? 'Bugun ketasiz — omad!' : 'kun qoldi — ketishingizga'}</span>
+            <Ic name="calendar" size={26} className="trip-cal" />
           </>
         )}
       </div>
-      <ul className="plan-today" aria-label="Bugungi reja">
+      <ul className="trip-today" aria-label="Bugungi reja">
         <li className={lessonsOk ? 'ok' : ''}>
-          <Ic name={lessonsOk ? 'check' : 'book'} size={18} />
-          <span>{`${t.lessons} ta dars`}</span>
-          <small>{`${Math.min(t.lessonsDone, t.lessons)} / ${t.lessons}`}</small>
+          <span className="trip-row">
+            <span className="trip-ic"><Ic name={lessonsOk ? 'check' : 'book'} size={20} /></span>
+            <span className="trip-t">
+              <b>{`${t.lessons} ta dars`}</b>
+              <span className="trip-bar"><i style={{ transform: `scaleX(${Math.min(1, t.lessonsDone / t.lessons)})` }} /></span>
+            </span>
+            <small>{`${Math.min(t.lessonsDone, t.lessons)} / ${t.lessons}`}</small>
+          </span>
         </li>
         <li>
-          <Ic name="refresh" size={18} />
-          <a href="#/practice">{`${t.words} ta so'zni takrorlash`}</a>
+          <a className="trip-row" href="#/practice">
+            <span className="trip-ic"><Ic name="refresh" size={20} /></span>
+            <span className="trip-t"><b>{`${t.words} ta so'zni takrorlash`}</b></span>
+            {CHEVRON}
+          </a>
         </li>
         <li>
-          <Ic name="mic" size={18} />
-          <button type="button" className="plan-link" onClick={openInterview}>
-            {`${t.talk} daqiqa ish suhbati mashqi`}
+          <button type="button" className="trip-row" onClick={openInterview}>
+            <span className="trip-ic"><Ic name="mic" size={20} /></span>
+            <span className="trip-t"><b>{`${t.talk} daqiqa ish suhbati mashqi`}</b></span>
+            {CHEVRON}
           </button>
         </li>
       </ul>
-      {t.tight && <p className="plan-warn">Sana yaqin: hamma darsga ulgurish uchun kuniga ko'proq vaqt ajrating.</p>}
+      {t.tight && <p className="trip-warn">Sana yaqin: hamma darsga ulgurish uchun kuniga ko'proq vaqt ajrating.</p>}
       {edit && <PlanSheet onClose={() => setEdit(false)} />}
     </section>
   );

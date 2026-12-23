@@ -1,4 +1,5 @@
-import { haptic } from './tg-app';
+import { haptic } from './haptic';
+import { audioCtx, uiSound, type UiSound } from './uisound';
 // Maqsad tildagi talaffuz (Web Speech API) va ovoz effektlari (WebAudio sintez).
 import { targetMeta } from '../langs';
 
@@ -133,15 +134,7 @@ export function speakQueue(raw: string[], rate = 0.9): void {
 
 // ---------- Effektlar ----------
 
-let ctx: AudioContext | null = null;
-function ac(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const C = window.AudioContext ?? (window as any).webkitAudioContext;
-  if (!C) return null;
-  ctx ??= new C();
-  if (ctx.state === 'suspended') void ctx.resume();
-  return ctx;
-}
+const ac = audioCtx;
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', gain = 0.18) {
   const c = ac();
@@ -198,10 +191,15 @@ function noise(start: number, dur: number, freq = 900, gain = 0.3) {
 
 export type Sfx = 'correct' | 'wrong' | 'complete' | 'tap' | 'chest' | 'match' | 'hit' | 'whack' | 'shot' | 'boom' | 'pop' | 'squeak' | 'fart' | 'sneeze' | 'spit' | 'punch' | 'slap' | 'drama' | 'laugh' | 'kiss';
 
+/** To'plamda tayyor ovozi borlar — fayldan (engine/uisound.ts), qolgani shu yerda sintez qilinadi. */
+const PACKED: Partial<Record<Sfx, UiSound>> = { correct: 'correct', wrong: 'wrong', complete: 'complete', tap: 'select', match: 'on' };
+
 export function playSfx(kind: Sfx, enabled = true): void {
   if (kind === 'correct' || kind === 'complete') haptic('success');
   else if (kind === 'wrong') haptic('error');
   if (!enabled) return;
+  const packed = PACKED[kind];
+  if (packed && uiSound(packed)) return;
   switch (kind) {
     case 'correct':
       tone(880, 0, 0.12, 'triangle');

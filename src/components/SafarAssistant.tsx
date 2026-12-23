@@ -41,7 +41,7 @@ export function SafarAssistant({ hidden }: { hidden?: boolean }) {
   };
   const openPlan = () => {
     if (location.hash !== '#/learn') location.hash = '#/learn';
-    window.setTimeout(() => document.querySelector('.plan-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 260);
+    window.setTimeout(() => document.querySelector('.trip-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 260);
   };
   const sfx = (k: ZiyoSfx) => {
     if (k === 'open') playSfx('pop', state.settings.sound);

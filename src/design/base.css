@@ -89,4 +89,4 @@ html.lite *, html.weak * { -webkit-backdrop-filter: none !important; backdrop-fi
 svg.ic [fill^='url'] { fill: currentColor; fill-opacity: 0.14; }
 svg.ic [stroke='#fff'], svg.ic [stroke^='url'] { stroke: currentColor; }
 svg.ic [fill='#fff'] { fill: currentColor; }
-svg.ic-target [fill='#fff'] { fill: none; }
+svg.ic-target [fill='#fff'], svg.ic-gear [fill='#fff'] { fill: none; }
