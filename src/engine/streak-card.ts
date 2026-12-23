@@ -1,4 +1,6 @@
-// Seriya bosqichi rasmi (1080×1350): Safar, kunlar soni va ilova nomi. Telefonning «Ulashish» oynasiga beriladi yoki yuklab olinadi.
+// Seriya bosqichi rasmi (1080×1350): Safar, kunlar soni va ilova nomi. Ulashish: engine/share.ts.
+import { appLink, shareLink, sharePicture, type Shared } from './share';
+
 const W = 1080, H = 1350;
 const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
   const i = new Image();
@@ -21,7 +23,8 @@ export async function streakCard(days: number, label: string, still: string): Pr
   g.addColorStop(1, '#7440F0');
   c.fillStyle = g;
   c.beginPath();
-  c.roundRect(60, 560, W - 120, H - 620, 80);
+  if (c.roundRect) c.roundRect(60, 560, W - 120, H - 620, 80);
+  else c.rect(60, 560, W - 120, H - 620); // eski WebView
   c.fill();
   c.textAlign = 'center';
   c.fillStyle = '#FFBE3D';
@@ -35,24 +38,16 @@ export async function streakCard(days: number, label: string, still: string): Pr
   c.fillStyle = '#FFFFFF';
   c.font = '800 46px "Plus Jakarta Sans", sans-serif';
   c.fillText('Safar AI', W / 2, H - 100);
-  return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('rasm'))), 'image/png'));
+  return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error('rasm'))), 'image/jpeg', 0.9));
 }
 
-/** true — ulashildi yoki yuklab olindi, false — foydalanuvchi bekor qildi. */
-export async function shareStreak(days: number, label: string, still: string): Promise<boolean> {
-  const file = new File([await streakCard(days, label, still)], `safar-${days}.png`, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Safar AI' });
-      return true;
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return false;
-    }
+/** Seriya yoki yil natijasini rasm bilan ulashadi; rasm chizilmasa — faqat havola. */
+export async function shareStreak(days: number, label: string, still: string): Promise<Shared> {
+  const text = `${days.toLocaleString('ru-RU')} ${label}\nSafar AI`;
+  try {
+    const file = new File([await streakCard(days, label, still)], `safar-${days}.jpg`, { type: 'image/jpeg' });
+    return await sharePicture(file, text);
+  } catch {
+    return shareLink(text, appLink());
   }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(file);
-  a.download = file.name;
-  a.click();
-  window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  return true;
 }
