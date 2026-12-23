@@ -35,7 +35,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
   const { state, update } = useStore();
   const learned = [
     ...ALL_LESSONS.filter((l) => state.lessonsDone[l.id]).flatMap((l) => l.words),
-    ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: '📝' as string | undefined })),
+    ...state.customWords.map((w) => ({ fr: w.fr, uz: w.uz, emoji: undefined as string | undefined })),
   ];
   const mistakes = Object.keys(state.mistakes).length;
   const now = Date.now();
@@ -105,6 +105,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         <div className="empty">
           <Mascot mood="think" size={120} />
           <p>Mashq qilish uchun avval kamida bitta darsni tugating.</p>
+          <a className="btn btn-primary" href="#/learn">Darsga o'tish</a>
         </div>
       )}
       {/* So'zlar kuchi: o'rtacha eslab qolish + qisqa ko'rsatkichlar */}

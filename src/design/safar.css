@@ -1,0 +1,85 @@
+/* Faqat Safar'da bor bo'limlar: shaxsiy reja, Migrant markazi, iboralar, til tanlash. */
+.plan-card { display: grid; gap: 14px; margin: 0; padding: 18px; border: 0; border-radius: var(--r-card); }
+.plan-card.empty { grid-template-columns: 1fr; justify-items: stretch; text-align: left; color: var(--text); }
+.plan-card.empty b { font-size: 18px; }
+.plan-card.empty p { margin: 6px 0 0; font: 500 15px/1.45 var(--font); }
+.plan-head { display: flex; align-items: center; gap: 10px; }
+.plan-head span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.plan-head small { font: 600 14px/1.3 var(--font); color: var(--muted); text-transform: none; }
+.plan-head b { font: 800 18px/1.25 var(--font); }
+.plan-edit { min-height: 44px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--surface-2); color: var(--text); font: 700 15px/1 var(--font); }
+.plan-count { --cut: 74px; position: relative; display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 0; min-height: 76px; padding: 10px 0 10px 18px; box-sizing: border-box; border-radius: 22px; background: var(--night-card); color: #fff; }
+.plan-count:has(p) { -webkit-mask: none; mask: none; padding-right: 18px; }
+.plan-count:has(p)::after { content: none; }
+.plan-count p { font: 500 15px/1.45 var(--font); color: #d5deff; }
+.plan-count span { flex: 1; min-width: 0; color: #fff; font: 700 16px/1.3 var(--font); }
+.plan-count .plan-days { width: 74px; text-align: center; color: #fff; font: 800 28px/1 var(--font); letter-spacing: -0.03em; }
+.plan-today { gap: 0; }
+.plan-today li { min-height: 48px; gap: 12px; border-bottom: 1px solid var(--line); font: 600 16px/1.3 var(--font); }
+.plan-today li:last-child { border-bottom: 0; }
+.plan-today li > .ic { color: var(--primary); }
+.plan-today li.ok > .ic { color: var(--success); }
+.plan-today :is(a, .plan-link) { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font: inherit; text-align: left; }
+.plan-today li small { font: 700 14px/1 var(--font); }
+.plan-warn { font: 600 14px/1.45 var(--font); color: var(--gold); }
+.plan-sheet { align-items: stretch; text-align: left; }
+.plan-sheet > p { margin: 0; font-size: 15px; }
+.plan-fields { gap: 20px; }
+.plan-q { gap: 10px; }
+.plan-q > b { font: 800 17px/1.3 var(--font); }
+.plan-chips { gap: 8px; }
+.plan-chip { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--text); font: 600 15px/1.2 var(--font); }
+.plan-chip.on { background: var(--fill); border-color: transparent; color: #fff; }
+.plan-date { max-width: none; min-height: 52px; font-size: 16px; padding: 12px 16px; }
+
+.ph-entry { min-height: 76px; margin: 0; padding: 12px 16px 12px 12px; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); }
+.ph-entry b { font: 800 17px/1.25 var(--font); }
+.ph-entry small { font: 500 14px/1.35 var(--font); }
+.ph-entry-ic { width: 52px; height: 52px; border-radius: 18px; background: var(--primary-tint); color: var(--primary); }
+.ph-note { margin: 0; font: 500 15px/1.45 var(--font); }
+.ph-topics { margin: 0; }
+.ph-list { gap: 8px; }
+.ph-row { min-height: 68px; padding: 12px 16px; border: 0; border-radius: 22px; background: var(--surface); }
+.ph-row > .ic { color: var(--primary); }
+.ph-text b { font: 800 17px/1.3 var(--font); }
+.ph-text small { font: 500 15px/1.35 var(--font); color: var(--muted); }
+.ph-card { margin: 0; padding: 18px; border: 0; border-radius: var(--r-card); background: var(--surface); }
+.ph-card h2 { font-size: 19px; }
+.ph-num { min-height: 44px; align-items: center; padding: 6px 14px; border-radius: 16px; background: var(--primary-tint); }
+.ph-num small { font-size: 14px; color: var(--text); }
+.ph-docs small { font: 500 15px/1.45 var(--font); }
+.ph-docs li > .ic { color: var(--success); }
+.ph-tips { gap: 8px; font: 500 15px/1.5 var(--font); }
+.ph-small { font-size: 14px; }
+
+.helper .hp-ic { border-radius: 18px; background: var(--primary-tint); color: var(--primary); }
+.hp-intro { font: 500 16px/1.5 var(--font); }
+.hp-msg { padding: 13px 16px; border-radius: 22px; font: 500 16px/1.5 var(--font); }
+.hp-msg.user { background: var(--fill); color: #fff; }
+.hp-msg.tutor { border: 0; background: var(--surface-2); }
+.hp-msg.err { background: var(--danger-bg); color: var(--danger-text); }
+.hp-input { min-height: 96px; padding: 14px 16px; border: 1.5px solid var(--line-strong); border-radius: 22px; background: var(--surface); color: var(--text); font: 500 17px/1.45 var(--font); }
+.hp-photo-x { width: 44px; height: 44px; top: -14px; right: -14px; }
+.hp-note { font-size: 15px; color: var(--danger); }
+.hp-legal { font: 500 14px/1.5 var(--font); }
+.hp-exam p, .hp-steps p { font: 500 16px/1.5 var(--font); }
+
+/* Til menyusi va birinchi til tanlash. */
+.lm-scrim { background: var(--scrim); }
+.lm-panel { border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--shadow-2); }
+.lm-title { font: 800 17px/1.3 var(--font); color: var(--text); }
+.lm-lang { min-height: 60px; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); font: 700 15px/1.25 var(--font); }
+.lm-lang.on { border-color: var(--primary); background: var(--primary-tint); }
+.lm-lang small { font: 500 14px/1.3 var(--font); color: var(--muted); }
+.lm-tick { background: var(--fill); color: #fff; }
+.lm-note { font: 500 14px/1.45 var(--font); color: var(--muted); }
+
+.tp { position: relative; gap: 14px; padding-top: calc(18px + env(safe-area-inset-top)); }
+.tp-head { display: grid; justify-items: center; }
+.tp-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.tp-head p { opacity: 1; font: 500 16px/1.45 var(--font); color: var(--muted); }
+.tp-item { min-height: 72px; padding: 12px 18px 12px 14px; border: 2px solid transparent; border-radius: 24px; background: var(--surface); color: var(--text); box-shadow: none; transition: transform var(--t-press) var(--ease); }
+.tp-item.is-on { border-color: var(--primary); background: var(--primary-tint); }
+.tp-text b { font: 800 18px/1.25 var(--font); }
+.tp-text small { opacity: 1; font: 500 14px/1.3 var(--font); color: var(--muted); }
+.tp-hello { opacity: 1; font: 700 15px/1.2 var(--font); color: var(--primary); }

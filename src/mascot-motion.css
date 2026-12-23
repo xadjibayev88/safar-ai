@@ -49,5 +49,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prompt-mascot > *, .result-hero > .bounce-in { animation: none !important; }
+  .prompt-mascot > *, .result-hero > .bounce-in { animation: none; }
 }

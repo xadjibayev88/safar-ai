@@ -1,6 +1,7 @@
 // Safar AI: qaysi tilni o'rganishni tanlash (birinchi ochilishda va Profil'dan).
+import { Mascot } from './Mascot';
+import { Sky } from './Sky';
 import { setTargetLang, targetLang, TARGET_ORDER, TARGETS, type TargetLang } from '../langs';
-import './target-picker.css';
 
 export function TargetPicker({ onClose }: { onClose?: () => void }) {
   const current = targetLang();
@@ -11,8 +12,9 @@ export function TargetPicker({ onClose }: { onClose?: () => void }) {
   };
   return (
     <div className="tp" data-no-i18n>
+      <Sky />
       <div className="tp-head">
-        <img className="tp-logo" src="./brand/logo-512.png" alt="Safar AI" width="132" height="132" />
+        <Mascot emotion="greeting" size={210} />
         <h1>Qaysi tilni o'rganamiz?</h1>
         <p>Chet elda ishlash va yashash uchun — o'zbek tilida, AI ustoz bilan.</p>
       </div>

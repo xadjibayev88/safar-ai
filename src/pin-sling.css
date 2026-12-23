@@ -125,10 +125,10 @@ html body .lock-screen .pin-card.sling.sl-done { justify-content: center; max-wi
 }
 @media (max-height: 640px) { html body .lock-screen .pin-card.sling .pin-key { width: 56px; height: 56px; } .sl-field { transform: scale(.7); margin-bottom: -70px; } }
 @media (prefers-reduced-motion: reduce) {
-  .sl-field *, .sl-field > span, .sl-box, .sl-profile, .sl-verified, .sl-pava { transition-duration: .01s !important; animation: none !important; }
+  .sl-field *, .sl-field > span, .sl-box, .sl-profile, .sl-verified, .sl-pava { transition-duration: .01s; animation: none; }
 }
 html[data-motion='reduce'] .sl-field > span, html[data-motion='reduce'] .sl-box, html[data-motion='reduce'] .sl-profile,
-html[data-motion='reduce'] .sl-verified, html[data-motion='reduce'] .sl-pava { transition-duration: .01s !important; animation: none !important; }
+html[data-motion='reduce'] .sl-verified, html[data-motion='reduce'] .sl-pava { transition-duration: .01s; animation: none; }
 
 /* Profil sozlamasidagi PIN qatori */
 .settings .pin-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }

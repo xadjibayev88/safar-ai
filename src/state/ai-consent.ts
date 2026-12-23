@@ -65,7 +65,7 @@ export const AI_SCOPE_OPTIONS: readonly {
   {
     scope: 'text_tutor',
     provider: 'google-agent-platform',
-    label: 'Ustoz bilan matnli fransuz tili mashqi',
+    label: 'Ustoz bilan matnli til mashqi',
     detail: 'Yozgan xabaringiz va kerakli A1–C2 mashq konteksti yuboriladi.',
     providerLabel: 'Google Cloud Agent Platform (Gemini)',
   },
@@ -86,7 +86,7 @@ export const AI_SCOPE_OPTIONS: readonly {
   {
     scope: 'translation',
     provider: 'google-agent-platform',
-    label: 'Fransuzcha matn tarjimasi',
+    label: 'Chet tilidagi matn tarjimasi',
     detail: 'Faqat tarjima uchun zarur bo‘lgan matn yuboriladi.',
     providerLabel: 'Google Cloud Agent Platform (Gemini)',
   },

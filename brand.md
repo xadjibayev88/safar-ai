@@ -18,15 +18,15 @@ Narx va obuna aytilmaydi (Super sahifasi va obuna tugmalari hozircha yashirin, e
 Ishonchli, toza, zamonaviy. Sifat birinchi (Aloqa Ventures'ga taqdim etiladi).
 
 ## Assets
-Ranglar — Aurora brendi (egasi 2026-12-12, `src/theme-safar.css`), barcha tillarda bir xil:
-- Aurora gradienti: binafsha `#8B5CF6` → ko'k `#4F7CF7` → zangori `#14B8C6` → yalpiz `#2BD9A0`
-- Asosiy: `#5A63F0` (ustidagi matn `#FFFFFF`), ikkinchi: `#2DD4BF`
-- Fon: tungi `#070A1E` (kartalar `#11152E`, `#171C3A`), kunduzgi krem `#FAF8F1` (2-qatlam `#F1EEE4`)
-- Matn: tungi `#F1F6F3`, kunduzgi `#12211C`
+Ranglar — «Tonggi osmon» (egasi 2026-12-23, `src/design/tokens.css`), barcha tillarda bir xil:
+- Asosiy ko'k `#2650F0` (ustidagi matn `#FFFFFF`), binafsha `#7440F0`, osmon `#0B7CA3`, oltin (ball, mukofot) `#FFC53D`
+- Fon: tungi `#070B24`, kunduzgi `#EEF2FF` (karta `#FFFFFF`)
+- Tong osmoni: `#8FB6FF` → `#CFDCFF` → `#ECDCFF`
 
 Shrift: Plus Jakarta Sans (sarlavha 800, matn 500–700). Boshqa shrift yo'q.
 Logo: `public/brand/logo-512.png` (`logo-128.png`), banner `public/brand/banner.jpg`, ikonka `public/icon-512.png`.
-Maskot: Samolyotcha — haqiqiy yo'lovchi samolyoti (ko'zsiz, multfilm emas), jonli 3D; dumi va dvigatellari til bayrog'i rangida.
+Maskot: Safar — katta ko'zli, tabassumli 3D samolyot (egasi bergan rasm bo'yicha, `src/mascot3d`), rasmlari `src/mascot3d/posters/`.
+Avvalgi Aurora logo va banner: `arxiv/brend-eski/`.
 Ovoz effektlari va musiqa: bu repoda yo'q — `xadjibayev88/Salut` dagi `media/sfx/` ishlatiladi.
 
 ## Never

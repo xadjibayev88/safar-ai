@@ -1,5 +1,6 @@
 import { currentLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
-import { ReviewForm } from '../components/SocialProof';
+import { AchIcon, LeagueBadge } from '../components/Badges';
+import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { shareApp } from '../engine/tg-app';
@@ -8,15 +9,15 @@ import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
-import { DrawLine } from '../components/StripeFx';
+import { ReviewForm } from '../components/SocialProof';
 import { Folder } from '../components/Folder';
 import { useEffect, useState } from 'react';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
 import { WeekStrip } from '../components/WeekStrip';
 import { AccountCard } from '../components/AccountCard';
+import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
-import { FlipStat } from '../components/fx2/FlipStat';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
@@ -56,13 +57,14 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <div className="pf-top">
           <button type="button" className="avatar-big pf-avatar" onClick={() => setPicking(true)} aria-label="Avatarni o'zgartirish">
             <Avatar value={state.avatar} size={76} />
-            <span className="avatar-edit">✎</span>
+            <span className="avatar-edit"><Ic name="pencil" size={14} /></span>
           </button>
           <div className="pf-id">
             <input className="name-input" value={name} placeholder="Ismingiz" onChange={(e) => setName(e.target.value)} onBlur={() => update((s) => ({ ...s, name: name.trim() }))} />
             <p className="muted">{`${sinceLabel} · ${targetMeta().name}`}</p>
             <div className="pf-chips">
               {premium && <span className="pf-chip super"><Ic name="crown" size={14} /> SUPER</span>}
+              <span className="pf-chip"><LeagueBadge tier={state.league.tier} size={18} /> {`${LEAGUES[state.league.tier].name} liga`}</span>
               <span className="pf-chip"><Ic name="star" size={14} /> {`${state.xp} XP`}</span>
             </div>
           </div>
@@ -81,18 +83,25 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
 
       {me.admin && (
         <a className="btn btn-ghost admin-link" href="#/admin">
-          🧾 Admin: to'lov cheklari
+          Admin: to'lov cheklari
         </a>
       )}
 
       <h2 className="section-title">Statistika</h2>
       <div className="pf-stats">
         {[
-          [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', 'Har kuni kamida bitta dars qiling — seriya uzilmaydi.'],
-          [<Ic name="star" size={22} />, state.xp, 'Jami ball', "Har to'g'ri javob va tugatilgan dars ball beradi."],
-          [<Ic name="book" size={22} />, words, "O'rganilgan so'z", "«So'zlar» bo'limida takrorlab, xotirada mustahkamlang."],
-        ].map(([ico, val, label, tip]) => (
-          <FlipStat key={String(label)} ico={ico} val={val as number} label={String(label)} tip={String(tip)} />
+          [<Ic name="flame" size={22} />, state.streak, 'Kunlik seriya', '#f59e0b'],
+          [<Ic name="star" size={22} />, state.xp, 'Jami ball', '#eab308'],
+          [<Ic name="book" size={22} />, words, "O'rganilgan so'z", '#6366f1'],
+          [<Ic name="medal" size={22} />, state.longestStreak, 'Eng uzun seriya', '#f97316'],
+          [<Ic name="shield" size={22} />, state.perfectLessons, 'Xatosiz dars', '#ef4444'],
+          [<LeagueBadge tier={state.league.tier} size={26} />, LEAGUES[state.league.tier].name, 'Turnir ligasi', '#22c55e'],
+        ].map(([ico, val, label, c]) => (
+          <div key={String(label)} className="pf-stat" style={{ ['--c' as string]: String(c) }}>
+            <span className="pf-stat-ico">{ico}</span>
+            <b>{val}</b>
+            <small>{label}</small>
+          </div>
         ))}
       </div>
 
@@ -117,7 +126,6 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
               </div>
             );
           })}
-          <DrawLine values={days.map((d) => state.xpByDay[d] ?? 0)} max={max} />
           <div className="xp-goal" style={{ bottom: `${(state.dailyGoal / max) * 100}%` }}>
             <span>{`maqsad ${state.dailyGoal}`}</span>
           </div>
@@ -130,6 +138,38 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       </div>
       </section>
 
+      <Folder
+        className="ach-folder"
+        icon={<Ic name="trophy" size={22} />}
+        title="Yutuqlar"
+        summary={`${ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length} / ${ACHIEVEMENTS.length} ochilgan`}
+      >
+        {ACHIEVEMENTS.map((a) => {
+          const p = Math.min(a.goal, a.progress(state));
+          const done = !!state.achievements[a.id];
+          return (
+            <div key={a.id} className={`ach ${done ? 'done' : ''}`}>
+              <div className="ach-icon"><AchIcon id={a.id} /></div>
+              <div className="ach-body">
+                <b>{a.title}</b>
+                <small>{a.desc}</small>
+                <div className="ach-bar">
+                  <i style={{ width: `${(p / a.goal) * 100}%` }} />
+                </div>
+              </div>
+              <span className="ach-count">
+                {p}/{a.goal}
+              </span>
+            </div>
+          );
+        })}
+      </Folder>
+
+      <a className="wardrobe-link" href="#/wardrobe">
+        <Mascot emotion="confident" size={84} />
+        <span><b>Safar garderobi</b><small>Yutuqlaringiz ochgan liboslarni kiydiring</small></span>
+        <Ic name="arrow" size={20} />
+      </a>
 
       <h2 className="section-title">Sozlamalar</h2>
       <div className="settings">
@@ -195,7 +235,7 @@ function LanguageSetting() {
         <button key={l.id} type="button" role="radio" aria-checked={lang === l.id} className={`lang-chip ${lang === l.id ? 'on' : ''}`} onClick={() => void chooseLanguage(l.id)} data-no-i18n>
           <span className="lang-flag">{l.flag}</span>
           <b>{l.name}</b>
-          {lang === l.id && <span className="lang-tick">✓</span>}
+          {lang === l.id && <span className="lang-tick"><Ic name="check" size={16} /></span>}
         </button>
       ))}
     </Folder>

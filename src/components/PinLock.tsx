@@ -8,7 +8,6 @@ import { createPortal } from 'react-dom';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { PIN_LENGTH } from '../engine/applock';
 import { useAccount } from '../state/account';
-import '../pin-sling.css';
 
 type Stage = 'input' | 'launch' | 'error' | 'burst' | 'card';
 
@@ -60,7 +59,7 @@ function Avatar({ who }: { who?: PinWho }) {
   const [broken, setBroken] = useState(false);
   if (who?.avatar && !broken) return <img src={who.avatar} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
   if (who?.name) return <b>{who.name.trim().charAt(0).toUpperCase() || 'S'}</b>;
-  return <img src="./brand/logo-512.png" alt="" />;
+  return <img src="./icon-512.png" alt="" />;
 }
 
 export function PinPad({
@@ -96,7 +95,7 @@ export function PinPad({
   who?: PinWho;
 }) {
   const { me } = useAccount();
-  const person: PinWho = who ?? (me.user ? { name: me.user.name, avatar: me.user.avatar, sub: me.user.email ?? 'Safar AI' } : { name: 'Safar AI', avatar: './brand/logo-512.png', sub: 'Shaxsiy PIN' });
+  const person: PinWho = who ?? (me.user ? { name: me.user.name, avatar: me.user.avatar, sub: me.user.email ?? 'Safar AI' } : { name: 'Safar AI', avatar: './icon-512.png', sub: 'Shaxsiy PIN' });
   const [pin, setPin] = useState('');
   const [stage, setStage] = useState<Stage>('input');
   const [message, setMessage] = useState('');
@@ -182,7 +181,7 @@ export function PinPad({
             <b>{person.name}</b>
             {person.sub && <small>{person.sub}</small>}
           </div>
-          <img className="sl-pmark" src="./brand/logo-512.png" alt="" />
+          <img className="sl-pmark" src="./icon-512.png" alt="" />
           <p className="sl-pnote">{successNote}</p>
         </div>
         <span className="sl-verified">

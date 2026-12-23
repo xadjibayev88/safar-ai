@@ -1,10 +1,13 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
+import { KruaLive } from '../components/KruaLive';
+import type { ViviCue } from '../shared/vivi-cue';
 import { grantAllAiConsent } from '../state/ai-consent';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../state/account';
 import { SocialLogin } from '../components/SocialLogin';
 import { uiMotionAllowed as motionAllowed } from '../engine/motion';
 import { createPortal } from 'react-dom';
+import { ResetPassword } from '../components/ResetPassword';
 import { Ic } from '../components/Icons';
 
 type GoogleId = {
@@ -73,13 +76,14 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   agreeRef.current = agree;
   const modeRef = useRef(initial);
   modeRef.current = mode;
+  const [resetting, setResetting] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [, setFocus] = useState<Field>(null);
+  const [focus, setFocus] = useState<Field>(null);
   const [done, setDone] = useState(false);
   const [switching, setSwitching] = useState(false);
   const gBtn = useRef<HTMLDivElement>(null);
@@ -111,6 +115,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
     if (switching) return;
     const next = login ? 'register' : 'login';
     setError(null);
+    setResetting(false);
     if (!motionAllowed()) {
       setMode(next);
       setPanelDown(next === 'login');
@@ -178,6 +183,21 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
   };
 
 
+  const cue: ViviCue = done
+    ? { state: 'idle', face: 'proud', action: 'hop', ornament: 'sparkle' }
+    : busy
+      ? { state: 'thinking', face: 'curious', ornament: 'thought_dots' }
+      : error
+        ? { state: 'idle', face: 'confused', action: 'head_tilt' }
+        : switching
+          ? { state: 'idle', face: 'surprised', action: 'hop' }
+          : focus === 'pass'
+            ? { state: 'listening', face: 'amused', action: 'blink' }
+            : focus === 'email' || focus === 'name'
+              ? { state: 'listening', face: 'curious', action: 'ear_perk' }
+              : !login && agree
+                ? { state: 'idle', face: 'happy', action: 'tail_wag', ornament: 'heart' }
+                : { state: 'idle', face: 'happy', action: 'wave' };
   const hasSocial = !!(clientId || me.auth?.facebookAppId || me.auth?.appleClientId || me.auth?.telegramBot);
   const locked = !login && !agree;
   return createPortal(
@@ -191,7 +211,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
           </button>
         )}
         <div className="authx-vivi">
-          <img className="authx-logo" src="./brand/logo-512.png" alt="Safar AI" width={112} height={112} />
+          <KruaLive cue={cue} size={118} />
         </div>
         <div className="authx-hello">
           <h2>Safar AI</h2>
@@ -204,9 +224,9 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
 
       <section className="authx-form">
         <div className="authx-inner" key={mode}>
-          <h1>{login ? 'Xush kelibsiz!' : title ?? "Ro'yxatdan o'ting"}</h1>
-          <p className="authx-sub">{login ? 'Safar AI hisobingizga kiring' : "Safar AI bilan til o'rganishni boshlang"}</p>
-          {hasSocial && (
+          <h1>{resetting ? 'Parolni tiklash' : login ? 'Xush kelibsiz!' : title ?? "Ro'yxatdan o'ting"}</h1>
+          {!resetting && <p className="authx-sub">{login ? 'Safar AI hisobingizga kiring' : "Safar AI bilan til o'rganishni boshlang"}</p>}
+          {hasSocial && !resetting && (
             <div className={`authx-social ${locked ? 'ga-locked' : ''}`} aria-disabled={locked}>
               {clientId &&
                 (native ? (
@@ -219,9 +239,9 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
               <SocialLogin onDone={finish} onError={setError} />
             </div>
           )}
-          {hasSocial && <div className="authx-or"><span>yoki email bilan</span></div>}
+          {hasSocial && !resetting && <div className="authx-or"><span>yoki email bilan</span></div>}
 
-          <form onSubmit={submit} className="authx-fields">
+          {resetting ? <ResetPassword email={email} onDone={finish} onBack={() => setResetting(false)} /> : <form onSubmit={submit} className="authx-fields">
             {!login && (
               <label className="authx-input">
                 {Icon.user}
@@ -263,7 +283,8 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             <button type="submit" className="authx-submit" disabled={busy || locked}>
               {busy ? 'Kuting…' : login ? 'Kirish' : "Ro'yxatdan o'tish"} {!busy && Icon.arrow}
             </button>
-          </form>
+            {login && me.auth?.passwordReset && <button type="button" className="btn btn-text" onClick={() => setResetting(true)}>Parolni unutdingizmi?</button>}
+          </form>}
 
           <p className="authx-legal">
             <a href="./terms.html" target="_blank" rel="noreferrer">Foydalanish shartlari</a>
