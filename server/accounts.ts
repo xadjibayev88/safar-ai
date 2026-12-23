@@ -363,6 +363,10 @@ export function getProgress(userId: string, lang?: string): { state: unknown; up
   return r ? { state: JSON.parse(r.state), updatedAt: r.updated_at } : null;
 }
 
+/** Foydalanuvchining hamma til kurslaridagi progressi (eski umumiy yozuv ham): do'stlar va eslatmalar odamga qaraydi, tilga emas. */
+export const progressStates = (userId: string): unknown[] =>
+  (db().prepare('SELECT state FROM progress_lang WHERE user_id = ? UNION ALL SELECT state FROM progress WHERE user_id = ?').all(userId, userId) as { state: string }[]).map((r) => JSON.parse(r.state));
+
 /** Oxirgi yozuv yutadi: mijoz yuborgan updatedAt serverdagidan eski bo'lsa — rad etiladi (409). */
 export function putProgress(userId: string, state: unknown, updatedAt: unknown, lang?: string): { ok: true; updatedAt: number } | { ok: false; status: number; message: string; server?: unknown } {
   if (typeof state !== 'object' || state === null || Array.isArray(state)) return { ok: false, status: 400, message: "Progress noto'g'ri" };

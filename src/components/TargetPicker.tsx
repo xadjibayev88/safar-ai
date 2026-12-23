@@ -11,7 +11,7 @@ export function TargetPicker({ onClose }: { onClose?: () => void }) {
     setTargetLang(code);
   };
   return (
-    <div className="tp" data-no-i18n>
+    <div className="tp">
       <Sky />
       <div className="tp-head">
         <Mascot emotion="greeting" size={210} />
@@ -23,12 +23,12 @@ export function TargetPicker({ onClose }: { onClose?: () => void }) {
           const t = TARGETS[code];
           return (
             <button key={code} type="button" className={`tp-item${t.ready ? '' : ' is-soon'}${onClose && code === current ? ' is-on' : ''}`} onClick={() => pick(code)} disabled={!t.ready}>
-              <span className="tp-flag" aria-hidden>{t.flag}</span>
+              <span className="tp-flag" data-no-i18n aria-hidden>{t.flag}</span>
               <span className="tp-text">
                 <b>{t.name}</b>
                 <small>{t.ready ? t.where : 'Tez kunda'}</small>
               </span>
-              <span className="tp-hello" lang={t.locale}>{t.hello}</span>
+              <span className="tp-hello" data-no-i18n lang={t.locale}>{t.hello}</span>
             </button>
           );
         })}

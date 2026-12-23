@@ -1,4 +1,5 @@
 // Kirish / ro'yxatdan o'tish: Google, email + parol, yoki mehmon sifatida davom etish.
+import { currentLang } from '../i18n';
 import { KruaLive } from '../components/KruaLive';
 import type { ViviCue } from '../shared/vivi-cue';
 import { grantAllAiConsent } from '../state/ai-consent';
@@ -144,7 +145,7 @@ export function AuthScreen({ initial = 'register', onDone, onSkip, title }: { in
             else finish();
           },
         });
-        window.google.accounts.id.renderButton(gBtn.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(360, gBtn.current.clientWidth || 320), locale: 'uz' });
+        window.google.accounts.id.renderButton(gBtn.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(360, gBtn.current.clientWidth || 320), locale: currentLang() === 'zh' ? 'zh_CN' : currentLang() });
       })
       .catch(() => alive && setError("Google bilan kirish yuklanmadi — email orqali kiring"));
     return () => {

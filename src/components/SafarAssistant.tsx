@@ -94,7 +94,7 @@ export function SafarAssistant({ hidden }: { hidden?: boolean }) {
           api.close();
           handTutor({ mode: 'text', scenario: 'interview' });
         } else if (id === 'translate') {
-          api.say(`Iborani yozing — ${lang.name.replace(' tili', 'cha').toLowerCase()}ga o'girib, talaffuzini ham aytaman.`);
+          api.say("Iborani yozing — o'rganayotgan tilingizga o'girib, talaffuzini ham aytaman.");
           api.setText('Tarjima qil: ');
           api.focus();
         } else if (id === 'plan') {

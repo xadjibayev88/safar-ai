@@ -3,7 +3,7 @@ import { currentLang, dateLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n
 import { AchIcon } from '../components/Badges';
 import { YearCard } from '../components/YearStory';
 import { LeagueBadge } from '../components/LeagueBadge';
-import { ACHIEVEMENTS, LEAGUES } from '../engine/game';
+import { ACHIEVEMENTS, clubTier, LEAGUES } from '../engine/game';
 import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { shareApp } from '../engine/tg-app';
@@ -23,6 +23,7 @@ import { Mascot } from '../components/Mascot';
 import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
+import { ReminderSetting } from '../components/ReminderSetting';
 import { Seg } from '../components/ui';
 import { SettingRow, SoundSetting, Switch } from '../components/Setting';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
@@ -61,7 +62,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       >
         <div className="pf-top">
           <button type="button" className="avatar-big pf-avatar" onClick={() => setPicking(true)} aria-label="Avatarni o'zgartirish">
-            <Avatar value={state.avatar} size={76} />
+            <Avatar value={state.avatar} size={76} club={clubTier(state)} />
             <span className="avatar-edit"><Ic name="pencil" size={14} /></span>
           </button>
           <div className="pf-id">
@@ -184,6 +185,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <ThemeSetting />
         <SoundSetting />
         <MotionSetting />
+        <ReminderSetting />
         <PinSetting />
       </div>
       <TelegramExtras />

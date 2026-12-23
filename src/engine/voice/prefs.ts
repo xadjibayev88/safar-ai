@@ -53,7 +53,7 @@ export const DEFAULT_PREFS: VoicePrefs = {
   character: 'classic',
   role: 'free',
   customRole: '',
-  lang: 'uz',
+  lang: 'en',
   voiceId: '',
   inputMode: 'ptt',
   stt: 'auto',

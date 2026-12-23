@@ -12,6 +12,9 @@ import { getUser, upsertSocialUser } from './accounts.ts';
 import { dayWordText, dueReminders, flagOf, isLang, langKb, learner, makeQuiz, markBlocked, markReminded, nameOf, score, searchWords, setDaily, setLang, tashkent } from './tg-learn.ts';
 import { cardBrand, groupCardNumber } from '../src/shared/card.ts';
 import { broadcastOpen, broadcastTargets, hikeBroadcasts, leftText, markBroadcast, markBroadcastBlocked } from './hike.ts';
+import { cleanCode } from './friends.ts';
+import { dueFriendHelp, markTold, reachable, saverFor } from './retention.ts';
+import { callText } from './saver.ts';
 import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, oldPriceUzs, onGrant, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
 
 type Tg = (method: string, body: Record<string, unknown>) => Promise<any>;
@@ -333,6 +336,11 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
           "<i>⚠️ Agar hozir saytda tugmani o'zingiz bosmagan bo'lsangiz — tasdiqlamang.</i>",
         ].join('\n'), { reply_markup: { inline_keyboard: [[{ text: '✅ Tasdiqlash va kirish', callback_data: `tgl:${code}` }]] } });
       }
+      // Do'stlik taklifi: ilova shu kod bilan ochiladi, qo'shilishni foydalanuvchining o'zi tasdiqlaydi.
+      if (arg.startsWith('do_')) {
+        const code = cleanCode(arg.slice(3));
+        return send(chat, "👋 <b>Do'stingiz sizni birga o'qishga chaqirdi!</b>\n\nIlovani oching va taklifni qabul qiling. Shundan keyin birgalikdagi seriyangiz boshlanadi.", { reply_markup: { inline_keyboard: [[{ text: '🤝 Taklifni ochish', web_app: { url: `${appUrl()}/?do=${code}` } }]] } });
+      }
       let uid: string | null = null;
       if (arg.startsWith('pay_')) uid = linkByCode(arg.slice(4), String(from.id));
       const linked = !!uid;
@@ -409,6 +417,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
       if (q.message) await tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: langKb(l) }).catch(() => {});
       return send(chat, `✅ Endi ${flagOf(l)} <b>${nameOf(l)}</b>. Birinchi savolni sinab ko'ring 👇`, { reply_markup: { inline_keyboard: [[{ text: '🧠 Viktorina', callback_data: 'quiz' }, { text: "☀️ Kun so'zi", callback_data: 'word' }]] } });
     }
+    if (data === 'rem_off') return ack("🔕 Kunlik eslatma o'chirildi. Qayta yoqish: /daily", true), void setDaily(chat, false);
     if (data === 'plans') return ack(), send(chat, plansText(), { reply_markup: plansKb() });
     if (data === 'home') return ack(), send(chat, 'Asosiy menyu 👇', { reply_markup: mainKb() });
     if (data === 'me') return ack(), send(chat, meText(userOf(q.from)), { reply_markup: mainKb() });
@@ -577,7 +586,15 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     }
   }
 
-  return { handle, notifyReceipt, notifyDecision, notifyReview, notifyAdmins, refreshDashboard };
+  /** Do'st chaqirig'i: faqat Telegram ulangan va eslatmani o'chirmagan odamga. */
+  async function notifyCall(userId: string, from: string) {
+    const chat = reachable(userId);
+    if (!chat) return;
+    await send(chat, callText(from || "Do'stingiz"), { reply_markup: { inline_keyboard: [[{ text: '🚀 Darsni boshlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+      .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(chat); });
+  }
+
+  return { handle, notifyCall, notifyReceipt, notifyDecision, notifyReview, notifyAdmins, refreshDashboard };
 }
 
 // ---------- Telegram API + polling ----------
@@ -686,11 +703,20 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
         try {
           if (slot === 'am') await tg('sendMessage', { chat_id: t.chat, text: dayWordText(t.lang), parse_mode: 'HTML', reply_markup: wordKb() });
           else {
-            await tg('sendMessage', { chat_id: t.chat, text: '🌙 Kechki mashq: bitta savol — 10 soniya. Tayyormisiz?', reply_markup: { inline_keyboard: [[{ text: '🧠 Savolni ochish', callback_data: 'quiz' }]] } });
+            // Seriyasi tirik va bugun dars qilmagan bo'lsa — viktorina o'rniga seriya eslatmasi (kechqurun bitta xabar).
+            const saver = saverFor(t.chat);
+            if (saver) await tg('sendMessage', { chat_id: t.chat, text: saver, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🔥 Seriyani saqlash', web_app: { url: appUrl() } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } });
+            else await tg('sendMessage', { chat_id: t.chat, text: '🌙 Kechki mashq: bitta savol — 10 soniya. Tayyormisiz?', reply_markup: { inline_keyboard: [[{ text: '🧠 Savolni ochish', callback_data: 'quiz' }]] } });
           }
         } catch (e) {
           if ((e as { code?: number }).code === 403) markBlocked(t.chat);
         }
+        await new Promise((ok) => setTimeout(ok, 60));
+      }
+      for (const r of dueFriendHelp()) {
+        markTold(r.userId);
+        await tg('sendMessage', { chat_id: r.chat, text: r.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: "☂️ Soyabon sovg'a qilish", web_app: { url: `${appUrl()}/?friends=1` } }], [{ text: '🔕 Eslatmasin', callback_data: 'rem_off' }]] } })
+          .catch((e) => { if ((e as { code?: number }).code === 403) markBlocked(r.chat); });
         await new Promise((ok) => setTimeout(ok, 60));
       }
     } finally { reminding = false; }

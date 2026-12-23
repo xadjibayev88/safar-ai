@@ -1,6 +1,6 @@
 // Shaxsiy reja: darslar ekranidagi karta, tepadagi «X kun» belgisi va reja tuzish oynasi.
 import { useEffect, useState } from 'react';
-import { targetLang, targetMeta } from '../langs';
+import { targetLang } from '../langs';
 import { COUNTRIES, JOBS, PLAN_LEVELS, PLAN_MINUTES, dateIn, daysLeft, loadPlan, savePlan, todayPlan, type Plan } from '../engine/plan';
 import { loadPrefs, savePrefs } from '../engine/voice/prefs';
 import { dayKey } from '../engine/time';
@@ -97,7 +97,7 @@ export function PlanFields({ plan, onChange, showLevel = true }: { plan: Plan; o
       </div>
       {showLevel && (
         <div className="plan-q">
-          <b>{targetMeta().name}ni qanchalik bilasiz?</b>
+          <b>Bu tilni qanchalik bilasiz?</b>
           <div className="plan-chips">
             {PLAN_LEVELS.map((l) => (
               <button key={l.id} type="button" className={`plan-chip ${plan.level === l.id ? 'on' : ''}`} onClick={() => set({ level: l.id })} aria-pressed={plan.level === l.id}>

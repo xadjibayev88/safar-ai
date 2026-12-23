@@ -74,7 +74,7 @@ export const ROLES: Role[] = [
     greet: (n) =>
       `${n ? `${n}, ` : ''}${say(R.hello)} Men Ustoz — sizning ${LN} ustozingizman. Xohlagan narsangizni so'rang: so'zlar, grammatika, ishga kirish suhbati, hujjatlar, kundalik hayot... Bugun nimadan boshlaymiz?`,
     voiceGreet: (n) => `[[do:wave]] [fr]${R.hello.t}[/fr] ${n ? `${n}, ` : ''}men Ustoz. Bugun nima haqida gaplashamiz?`,
-    suggestions: [`${R.people} qanday salomlashadi?`, "Menga 3 ta foydali ibora o'rgat", 'Ishga kirish suhbatiga tayyorla'],
+    suggestions: ['Bu tilda qanday salomlashadi?', "Menga 3 ta foydali ibora o'rgat", 'Ishga kirish suhbatiga tayyorla'],
     micLang: 'uz-UZ',
   },
   {
