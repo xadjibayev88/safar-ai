@@ -59,7 +59,6 @@ const Admin = lazy(loaders.Admin);
 const Session = lazy(loaders.Session);
 const Leagues = lazy(loaders.Leagues);
 const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
-const Studio = lazy(() => import('./screens/Studio').then((m) => ({ default: m.Studio })));
 const SearchSheet = lazy(() => import('./components/SearchSheet'));
 if (typeof window !== 'undefined') {
   const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
@@ -83,7 +82,7 @@ const Loading = () => <div className="ui-skel" aria-busy="true"><span /><span />
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
-const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', studio: 'about', phrases: 'practice', help: 'practice', dict: 'practice' };
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', phrases: 'practice', help: 'practice', dict: 'practice' };
 const BACK_LABEL: Partial<Record<Tab, string>> = { practice: "So'zlar", profile: 'Profil', about: 'Biz haqimizda' };
 
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
@@ -114,7 +113,6 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'dict' && <Dict />}
       {id === 'admin' && <Admin />}
       {id === 'wardrobe' && <Wardrobe />}
-      {id === 'studio' && <Studio />}
     </Suspense></PaneGuard>
   );
 });
@@ -139,7 +137,7 @@ const Pane = memo(function Pane({ id, on, first, dir, onStart, onManageAiConsent
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict' | 'wardrobe' | 'studio';
+type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict' | 'wardrobe';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '📘' },
@@ -157,7 +155,7 @@ function readTab(): Tab {
   if (!h && /[?&]install=1/.test(location.search)) return 'profile';
   return TABS.some((t) => t.id === h) || EXTRA_PAGES.includes(h) ? h : 'learn';
 }
-const EXTRA_PAGES: readonly Tab[] = ['about', 'admin', 'shop', 'phrases', 'help', 'dict', 'wardrobe', 'studio'];
+const EXTRA_PAGES: readonly Tab[] = ['about', 'admin', 'shop', 'phrases', 'help', 'dict', 'wardrobe'];
 
 // Sahifaga birinchi kirganda (kuniga bir marta) Safar aytadigan gap.
 const PAGE_LINES: Partial<Record<Tab, string>> = {
@@ -443,7 +441,7 @@ export function App() {
       <SafeMount><MascotDock
         page={tab}
         pages={PAGE_LINES}
-        hidden={tab === 'tutor' || tab === 'wardrobe' || tab === 'studio' || !!blocked || aiConsentOpen}
+        hidden={tab === 'tutor' || tab === 'wardrobe' || !!blocked || aiConsentOpen}
         onOpen={openAssistant}
         watch={() => {
           const h = new Date().getHours();
