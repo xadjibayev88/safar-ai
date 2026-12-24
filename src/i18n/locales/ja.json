@@ -2376,5 +2376,15 @@
  "{0} va {1} ning farqi nima?": "{0}と{1}の違いは何ですか？",
  "{0} qachon ishlatiladi?": "{0}はいつ使いますか？",
  "{0} fe'lini tushuntir": "動詞 {0} を説明して",
- "{0} va {1} shakllarini tushuntir": "{0}と{1}の形を説明して"
+ "{0} va {1} shakllarini tushuntir": "{0}と{1}の形を説明して",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "{0}日間、毎日語学を勉強しています。一緒にやりませんか？",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "{0}年は{1}日勉強して{2} XPを獲得しました。一緒にやりませんか？",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "うまくいきませんでした。リンクをコピーして送ってください。",
+ "Chatga yuborish": "チャットに送る",
+ "Havola": "リンク",
+ "Hikoya": "ストーリー",
+ "Ilovaga baho va izoh": "アプリの評価と感想",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "画像を作成できませんでした。通信を確認して、もう一度開いてください。",
+ "Til, ko'rinish, eslatma va PIN": "言語、表示、リマインダー、PIN",
+ "Ilovani ochish": "アプリを開く"
 }

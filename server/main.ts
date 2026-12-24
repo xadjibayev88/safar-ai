@@ -16,7 +16,8 @@ import { clearCookie, createSessionToken, currentAiSubject, currentUserId, delet
 import { activePlan, click, createCardOrder, createOrder, decideOrder, isAdmin, orderStatus, receiptOf, receiptOwner, reviewOrders, payme, paymeAuthError, paymeAuthorized, paymeInternalError, plansPayload } from './billing.ts';
 import { adminChats, bot, botUsername, createLinkCode, startBot } from './bot.ts';
 import { friendRoutes } from './friend-routes.ts';
-import { shareFile, shareRoute } from './share.ts';
+import { shareRoutes } from './share.ts';
+import { saveShare, shareFile } from './share-page.ts';
 import { reminderState, setReminders } from './retention.ts';
 import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases, stats, submitReview } from './social.ts';
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
@@ -79,6 +80,7 @@ const BUCKETS: Record<string, Bucket> = {
   ludo: { perMinute: 12, perDay: 300 },
   billing: { perMinute: 10, perDay: 100 },
   friends: { perMinute: 20, perDay: 600 },
+  share: { perMinute: 20, perDay: 1500 },
   rate: { perMinute: 20, perDay: 300 },
   live: { perMinute: 4, perDay: num('LIVE_TOKENS_PER_DAY', 40) },
 };
@@ -915,22 +917,6 @@ const liveTokenRoute = createLiveTokenRoute({
   voice: GOOGLE_TTS_VOICE,
   respond: json,
 });
-const share = shareRoute({
-  app: SHARE_APP, json, readBody, originOk,
-  userOf: currentUserId,
-  limited: (req) => take('friends', clientIp(req)),
-  tgUser: (req) => {
-    try {
-      const init = String(req.headers['x-tg-init'] ?? '');
-      return init && env.TELEGRAM_BOT_TOKEN ? verifyTelegramWebApp(init, env.TELEGRAM_BOT_TOKEN).id : null;
-    } catch {
-      return null; // eskirgan yoki soxta — hisobga ulangan Telegram ishlatiladi
-    }
-  },
-  origin: publicOrigin,
-  token: () => env.TELEGRAM_BOT_TOKEN ?? '',
-  botName: botUsername,
-});
 const social = friendRoutes({
   json, readBody, originOk,
   userOf: currentUserId,
@@ -938,6 +924,24 @@ const social = friendRoutes({
   botName: botUsername,
   notifyCall: (to, from) => void bot()?.notifyCall(to, from),
   reminders: { get: reminderState, set: setReminders },
+});
+const share = shareRoutes({
+  json, readBody, originOk,
+  limited: (req) => take('share', clientIp(req)),
+  telegramUser: (initData) => {
+    try {
+      return env.TELEGRAM_BOT_TOKEN ? verifyTelegramWebApp(initData, env.TELEGRAM_BOT_TOKEN) : null;
+    } catch {
+      return null;
+    }
+  },
+  telegram: async (method, body) => {
+    const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+    return ((await r.json()) as { result?: unknown }).result;
+  },
+  page: (data, host) => `https://${host}/share/${saveShare(data)}`,
+  fileName: 'safar-ai.jpg',
+  button: "✈️ Safar AI'ni ochish",
 });
 const routes = Object.freeze({ ...routeHandlers, ...social, ...share, ...consentRouteHandlers, ...gatedAiRoutes });
 

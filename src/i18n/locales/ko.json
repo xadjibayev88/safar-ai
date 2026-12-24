@@ -2379,5 +2379,15 @@
  "{0} va {1} ning farqi nima?": "{0}와 {1}의 차이가 뭐예요?",
  "{0} qachon ishlatiladi?": "{0}는 언제 쓰나요?",
  "{0} fe'lini tushuntir": "동사 {0}을 설명해 줘",
- "{0} va {1} shakllarini tushuntir": "{0}와 {1} 형태를 설명해 줘"
+ "{0} va {1} shakllarini tushuntir": "{0}와 {1} 형태를 설명해 줘",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "{0}일째 매일 외국어를 공부하고 있어요. 함께해요!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "{0}년에 {1}일 공부하고 {2} XP를 모았어요. 함께해요!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "실패했어요. 링크를 복사해서 보내세요.",
+ "Chatga yuborish": "채팅으로 보내기",
+ "Havola": "링크",
+ "Hikoya": "스토리",
+ "Ilovaga baho va izoh": "앱 평가와 후기",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "이미지를 만들지 못했어요. 인터넷을 확인하고 다시 열어 주세요.",
+ "Til, ko'rinish, eslatma va PIN": "언어, 화면, 알림, PIN",
+ "Ilovani ochish": "앱 열기"
 }

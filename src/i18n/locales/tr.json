@@ -2370,5 +2370,15 @@
  "{0} va {1} ning farqi nima?": "{0} ile {1} arasındaki fark nedir?",
  "{0} qachon ishlatiladi?": "{0} ne zaman kullanılır?",
  "{0} fe'lini tushuntir": "{0} fiilini açıkla",
- "{0} va {1} shakllarini tushuntir": "{0} ve {1} biçimlerini açıkla"
+ "{0} va {1} shakllarini tushuntir": "{0} ve {1} biçimlerini açıkla",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "{0} gündür her gün dil öğreniyorum. Sen de katıl!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "{0} yılında {1} gün çalıştım ve {2} XP kazandım. Sen de katıl!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "Olmadı. Bağlantıyı kopyalayıp gönder.",
+ "Chatga yuborish": "Sohbete gönder",
+ "Havola": "Bağlantı",
+ "Hikoya": "Hikâye",
+ "Ilovaga baho va izoh": "Uygulamaya puan ve yorum",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "Resim hazırlanamadı. İnterneti kontrol edip yeniden aç.",
+ "Til, ko'rinish, eslatma va PIN": "Dil, görünüm, hatırlatma ve PIN",
+ "Ilovani ochish": "Uygulamayı aç"
 }

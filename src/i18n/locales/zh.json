@@ -2379,5 +2379,15 @@
  "{0} va {1} ning farqi nima?": "{0} 和 {1} 有什么区别？",
  "{0} qachon ishlatiladi?": "{0} 什么时候用？",
  "{0} fe'lini tushuntir": "讲讲动词 {0}",
- "{0} va {1} shakllarini tushuntir": "讲讲 {0} 和 {1} 的形式"
+ "{0} va {1} shakllarini tushuntir": "讲讲 {0} 和 {1} 的形式",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "我已经连续{0}天每天学外语。一起来吧！",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "{0}年我学习了{1}天，获得{2} XP。一起来吧！",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "没有成功。请复制链接发送。",
+ "Chatga yuborish": "发送到聊天",
+ "Havola": "链接",
+ "Hikoya": "动态",
+ "Ilovaga baho va izoh": "评分和评价",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "图片未能生成。请检查网络后重新打开。",
+ "Til, ko'rinish, eslatma va PIN": "语言、外观、提醒和 PIN",
+ "Ilovani ochish": "打开应用"
 }

@@ -2379,5 +2379,15 @@
  "{0} va {1} ning farqi nima?": "{0} और {1} में क्या अंतर है?",
  "{0} qachon ishlatiladi?": "{0} कब इस्तेमाल होता है?",
  "{0} fe'lini tushuntir": "क्रिया {0} समझाओ",
- "{0} va {1} shakllarini tushuntir": "{0} और {1} रूप समझाओ"
+ "{0} va {1} shakllarini tushuntir": "{0} और {1} रूप समझाओ",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "मैं {0} दिनों से हर दिन भाषा सीख रहा/रही हूँ। आप भी जुड़ें!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "{0} में मैंने {1} दिन पढ़ाई की और {2} XP कमाए। आप भी जुड़ें!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "नहीं हो पाया। लिंक कॉपी करके भेजें।",
+ "Chatga yuborish": "चैट में भेजें",
+ "Havola": "लिंक",
+ "Hikoya": "स्टोरी",
+ "Ilovaga baho va izoh": "ऐप को रेटिंग और समीक्षा",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "तस्वीर तैयार नहीं हुई। इंटरनेट जाँचकर फिर खोलें।",
+ "Til, ko'rinish, eslatma va PIN": "भाषा, थीम, रिमाइंडर और PIN",
+ "Ilovani ochish": "ऐप खोलें"
 }

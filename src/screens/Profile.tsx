@@ -178,21 +178,23 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         <Ic name="arrow" size={20} />
       </a>
 
-      <h2 className="section-title">Sozlamalar</h2>
-      <div className="settings">
-        <TargetSetting />
-        <LanguageSetting />
-        <ThemeSetting />
-        <SoundSetting />
-        <MotionSetting />
-        <ReminderSetting />
-        <PinSetting />
+      <div className="set-folders">
+        <Folder className="set-all" icon={<Ic name="gear" size={22} />} title="Sozlamalar" summary="Til, ko'rinish, eslatma va PIN">
+          <div className="settings">
+            <TargetSetting />
+            <LanguageSetting />
+            <ThemeSetting />
+            <SoundSetting />
+            <MotionSetting />
+            <ReminderSetting />
+            <PinSetting />
+          </div>
+        </Folder>
+        <Folder className="set-all" icon={<Ic name="star" size={22} />} title="Fikringiz" summary="Ilovaga baho va izoh">
+          <div className="rv-profile"><ReviewForm /></div>
+        </Folder>
       </div>
       <TelegramExtras />
-      <h2 className="section-title">Fikringiz</h2>
-      <div className="panel rv-profile">
-        <ReviewForm />
-      </div>
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
