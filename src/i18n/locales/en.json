@@ -2369,5 +2369,15 @@
  "{0} va {1} ning farqi nima?": "What's the difference between {0} and {1}?",
  "{0} qachon ishlatiladi?": "When is {0} used?",
  "{0} fe'lini tushuntir": "Explain the verb {0}",
- "{0} va {1} shakllarini tushuntir": "Explain the forms {0} and {1}"
+ "{0} va {1} shakllarini tushuntir": "Explain the forms {0} and {1}",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "I've been learning a language every day for {0} days. Join me!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "In {0} I studied on {1} days and earned {2} XP. Join me!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "That didn't work. Copy the link and send it.",
+ "Chatga yuborish": "Send to chat",
+ "Havola": "Link",
+ "Hikoya": "Story",
+ "Ilovaga baho va izoh": "Rate and review the app",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "The image couldn't be made. Check your internet and open this again.",
+ "Til, ko'rinish, eslatma va PIN": "Language, theme, reminders and PIN",
+ "Ilovani ochish": "Open the app"
 }

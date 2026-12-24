@@ -2373,5 +2373,15 @@
  "{0} va {1} ning farqi nima?": "Фарқи {0} ва {1} чист?",
  "{0} qachon ishlatiladi?": "{0} кай истифода мешавад?",
  "{0} fe'lini tushuntir": "Феъли {0}-ро фаҳмон",
- "{0} va {1} shakllarini tushuntir": "Шаклҳои {0} ва {1}-ро фаҳмон"
+ "{0} va {1} shakllarini tushuntir": "Шаклҳои {0} ва {1}-ро фаҳмон",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "{0} рӯз боз ҳар рӯз забон меомӯзам. Шумо ҳам ҳамроҳ шавед!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "Дар соли {0} {1} рӯз хондам ва {2} XP ҷамъ кардам. Шумо ҳам ҳамроҳ шавед!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "Нашуд. Пайвандро нусха карда фиристед.",
+ "Chatga yuborish": "Фиристодан ба чат",
+ "Havola": "Пайванд",
+ "Hikoya": "Сторис",
+ "Ilovaga baho va izoh": "Баҳо ва шарҳ ба барнома",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "Расм тайёр нашуд. Интернетро санҷида, аз нав кушоед.",
+ "Til, ko'rinish, eslatma va PIN": "Забон, намуд, ёдраскунӣ ва PIN",
+ "Ilovani ochish": "Кушодани барнома"
 }

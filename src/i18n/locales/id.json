@@ -2373,5 +2373,15 @@
  "{0} va {1} ning farqi nima?": "Apa beda {0} dan {1}?",
  "{0} qachon ishlatiladi?": "Kapan {0} dipakai?",
  "{0} fe'lini tushuntir": "Jelaskan kata kerja {0}",
- "{0} va {1} shakllarini tushuntir": "Jelaskan bentuk {0} dan {1}"
+ "{0} va {1} shakllarini tushuntir": "Jelaskan bentuk {0} dan {1}",
+ "{0} kundan beri har kuni til o'rganyapman. Siz ham qo'shiling!": "Sudah {0} hari aku belajar bahasa setiap hari. Ayo ikut!",
+ "{0}-yilda {1} kun o'qidim va {2} XP yig'dim. Siz ham qo'shiling!": "Di {0} aku belajar {1} hari dan mengumpulkan {2} XP. Ayo ikut!",
+ "Bo'lmadi. Havolani nusxalab yuboring.": "Gagal. Salin tautannya lalu kirim.",
+ "Chatga yuborish": "Kirim ke chat",
+ "Havola": "Tautan",
+ "Hikoya": "Story",
+ "Ilovaga baho va izoh": "Nilai dan ulas aplikasi",
+ "Rasm tayyor bo'lmadi. Internetni tekshirib, qayta oching.": "Gambar gagal dibuat. Periksa internet lalu buka lagi.",
+ "Til, ko'rinish, eslatma va PIN": "Bahasa, tampilan, pengingat, dan PIN",
+ "Ilovani ochish": "Buka aplikasi"
 }
