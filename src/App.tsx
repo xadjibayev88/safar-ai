@@ -34,6 +34,7 @@ import { PlanPill } from './components/PlanCard';
 // Zarur iboralar asosiy paketda — internetsiz ham ochilishi uchun (lazy emas).
 import { Phrases } from './screens/Phrases';
 const Helper = lazy(() => import('./screens/Helper').then((m) => ({ default: m.Helper })));
+const Games = lazy(() => import('./screens/Games').then((m) => ({ default: m.Games })));
 const Dict = lazy(() => import('./screens/Dict').then((m) => ({ default: m.Dict })));
 import { targetChosen, targetMeta } from './langs';
 import type { SessionConfig } from './screens/Session';
@@ -87,7 +88,7 @@ const Loading = () => <div className="ui-skel" aria-busy="true"><span /><span />
 
 /** Sahifa ichi: faqat id/onStart o'zgarsa chiziladi (ko'rsatish/yashirish uni qayta chizmaydi). */
 /** Pastki menyuda yo'q sahifalar (TOPIK, Lug'at, Ilova haqida, Admin) uchun tepada «Orqaga» — qaysi bo'limga qaytadi. */
-const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', phrases: 'practice', help: 'practice', dict: 'practice' };
+const BACK_TO: Partial<Record<Tab, Tab>> = { about: 'profile', admin: 'profile', wardrobe: 'profile', phrases: 'practice', help: 'practice', dict: 'practice', games: 'practice' };
 const BACK_LABEL: Partial<Record<Tab, string>> = { practice: "So'zlar", profile: 'Profil', about: 'Biz haqimizda' };
 
 const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id: Tab; onStart: (c: SessionConfig) => void; onManageAiConsent: () => void }) {
@@ -116,6 +117,7 @@ const PaneBody = memo(function PaneBody({ id, onStart, onManageAiConsent }: { id
       {id === 'phrases' && <Phrases />}
       {id === 'help' && <Helper />}
       {id === 'dict' && <Dict />}
+      {id === 'games' && <Games />}
       {id === 'admin' && <Admin />}
       {id === 'wardrobe' && <Wardrobe />}
     </Suspense></PaneGuard>
@@ -142,7 +144,7 @@ const Pane = memo(function Pane({ id, on, first, dir, onStart, onManageAiConsent
 import { initAds, loadAdsense, maybeInterstitial, setImmersive } from './engine/ads';
 import { stopSpeaking } from './engine/audio';
 
-type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict' | 'wardrobe';
+type Tab = 'learn' | 'tutor' | 'practice' | 'leagues' | 'profile' | 'shop' | 'about' | 'admin' | 'phrases' | 'help' | 'dict' | 'games' | 'wardrobe';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'learn', label: 'Darslar', icon: '📘' },
@@ -160,7 +162,7 @@ function readTab(): Tab {
   if (!h && /[?&]install=1/.test(location.search)) return 'profile';
   return TABS.some((t) => t.id === h) || EXTRA_PAGES.includes(h) ? h : 'learn';
 }
-const EXTRA_PAGES: readonly Tab[] = ['about', 'admin', 'shop', 'phrases', 'help', 'dict', 'wardrobe'];
+const EXTRA_PAGES: readonly Tab[] = ['about', 'admin', 'shop', 'phrases', 'help', 'dict', 'games', 'wardrobe'];
 
 // Sahifaga birinchi kirganda (kuniga bir marta) Safar aytadigan gap.
 const PAGE_LINES: Partial<Record<Tab, string>> = {
@@ -482,7 +484,7 @@ export function App() {
       <SafeMount><ShareHost /></SafeMount>
       <SafeMount><StreakWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} onStudy={() => go('learn')} /></SafeMount>
       <SafeMount><RecapWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
-      <SafeMount><LevelWatcher hold={tab === 'tutor' || !!blocked || aiConsentOpen || finding} /></SafeMount>
+      <SafeMount><LevelWatcher hold={tab === 'tutor' || tab === 'games' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <SafeMount><OutfitWatcher hold={tab !== 'learn' || !!blocked || aiConsentOpen || finding} /></SafeMount>
       <AiConsentDialog open={aiConsentOpen} preselectAll={aiConsentNeeded} onClose={() => (setAiConsentOpen(false), setAiConsentNeeded(false))} />
     </div>

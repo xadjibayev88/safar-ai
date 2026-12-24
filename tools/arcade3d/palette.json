@@ -1,0 +1,4 @@
+{ "a": "#2650F0", "aHi": "#8FB6FF", "b": "#7440F0", "bHi": "#A78BFA", "c": "#22C7F2", "d": "#ECDCFF", "ink": "#0B1238", "white": "#FFFFFF", "pale": "#EEF2FF", "night": "#111A42",
+  "glyphs": ["Hallo", "Привет", "Hello", "はい"], "gates": ["#22C7F2", "#FFFFFF", "#ECDCFF"], "propA": ["#2650F0", "#8FB6FF"], "propB": ["#7440F0", "#ECDCFF"],
+  "spot": { "lanes": [600, 690, 330], "rain": [540, 690, 290], "wheel": [330, 830, 330], "cloud": [580, 870, 340], "spar": [610, 690, 330] },
+  "buddy": { "dir": "tools/arcade3d/buddy", "lanes": "excited", "rain": "happy", "wheel": "happy", "cloud": "surprised", "spar": "confident", "avatar": { "clip": "idle", "box": [0.36, 0.21, 0.52] } } }

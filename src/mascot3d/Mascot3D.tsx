@@ -2,7 +2,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointer } from 'react';
 import { mascot, useMascot } from './controller';
 import { useDress } from './dress';
-import type { Emotion } from './emotions';
+import { gestureSeconds, type Emotion } from './emotions';
 import type { OutfitId } from './outfits';
 import { canPlay, mount, onStopped, patch, setClip, unmount, type View } from './player';
 import { MascotBubble, type BubbleSide } from './MascotBubble';
@@ -30,6 +30,8 @@ export type Mascot3DProps = {
   level?: number | null;
   speed?: number;
   loop?: boolean;
+  /** Bir martalik reaksiya: `key` o'zgarganda o'ynab, `emotion` ga qaytadi. */
+  react?: { emotion: Emotion; key: string } | null;
   yaw?: number;
   live?: boolean;
   onRest?: () => void;
@@ -54,20 +56,21 @@ function Linked({ emotion, talks, turn, ...p }: Mascot3DProps) {
 
 const clampYaw = (y: number): number => Math.min(WHO.yaw[1], Math.max(WHO.yaw[0], y));
 
-function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dress, frame, level = null, speed = 1, loop = false, yaw = 0, live: allowLive = true, onRest, className = '', style, label, children }: Omit<Mascot3DProps, 'emotion' | 'talks'> & { emotion: Emotion; children?: React.ReactNode }) {
+function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dress, frame, level = null, speed = 1, loop = false, react = null, yaw = 0, live: allowLive = true, onRest, className = '', style, label, children }: Omit<Mascot3DProps, 'emotion' | 'talks'> & { emotion: Emotion; children?: React.ReactNode }) {
   const worn = useDress();
   const wear = dress === undefined ? worn : dress;
   const bust = (frame ?? (size < BUST_UNDER_PX ? 'bust' : 'full')) === 'bust';
   const [own, setOwn] = useState<Emotion | null>(null);
   const now = own ?? emotion;
+  const [back, setBack] = useState(0);
   const box = useRef<HTMLSpanElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const view = useRef<View | null>(null);
   const [live, setLive] = useState(false);
   const [off, setOff] = useState(() => !canPlay());
   const runs = allowLive && !off && size >= LIVE_FROM_PX;
-  const cb = useRef({ now, onRest });
-  cb.current = { now, onRest };
+  const cb = useRef({ now, own, onRest });
+  cb.current = { now, own, onRest };
 
   useEffect(() => {
     if (!runs || !cv.current || !box.current) return;
@@ -75,7 +78,10 @@ function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dre
     if (!v) return;
     view.current = v;
     v.onRest = () => {
-      setOwn(null);
+      if (cb.current.own) {
+        setOwn(null);
+        setBack((n) => n + 1);
+      }
       cb.current.onRest?.();
     };
     const undo = onStopped(() => {
@@ -94,9 +100,19 @@ function Figure({ emotion, size = 120, interactive = false, onTap, turn = 0, dre
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runs]);
 
-  useEffect(() => { if (view.current) setClip(view.current, now); }, [now]);
+  // Bir martalik reaksiya: jonli modelda o'zi tugaydi, tayyor rasmda — klip davomiyligicha turadi.
+  useEffect(() => {
+    if (!react) return setOwn(null);
+    setOwn(react.emotion);
+    if (view.current) setClip(view.current, react.emotion, true);
+    if (runs) return;
+    const t = window.setTimeout(() => setOwn(null), gestureSeconds(react.emotion) * 1000);
+    return () => clearTimeout(t);
+  }, [react?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (view.current) setClip(view.current, now); }, [now, back]);
   useEffect(() => { if (view.current && turn) setClip(view.current, cb.current.now, true); }, [turn]);
-  useEffect(() => { if (view.current) patch(view.current, { dress: wear, bust, speed, loop, level, yaw: clampYaw(yaw) }); }, [wear, bust, speed, loop, level, yaw, runs, size]);
+  useEffect(() => { if (view.current) patch(view.current, { dress: wear, bust, speed, loop: loop && !own, level, yaw: clampYaw(yaw) }); }, [wear, bust, speed, loop, own, level, yaw, runs, size]);
 
   // Nigoh: barmoq yoki sichqoncha tomonga qaraydi (faqat katta maskot, tinch holatda sezilarli).
   useEffect(() => {

@@ -108,7 +108,7 @@ export const TUTOR_RETRY_DELAY_MS = 1200;
 
 /** /api/tutor ga so'rov yuboradi va matn bo'laklarini onDelta orqali uzatadi. */
 export async function askTutor(
-  payload: { scenario: Scenario | HelperScenario; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string; image?: TutorImage },
+  payload: { scenario: Scenario | HelperScenario | 'custom'; customRole?: string; message: string; history: { role: 'user' | 'tutor'; text: string }[]; context: ReturnType<typeof learnerContext>; character?: string; lang?: string; image?: TutorImage },
   onDelta: (text: string) => void,
   signal?: AbortSignal,
   onCue?: (cue: ViviCue) => void,
