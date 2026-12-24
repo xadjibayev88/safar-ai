@@ -2594,5 +2594,7 @@
  "Xarakter": "Характер",
  "Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.": "Меняйте характер, тему и голос в настройках разговора — он не прервётся.",
  "Yaxshiroq": "Лучше так",
- "Yordam": "Помощь"
+ "Yordam": "Помощь",
+ "Ovoz balandligi": "Громкость",
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "Если кнопки телефона не убавляют звук во время разговора, настройте его здесь."
 }

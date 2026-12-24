@@ -2585,5 +2585,7 @@
  "Xarakter": "Karakter",
  "Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.": "Karakteri, konuyu ve sesi konuşma ayarlarından değiştir — konuşma kesilmez.",
  "Yaxshiroq": "Daha iyisi",
- "Yordam": "Yardım"
+ "Yordam": "Yardım",
+ "Ovoz balandligi": "Ses düzeyi",
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "Konuşma sırasında telefonun tuşları sesi kısmıyorsa buradan ayarlayın."
 }

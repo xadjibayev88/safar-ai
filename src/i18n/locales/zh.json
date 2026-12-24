@@ -2594,5 +2594,7 @@
  "Xarakter": "性格",
  "Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.": "在对话设置中更换性格、话题和声音，对话不会中断。",
  "Yaxshiroq": "更好的说法",
- "Yordam": "帮助"
+ "Yordam": "帮助",
+ "Ovoz balandligi": "音量",
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "通话时如果手机按键无法调低声音，请在这里调节。"
 }

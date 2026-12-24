@@ -2592,5 +2592,7 @@
  "Xarakter": "キャラクター",
  "Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.": "キャラクター、話題、声は会話の設定で変更できます。会話は止まりません。",
  "Yaxshiroq": "より良い言い方",
- "Yordam": "ヘルプ"
+ "Yordam": "ヘルプ",
+ "Ovoz balandligi": "音量",
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "会話中にスマホのボタンで音量が下がらないときは、ここで調整してください。"
 }

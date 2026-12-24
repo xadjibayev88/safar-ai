@@ -4,6 +4,7 @@ import { EXPLAIN_LANGS, characterOf, type CharacterId, type ExplainLang, type Ro
 const EXPLAIN_IDS = new Set<string>(EXPLAIN_LANGS.map((l) => l.id));
 import type { SpeechNumbers } from './fluency';
 import type { TalkStats } from './markers';
+import { clampVolume, defaultVolume } from './volume';
 
 export type InputMode = 'ptt' | 'handsfree';
 export type SttEngine = 'auto' | 'browser' | 'cloud';
@@ -20,6 +21,8 @@ export interface VoicePrefs {
   subtitles: boolean;
   fullscreen: boolean;
   rate: number;
+  /** Ustoz ovozining balandligi, 0.1–1. */
+  volume: number;
   introSeen: boolean;
   /** «Qasos rejimi» mini-o'yini — Safar AI'da o'chirilgan (egasi: o'yinlar kerak emas). */
   game: boolean;
@@ -69,6 +72,7 @@ export const DEFAULT_PREFS: VoicePrefs = {
   subtitles: true,
   fullscreen: false,
   rate: 1,
+  volume: defaultVolume(),
   introSeen: false,
   game: false,
   // Gemini Live qayta yoqildi — sukut bo'yicha jonli rejim (server ruxsat bergan bo'lsa).
@@ -114,7 +118,7 @@ export function loadPrefs(): VoicePrefs {
   // Eski 18+ sozlamalari (explicit, adultConfirmed, strictConsent) endi yo'q — o'qilmaydi.
   const rest: Record<string, unknown> = { ...saved };
   for (const k of ['explicit', 'adultConfirmed', 'strictConsent']) delete rest[k];
-  return { ...DEFAULT_PREFS, ...(rest as Partial<VoicePrefs>), character: characterOf(saved.character), game: false, lang, ...(migrated ? {} : { live: true }) };
+  return { ...DEFAULT_PREFS, ...(rest as Partial<VoicePrefs>), character: characterOf(saved.character), game: false, lang, volume: clampVolume(saved.volume), ...(migrated ? {} : { live: true }) };
 }
 export const savePrefs = (p: VoicePrefs) => write(PREFS_KEY, p);
 

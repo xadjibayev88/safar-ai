@@ -2584,5 +2584,7 @@
  "Xarakter": "Character",
  "Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.": "Change the character, topic and voice in the conversation settings — the talk doesn't stop.",
  "Yaxshiroq": "Better",
- "Yordam": "Help"
+ "Yordam": "Help",
+ "Ovoz balandligi": "Volume",
+ "Suhbat paytida telefon tugmasi ovozni pasaytirmasa, shu yerdan sozlang.": "If your phone's buttons don't lower the voice during a call, adjust it here."
 }
