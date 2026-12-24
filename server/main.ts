@@ -31,7 +31,9 @@ import { createProviderCall, geminiApiProviderConfigFromEnv, googleProviderConfi
 import { createGeminiApiProvider } from './gemini-api-provider.ts';
 import { claudeTextConfigFromEnv, withClaudeText } from './claude-text-provider.ts';
 import { createAiKeyAlerter } from './ai-alerts.ts';
-import { createLiveTokenRoute, mintGeminiLiveToken } from './live-route.ts';
+import { createLiveTokenRoute, liveSetup, mintGeminiLiveToken } from './live-route.ts';
+import { LIVE_MODEL_DEFAULT, liveCandidates, pickLive, probeLive, voiceRefused, type LiveCandidate } from './live-probe.ts';
+import { CHARACTERS, personaVoice, VOICE_CHOICES } from './personas.ts';
 import { liveInstruction, parseTutorRequest } from './tutor.ts';
 import { adsConfigScript, appAdsTxt, createKeyCache, verifySsv } from './admob-ssv.ts';
 import { registerClientLogRoute, type RouteTable } from './client-log.ts';
@@ -61,8 +63,10 @@ const MIME: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
-  '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.woff': 'font/woff',
+  '.txt': 'text/plain; charset=utf-8',
   '.glb': 'model/gltf-binary',
 };
 
@@ -189,7 +193,7 @@ const CSP_BASE = [
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
-  "connect-src 'self' https://*.wikipedia.org https://*.wikimedia.org https://accounts.google.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://telegram.org https://oauth.telegram.org",
+  "connect-src 'self' https://*.wikipedia.org https://*.wikimedia.org https://accounts.google.com https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://telegram.org https://oauth.telegram.org wss://generativelanguage.googleapis.com",
   "frame-src 'self' https://accounts.google.com https://oauth.telegram.org https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://www.facebook.com https://appleid.apple.com",
   "worker-src 'self'",
   "manifest-src 'self'",
@@ -484,7 +488,7 @@ const routeHandlers: RouteTable = Object.freeze(registerClientLogRoute({
       ttsTier: ttsReady ? 'gemini' : aiReady ? 'browser' : 'text',
       ttsProvider: ttsReady ? (AI_PROVIDER_MODE === 'gemini-api' ? 'google-gemini-api' : 'google-agent-platform') : null,
       audioTags: false,
-      voices: ttsReady ? [{ name: 'Safar', id: GOOGLE_TTS_VOICE }] : [],
+      voices: ttsReady || liveReady() ? [{ name: 'Xarakterga mos', id: '' }, ...VOICE_CHOICES.map((id) => ({ name: id, id }))] : [],
       sessionMinutes: premium ? Math.max(SESSION_MIN, num('VOICE_SESSION_MINUTES_SUPER', 30)) : Math.min(SESSION_MIN, FREE_VOICE_MIN) + bonusMin(req),
       rewardMinutes: REWARD_VIVI_MIN,
       rewardsLeft: premium ? 0 : bonusClaimsLeft(req),
@@ -889,11 +893,40 @@ const gatedAiRoutes = enabledAiRoutes(aiRouteHandlers, {
   quotaReservationReady: AI_QUOTA_RESERVATION_MIDDLEWARE_READY,
 });
 // Gemini Live: faqat bepul Gemini API rejimida, AI to'liq yoqilganda va LIVE_DISABLED=1 bo'lmaganda.
-const LIVE_MODEL = env.GEMINI_LIVE_MODEL || 'gemini-3.8-live';
+const LIVE_MODEL = env.GEMINI_LIVE_MODEL || LIVE_MODEL_DEFAULT;
 // Kalit faqat AI sozlamalari modulidan olinadi (main.ts o'zi provayder kalitlarini o'qimaydi).
 const LIVE_API_KEY = geminiApiProviderConfigFromEnv(process.env).apiKey ?? '';
 function liveReady(): boolean {
   return AI_PROVIDER_MODE === 'gemini-api' && env.LIVE_DISABLED !== '1' && !!LIVE_API_KEY && aiRoutesEffectivelyReady();
+}
+let liveNow: LiveCandidate = { model: LIVE_MODEL, version: 'v1alpha' };
+const liveVoicesOff = new Set<string>();
+/** Ishga tushganda bir marta: Live haqiqatan ulanadimi, qaysi model/versiya bilan (natija logda). */
+async function checkLive(): Promise<void> {
+  if (!liveReady() || env.LIVE_PROBE === '0') return;
+  const picked = await pickLive(liveCandidates(LIVE_MODEL), (c) => probeLive(c, {
+    apiKey: LIVE_API_KEY,
+    setup: (model, plain) => liveSetup({ model, voice: GOOGLE_TTS_VOICE, instruction: 'Sen Safar.', react: true, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
+  }), (m) => console.log(m));
+  if (!picked) return;
+  liveNow = picked;
+  // Ovozlarni sinash har ishga tushishda 6–8 ta jonli ulanishni yeydi (bepul kvota foydalanuvchilarga kerak) — faqat so'ralganda.
+  if (env.LIVE_PROBE_VOICES !== '1') return;
+  for (const voice of new Set([...CHARACTERS.map((c) => personaVoice(c, '', GOOGLE_TTS_VOICE)), ...VOICE_CHOICES])) {
+    const r = await probeLive(picked, {
+      apiKey: LIVE_API_KEY,
+      setup: (model, plain) => liveSetup({ model, voice, instruction: 'Sen Safar.', react: false, manualVad: true, ...(plain ? {} : { lang: 'uz' }) }),
+    });
+    if (voiceRefused(r)) { liveVoicesOff.add(voice); console.log(`Jonli ovoz «${voice}» qabul qilinmadi: ${r.code} ${r.reason}`); }
+    // Kvota tugagan bo'lsa sinov to'xtaydi: qolgan urinishlar foydalanuvchilarga kerak.
+    else if (!r.ok && r.code === 1011) { console.log(`Jonli ovoz sinovi to'xtatildi: ${r.code} ${r.reason}`); return; }
+  }
+}
+/** Shu so'rovdagi xarakter yoki qo'lda tanlangan ovoz; model qabul qilmagani — asosiy ovoz. */
+function liveVoice(body: unknown): string {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const voice = personaVoice(b.character, b.voice, GOOGLE_TTS_VOICE);
+  return liveVoicesOff.has(voice) ? GOOGLE_TTS_VOICE : voice;
 }
 const liveTokenRoute = createLiveTokenRoute({
   enabled: liveReady,
@@ -912,9 +945,9 @@ const liveTokenRoute = createLiveTokenRoute({
     const parsed = parseTutorRequest(sanitizeTutorBodyForMemoryConsent(subject, { ...raw, message: typeof raw.message === 'string' && raw.message ? raw.message : 'jonli suhbat', mode: 'voice' }));
     return typeof parsed === 'string' ? { text: parsed } : liveInstruction(parsed);
   },
-  mintToken: (minutes, signal) => mintGeminiLiveToken(LIVE_API_KEY, minutes, signal),
-  model: LIVE_MODEL,
-  voice: GOOGLE_TTS_VOICE,
+  mintToken: (minutes, signal, version) => mintGeminiLiveToken(LIVE_API_KEY, minutes, signal, fetch, version),
+  live: () => liveNow,
+  voice: liveVoice,
   respond: json,
 });
 const social = friendRoutes({
@@ -1054,6 +1087,7 @@ server.keepAliveTimeout = 65_000;
 
 startBot();
 warmCompressed(ROOT);
+setTimeout(() => void checkLive().catch(() => undefined), 3000).unref();
 server.listen(PORT, () =>
   console.log(`Safar AI server: http://localhost:${PORT} · AI: ${aiRoutesEffectivelyReady()
     ? `yoqilgan (${AI_PROVIDER_MODE === 'gemini-api' ? 'Gemini API, bepul' : 'Google Cloud Vertex'} · ${AI_RUNTIME_CONFIG.model})`

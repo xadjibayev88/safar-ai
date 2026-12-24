@@ -1,5 +1,7 @@
 // Ilovaning haqiqiy voqealari → emotsiya, gap va davomi. Yagona xarita: ekranlar emotsiyani o'zi tanlamaydi, voqeani aytadi.
 import type { Emotion } from './emotions';
+import type { CharacterId } from '../data/characters';
+import type { ViviCue } from '../shared/vivi-cue';
 import { SAY } from './who';
 
 export type MascotEvent =
@@ -7,7 +9,8 @@ export type MascotEvent =
   | 'browse' | 'question' | 'answering' | 'answered' | 'listen' | 'search' | 'load'
   | 'correct' | 'combo' | 'wrong' | 'cheerUp' | 'lessonDone' | 'perfect' | 'practiceDone'
   | 'achievement' | 'levelUp' | 'reward' | 'goalReached' | 'streakRisk' | 'heartsEmpty'
-  | 'offline' | 'online' | 'failed' | 'saved' | 'premium' | 'dressed';
+  | 'offline' | 'online' | 'failed' | 'saved' | 'premium' | 'dressed'
+  | 'hit' | 'hitHard' | 'knockedOut' | 'gotUp';
 
 export type Rule = {
   emotion: Emotion;
@@ -51,4 +54,16 @@ export const RULES: Record<MascotEvent, Rule> = {
   saved: { emotion: 'success', as: 'reaction' },
   premium: { emotion: 'proud', as: 'reaction', say: SAY.premium },
   dressed: { emotion: 'confident', as: 'reaction' },
+  hit: { emotion: 'surprised', as: 'reaction' },
+  hitHard: { emotion: 'shocked', as: 'reaction' },
+  knockedOut: { emotion: 'sleeping', as: 'context' },
+  gotUp: { emotion: 'wakingUp', as: 'reaction' },
+};
+
+/** Ovozli suhbatda har xarakter o'ziga xos harakat bilan gapiradi (og'iz har klipda ovozdan olinadi). */
+export const TALK_BY: Record<CharacterId, Emotion> = { classic: 'explaining', strict: 'teaching', examiner: 'captain' };
+/** Gapning tuyg'usi (AI javobidagi tekshirilgan belgi) → yuz va imo-ishora. Neytral gapda har xarakterning o'z harakati (TALK_BY) qoladi. */
+export const TALK_MOOD: Partial<Record<ViviCue['face'], Emotion>> = {
+  happy: 'happy', amused: 'laughing', curious: 'curious', confused: 'confused', surprised: 'surprised', supportive: 'encouraging', proud: 'proud', excited: 'excited',
+  skeptical: 'skeptical', unimpressed: 'unimpressed', fired_up: 'angry', nervous: 'nervous', sad: 'sad', sly: 'sly', calm: 'calm',
 };

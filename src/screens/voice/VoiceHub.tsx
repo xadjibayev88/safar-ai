@@ -1,15 +1,15 @@
 import { Seg } from '../../components/ui';
 import { SuperOfferModal } from '../../components/SuperOffer';
 import { Ic, type IconName } from '../../components/Icons';
-import { Mascot } from '../../components/Mascot';
 import { Mascot3D, type Emotion } from '../../mascot3d';
+import { TALK_BY } from '../../mascot3d/events';
 import { RangeValue } from '../../components/Micro';
 // Ustoz ovozli suhbati: tanishuv → xarakter va rol tanlash → qo'ng'iroq → tahlil.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CHARACTERS, CUSTOM_ROLE_MAX, CUSTOM_ROLE_MIN, EXPLAIN_LANGS, ROLES } from '../../data/characters';
 import { applyChatTurn } from '../../engine/game';
 import { learnerContext, updateMemory } from '../../engine/tutor';
-import type { CallOptions, VoiceCall, VoiceConfig } from '../../engine/voice/call';
+import type { CallOptions, VoiceConfig } from '../../engine/voice/call';
 import { loadHistory, loadPrefs, restUntil, savePrefs, setRestUntil, type SessionRecord, type VoicePrefs } from '../../engine/voice/prefs';
 import { cloudSttSupported } from '../../engine/voice/stt';
 import { setPremiumVoice } from '../../engine/voice/tier';
@@ -18,8 +18,10 @@ import { useStore } from '../../state/store';
 import { targetMeta } from '../../langs';
 import { KruaLive } from '../../components/KruaLive';
 import { RewardedButton } from '../../components/RewardedButton';
-import { LiveCallScreen } from './LiveCall';
-import { VoiceCallScreen } from './VoiceCall';
+import { personaLine } from '../../data/persona-lines';
+import type { Talk } from '../../engine/voice/talk';
+import { TalkScreen } from './TalkScreen';
+import { LivePill, liveStateOf } from './TalkSettings';
 import { FeedbackView } from './FeedbackView';
 import { MemoryReviewDialog, type MemoryReviewTurn } from '../../components/MemoryReviewDialog';
 
@@ -48,7 +50,7 @@ const fmtLeft = (ms: number) => {
   return m >= 60 ? `${Math.floor(m / 60)} soat ${m % 60} daqiqa` : `${m} daqiqa`;
 };
 
-type View = { kind: 'hub' } | { kind: 'call'; key: number } | { kind: 'live'; key: number } | { kind: 'feedback'; record: SessionRecord };
+type View = { kind: 'hub' } | { kind: 'call'; key: number; live: boolean } | { kind: 'feedback'; record: SessionRecord };
 
 /** Har xarakterning Safar yuzi va har mavzuning belgisi. */
 const CHAR_FACE: Record<string, Emotion> = { classic: 'smiling', strict: 'teaching', examiner: 'confident' };
@@ -64,6 +66,8 @@ export function VoiceHub() {
   const [view, setView] = useState<View>({ kind: 'hub' });
   const [history, setHistory] = useState<SessionRecord[]>(loadHistory);
   const [memoryReview, setMemoryReview] = useState<{ memory: string; turns: MemoryReviewTurn[]; name: string } | null>(null);
+  // Suhbatdan keyin darhol oyna ochilmaydi: avval tahlil ko'rinadi, xotira esa uning ichidagi alohida qator.
+  const [memoryOffer, setMemoryOffer] = useState<typeof memoryReview>(null);
   const [memoryUpdating, setMemoryUpdating] = useState(false);
   // Super taklifi: bepul foydalanuvchilarga kuniga bir marta kirganda, va bepul suhbat tugaganda.
   const [offer, setOffer] = useState<null | 'enter' | 'limit'>(null);
@@ -116,7 +120,8 @@ export function VoiceHub() {
   const micLang = prefs.micLang !== 'auto' ? prefs.micLang : prefs.lang === 'uz' ? role.micLang : role.micLang === 'fr-FR' ? 'fr-FR' : EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.mic;
   const customOk = prefs.role !== 'custom' || prefs.customRole.trim().length >= CUSTOM_ROLE_MIN;
   // Super (yoki admin) — dam olish kutilmaydi, hatto oldin bepul rejimda belgilangan bo'lsa ham.
-  const liveMode = !!(prefs.live && config?.live);
+  const liveState = liveStateOf(config);
+  const liveMode = prefs.live && !!config?.live;
   // Jonli rejimda dam olish taymeri emas, jonli daqiqalar qoldig'i hal qiladi.
   const resting = rest > now && !config?.premium && !liveMode;
   const liveOut = liveMode && !config?.premium && (config?.liveMinutes ?? 0) < 1;
@@ -147,22 +152,18 @@ export function VoiceHub() {
   const onUserTurn = useCallback(() => update((s) => applyChatTurn(s).state), [update]);
 
   const onEnded = useCallback(
-    (c: { snap: { endReason: VoiceCall['snap']['endReason']; error: unknown }; record: () => SessionRecord }) => {
-      const rec = c.record();
-      const talked = rec.turns.filter((t) => t.role === 'user').length > 0;
-      const wasLive = rec.id.startsWith('live-');
-      // Bepul: kunlik sessiya ishlatildi — qanday tugaganidan qat'i nazar (keyingisi ertaga). Super: faqat limitda.
+    (t: Talk) => {
+      const rec = t.record();
+      const talked = rec.turns.some((x) => x.role === 'user');
+      const limit = t.snap.endReason === 'limit';
+      // Bepul: kunlik oddiy sessiya ishlatildi (keyingisi ertaga). Super: faqat limitda.
       // Jonli rejimning o'z daqiqalari bor (server hisoblaydi) — u oddiy rejimni bloklamaydi.
-      if (!wasLive && config && config.cooldownMinutes > 0 && (c.snap.endReason === 'limit' || (talked && !config.premium))) setRestUntil(Date.now() + config.cooldownMinutes * 60_000);
-      if (wasLive) setCfgRefresh((n) => n + 1);
-      if (config && !config.premium && (c.snap.endReason === 'limit' || talked)) setTimeout(() => setOffer('limit'), 900);
+      if (t.used.call && config && config.cooldownMinutes > 0 && ((limit && !t.snap.live) || (talked && !config.premium))) setRestUntil(Date.now() + config.cooldownMinutes * 60_000);
+      if (t.used.live) setCfgRefresh((n) => n + 1);
+      if (config && !config.premium && (limit || talked)) setTimeout(() => setOffer('limit'), 900);
       // Xotiraga yuborishdan oldin foydalanuvchi aynan shu turnlarni ko'rib tasdiqlaydi.
-      if (talked) setMemoryReview({ memory: state.memory ?? '', turns: rec.turns.map((t) => ({ role: t.role, text: t.text })).slice(-40), name: state.name });
-      if (c.snap.error || rec.turns.filter((t) => t.role === 'user').length === 0) {
-        setView({ kind: 'hub' });
-        return;
-      }
-      setView({ kind: 'feedback', record: rec });
+      setMemoryOffer(!talked ? null : { memory: state.memory ?? '', turns: rec.turns.map((x) => ({ role: x.role, text: x.text })).slice(-40), name: state.name });
+      setView(talked ? { kind: 'feedback', record: rec } : { kind: 'hub' });
     },
     [config, state.memory, state.name],
   );
@@ -176,6 +177,7 @@ export function VoiceHub() {
       if (memory) update((s) => ({ ...s, memory }));
     } finally {
       setMemoryReview(null);
+      setMemoryOffer(null);
       setMemoryUpdating(false);
     }
   }
@@ -193,7 +195,8 @@ export function VoiceHub() {
     sampleQ.current?.dispose();
     const q = new TtsQueue(config.tts);
     sampleQ.current = q;
-    q.voiceId = prefs.voiceId || config.voices[0]?.id || '';
+    q.voiceId = prefs.voiceId;
+    q.character = prefs.character;
     q.explainLang = prefs.lang;
     q.onSentence = () => setSampleSt('playing');
     q.onDrain = () => setSampleSt((s) => (s === 'error' ? s : 'idle'));
@@ -208,32 +211,21 @@ export function VoiceHub() {
   };
 
   // ---------- Qo'ng'iroq / tahlil ----------
-  if (view.kind === 'live' && options) {
-    return (
-      <LiveCallScreen
-        key={view.key}
-        options={{ character: options.character, role: options.role, customRole: options.customRole, lang: options.lang, inputMode: options.inputMode, context: options.context }}
-        subtitles={prefs.subtitles}
-        onEnded={onEnded}
-      />
-    );
-  }
   if (view.kind === 'call' && options) {
     return (
-      <VoiceCallScreen
-        key={view.key}
-        options={options}
-        subtitles={prefs.subtitles}
-        fullscreen={prefs.fullscreen}
-        game={false}
-        onToggleSubtitles={() => setPrefs({ subtitles: !prefs.subtitles })}
-        onSwitchMode={() => {
-          setPrefs({ inputMode: prefs.inputMode === 'ptt' ? 'handsfree' : 'ptt' });
-          setView({ kind: 'call', key: Date.now() });
-        }}
-        onEnded={onEnded}
-        onUserTurn={onUserTurn}
-      />
+      <>
+        <TalkScreen
+          key={view.key}
+          options={{ ...options, live: view.live, callOk: canTalk && !resting }}
+          prefs={prefs}
+          liveState={liveState}
+          onPrefs={setPrefs}
+          onLocked={() => setOffer('enter')}
+          onEnded={onEnded}
+          onUserTurn={onUserTurn}
+        />
+        {offer && <SuperOfferModal reason={offer} onClose={() => setOffer(null)} />}
+      </>
     );
   }
   if (view.kind === 'feedback') {
@@ -243,13 +235,15 @@ export function VoiceHub() {
       <FeedbackView
         record={view.record}
         lang={prefs.lang}
+        onRemember={memoryOffer ? () => setMemoryReview(memoryOffer) : undefined}
         onBack={() => {
           setHistory(loadHistory());
           setView({ kind: 'hub' });
         }}
         onAgain={() => {
           setHistory(loadHistory());
-          setView(restUntil() > Date.now() ? { kind: 'hub' } : { kind: 'call', key: Date.now() });
+          const live = liveMode && !liveOut;
+          setView(!live && restUntil() > Date.now() && !config?.premium ? { kind: 'hub' } : { kind: 'call', key: Date.now(), live });
         }}
         onExam={() => {
           setPrefs({ role: 'exam' });
@@ -296,17 +290,20 @@ export function VoiceHub() {
   }
 
   // ---------- Bosh sahifa (ixcham) ----------
-  const voiceName = config?.voices.find((v) => v.id === prefs.voiceId)?.name ?? config?.voices[0]?.name;
   const langLabel = EXPLAIN_LANGS.find((l) => l.id === prefs.lang)?.label;
   const memLines = (state.memory ?? '').split('\n').map((l) => l.replace(/^-\s*/, '').trim()).filter(Boolean);
-  const pickChar = (c: (typeof CHARACTERS)[number]) => setPrefs({ character: c.id });
+  const pickChar = (c: (typeof CHARACTERS)[number]) => {
+    sampleQ.current?.stop();
+    setSampleSt('idle');
+    setPrefs({ character: c.id });
+  };
   return (
     <div className="voice-hub vh2">
       {offer && !memoryReview && <SuperOfferModal reason={offer} onClose={() => setOffer(null)} />}
 
       <section className="vh2-hero" style={{ ['--ch' as string]: CHAR_TONE[ch.id] }}>
         <div className="vh2-top">
-          <span className="vh2-badge"><Ic name="sparkle" size={16} /> AI ustoz</span>
+          <LivePill state={liveState} on={prefs.live} onChange={(live) => setPrefs({ live })} onLocked={() => setOffer(liveState === 'out' ? 'limit' : 'enter')} />
           <button type="button" className="vh2-icon" aria-label="Qanday gaplashish kerak" onClick={() => setShowHelp(true)}>
             <Ic name="help" size={20} />
           </button>
@@ -315,11 +312,11 @@ export function VoiceHub() {
           </button>
         </div>
         <div className="vh2-stage">
-          <span className="vh2-avatar"><Mascot emotion={CHAR_FACE[ch.id] ?? 'smiling'} size={148} /></span>
+          <span className="vh2-avatar"><Mascot3D emotion={sampleSt === 'playing' ? TALK_BY[ch.id] : sampleSt === 'loading' ? 'thinking' : CHAR_FACE[ch.id] ?? 'smiling'} talking={sampleSt === 'playing'} size={148} className="vivi" /></span>
           <div className="vh2-who">
             <b>{ch.name}</b>
             <small>{ch.tagline}</small>
-            <button type="button" className="vh2-sample" data-sfx="off" onClick={() => sample(ch.sample())}>
+            <button type="button" className="vh2-sample" data-sfx="off" onClick={() => sample(personaLine(ch.id, prefs.lang))}>
               {sampleSt === 'loading' ? (
                 <>
                   <span className="vh2-spin" /> Yuklanmoqda…
@@ -387,19 +384,19 @@ export function VoiceHub() {
             <button type="button" className="btn btn-primary btn-lg" disabled>
               Ulanmoqda…
             </button>
-          ) : !canTalk ? (
+          ) : !canTalk && !liveMode ? (
             <p className="vh-note warn">{!config.ai ? "Ovozli suhbat hozir mavjud emas — AI server sozlanmagan." : "Cloud nutqni aniqlash hozir mavjud emas yoki brauzer audio yozishni qo'llamaydi — «Matn» bo'limidan foydalaning."}</p>
           ) : (
             <button
               type="button"
               className="btn btn-primary btn-lg start-call"
               disabled={!customOk}
-              onClick={() => setView({ kind: prefs.live && config.live ? 'live' : 'call', key: Date.now() })}
+              onClick={() => setView({ kind: 'call', key: Date.now(), live: liveMode })}
             >
-              <span className="sc-ic" aria-hidden="true"><Ic name={prefs.live && config.live ? 'bolt' : 'mic'} size={22} /></span>
+              <span className="sc-ic" aria-hidden="true"><Ic name={liveMode ? 'bolt' : 'mic'} size={22} /></span>
               <span className="sc-t">
                 <b>Gaplashishni boshlash</b>
-                <small className="start-sub">{`${prefs.live && config.live ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
+                <small className="start-sub">{liveMode ? 'Jonli suhbat' : 'Oddiy suhbat'} · {`${liveMode ? config.liveMinutes ?? config.sessionMinutes : config.sessionMinutes} daqiqagacha`}</small>
               </span>
               <Ic name="arrow" size={20} />
             </button>
@@ -419,23 +416,12 @@ export function VoiceHub() {
         </div>
       </section>
 
-      {config?.live && (
-        <button type="button" className={`vh2-live ${prefs.live ? 'on' : ''}`} onClick={() => setPrefs({ live: !prefs.live })} aria-pressed={prefs.live}>
-          <span className="vh2-live-ic"><Ic name="bolt" size={18} /></span>
-          <span className="vh2-live-t">
-            <b>Jonli rejim</b>
-            <small>Gemini Live · emotsiyali ovoz</small>
-          </span>
-          <span className="sw" />
-        </button>
-      )}
-
       <section className="vh2-card">
         <div className="vh2-row-h">
           <b>Mavzu</b>
           <button type="button" className="vh2-settings" onClick={() => setShowAdvanced(true)}>
             {langLabel}
-            {voiceName ? ` · ${voiceName}` : ''} · {prefs.inputMode === 'ptt' ? 'Bosib gapirish' : "Qo'lsiz"} ›
+            {' · '}{prefs.inputMode === 'ptt' ? 'Bosib gapirish' : "Qo'lsiz"} ›
           </button>
         </div>
         <div className="vh2-roles">
@@ -567,7 +553,7 @@ export function VoiceHub() {
               {config && config.voices.length > 0 && (
                 <label className="vh-field">
                   <span>Ovoz</span>
-                  <select value={prefs.voiceId || config.voices[0].id} onChange={(e) => setPrefs({ voiceId: e.target.value })}>
+                  <select value={prefs.voiceId} onChange={(e) => setPrefs({ voiceId: e.target.value })}>
                     {config.voices.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.name}
@@ -586,7 +572,7 @@ export function VoiceHub() {
                     Qo'lsiz rejim
                   </button>
                 </Seg>
-                <small className="muted">{prefs.inputMode === 'ptt' ? 'Ustozni (yoki Space) bosib turib gapirasiz.' : 'Hech narsani bosmasdan gapirasiz — Ustoz doimo tinglaydi.'}</small>
+                <small className="muted">{prefs.inputMode === 'ptt' ? 'Mikrofonni bosib turib gapirasiz.' : 'Hech narsani bosmasdan gapirasiz — Ustoz doimo tinglaydi.'}</small>
               </div>
             </section>
 
@@ -626,28 +612,14 @@ export function VoiceHub() {
           <div className="sheet help" onClick={(e) => e.stopPropagation()}>
             <h3>Qanday gaplashish kerak</h3>
             <ol>
-              <li>«Gaplashish»ni bosing va mikrofonga ruxsat bering.</li>
-              <li>
-                <b>Ustozni (yoki Space) bosib turing</b>, gapiring, so'ng qo'yib yuboring. Qo'lsiz rejimda shunchaki gapiring.
-              </li>
-              <li>Ustoz 1–2 soniyada javob bera boshlaydi. Gapini bo'lmoqchi bo'lsangiz — yana bosib turing (yoki gapiring): Ustoz jim bo'lib tinglaydi.</li>
-              <li>Ustoz oxirgi 10 ta replika almashinuvini eslab qoladi. «Eshitmadim» desa — balandroq va mikrofonga yaqinroq gapiring.</li>
-              <li>Suhbat {config?.sessionMinutes ?? 10} daqiqagacha davom etadi; oxirida tahlil va yangi so'zlar chiqadi.</li>
+              <li>«Gaplashishni boshlash»ni bosing va mikrofonga ruxsat bering.</li>
+              <li>Mikrofon tugmasini bosib turing yoki bir marta bosing va gapiring. Qo'lsiz rejimda hech narsa bosmasdan gapiraverasiz.</li>
+              <li>«Jonli» rejimda Ustoz kutmasdan, tirik ovozda javob beradi. «Oddiy» rejimda gapingiz tugagach javob beradi. Suhbat ichida ham almashtirsa bo'ladi.</li>
+              <li>Ustoz gapirayotganda gapini bo'lmoqchi bo'lsangiz, mikrofonni bosing — jim bo'lib tinglaydi.</li>
+              <li>Xarakter, mavzu va ovozni suhbat ichidagi sozlamalardan almashtiring — suhbat to'xtamaydi.</li>
               <li>Chet tilidagi iboralar ustiga bossangiz, qayta talaffuz qilinadi.</li>
-              <li>Suhbatni ekranni yozib olish funksiyasi bilan videoga oling — «To'liq ekran» sozlamasi bunga qulay.</li>
+              <li>Oxirida tahlil chiqadi: ravonlik, baholar, tuzatishlar va yangi so'zlar.</li>
             </ol>
-            <h4>Ustozning tanasi va yuzi</h4>
-            <p className="muted small">
-              Javob davomida Ustoz o'zi shaklini o'zgartiradi: maqtaganda yulduz, yoqqanda yurak, xafa bo'lsa erib ketadi, yangi so'zda kitob yoki karta, jahli chiqqanda boshi alangalanadi. Gapida taniqli odam yoki joy tilga olinsa — uning rasmi chiqadi.
-            </p>
-            <h4>Ovoz teglari</h4>
-            <p className="muted small">
-              «O'z rolingiz» matniga kvadrat qavsdagi teglarni yozish mumkin, masalan: «har bir gapdan keyin <code>[burps]</code> qiladi, jahli chiqqanda <code>[whispers]</code>ga o'tadi».
-              Teglar Ustozning tanasini ham harakatlantiradi: <code>[laughs]</code> — sakraydi va qiqirlaydi, <code>[crying]</code> — cho'kadi, <code>[burps]</code> — pufak puflaydi,
-              <code>[fart]</code> — yashil bulut chiqaradi, <code>[boundaries]</code> — qo'li bilan ko'rsatib qattiq qaraydi. Senzurasiz rejimda <code>[fuck]</code> — o'rta barmog'ini ko'rsatib alangalanadi (ovozda aytilmaydi).
-            </p>
-            <h4>Qasos rejimi</h4>
-            <p className="muted small">Sozlamalarda yoqing: Ustozni bosing yoki <kbd>F</kbd> — urish, <kbd>Q</kbd> — qurollar g'ildiragi, <kbd>1</kbd>–<kbd>6</kbd> — qurol tanlash, gapirish uchun 🎤 tugma yoki <kbd>Space</kbd>.</p>
             <button type="button" className="btn btn-primary btn-lg" onClick={() => setShowHelp(false)}>
               Tushunarli
             </button>

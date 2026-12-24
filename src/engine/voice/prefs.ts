@@ -2,6 +2,7 @@
 import { EXPLAIN_LANGS, characterOf, type CharacterId, type ExplainLang, type RoleId } from '../../data/characters';
 
 const EXPLAIN_IDS = new Set<string>(EXPLAIN_LANGS.map((l) => l.id));
+import type { SpeechNumbers } from './fluency';
 import type { TalkStats } from './markers';
 
 export type InputMode = 'ptt' | 'handsfree';
@@ -31,6 +32,10 @@ export interface Feedback {
   strengths: string[];
   growth: { text: string; example: string; better: string }[];
   words: { fr: string; uz: string }[];
+  /** Quyidagilar eski yozuvlarda yo'q. */
+  next?: { fr: string; uz: string }[];
+  scores?: { grammar: number; vocabulary: number; interaction: number } | null;
+  level?: string | null;
 }
 
 export interface SessionRecord {
@@ -41,6 +46,8 @@ export interface SessionRecord {
   durationMs: number;
   speakingMs: number;
   stats: TalkStats;
+  /** Ovozdan o'lchangan: gapirish vaqti, pauzalar (eski yozuvlarda yo'q). */
+  numbers?: SpeechNumbers;
   turns: { role: 'user' | 'tutor'; text: string }[];
   feedback?: Feedback | null;
 }
@@ -55,7 +62,8 @@ export const DEFAULT_PREFS: VoicePrefs = {
   customRole: '',
   lang: 'en',
   voiceId: '',
-  inputMode: 'ptt',
+  // Yangi o'quvchi hech narsa bosmasdan gapiradi; shovqinli joyda suhbat ekranidagi «Bosib gapirish» bir bosishda yoqiladi.
+  inputMode: 'handsfree',
   stt: 'auto',
   micLang: 'auto',
   subtitles: true,

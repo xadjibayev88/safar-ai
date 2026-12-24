@@ -6,7 +6,7 @@
 |---|---|
 | `manba/safar.py`, `sface.py`, `kit.py` | korpus, qanot, dvigatel, dum va suyaklar |
 | `manba/n/feat.py` | ko'z, og'iz, qosh va yuz morflari |
-| `manba/n/emo.py` | 59 emotsiya: har kadr uchun suyak va yuz qiymatlari |
+| `manba/n/emo.py` | 65 emotsiya (so‘nggi 6 tasi — suhbatdagi tuyg‘ular): har kadr uchun suyak va yuz qiymatlari |
 | `manba/n/buyum.py` | buyumlar va liboslar |
 | `manba/n/glb2.py` | GLB yozuvchi |
 | `manba/n/gt/pack.mjs` | siqish (meshopt, webp) |

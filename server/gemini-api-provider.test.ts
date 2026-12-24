@@ -63,6 +63,30 @@ describe('Gemini API (free) provider', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it('starts the next model beside a silent one and drops the loser', async () => {
+    const aborted: string[] = [];
+    const fetchImpl = vi.fn((url: string, init?: RequestInit) => {
+      if (!url.includes('gemini-3.5-flash-lite')) return Promise.resolve(textReply({ uz: 'zaxira' }));
+      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => { aborted.push(url); reject(new Error('aborted')); }));
+    });
+    const p = createGeminiApiProvider({ apiKey: KEY, textModels: ['gemini-3.5-flash-lite', 'gemini-3.6-flash'], ttsModels: [], voice: 'Leda', hedgeMs: 20, textAttemptMs: 5_000 }, fetchImpl as unknown as typeof fetch);
+    const t0 = Date.now();
+    await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'zaxira' });
+    expect(Date.now() - t0).toBeLessThan(1_000);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(aborted).toHaveLength(1);
+  });
+
+  it('does not double a fast answer, and lets another model finish a cut one', async () => {
+    const fast = provider([textReply({ uz: 'tez' })], { hedgeMs: 20 });
+    await expect(fast.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'tez' });
+    expect(fast.fetchImpl).toHaveBeenCalledTimes(1);
+    const cut = provider([json({ candidates: [{ content: { parts: [{ text: '{"uz":"yar' }] } }] }), textReply({ uz: 'butun' })]);
+    await expect(cut.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).resolves.toEqual({ uz: 'butun' });
+    const broken = provider([json({ candidates: [] }), json({ candidates: [] })]);
+    await expect(broken.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'invalid_response' });
+  });
+
   it('refuses to call Google without a usable key', async () => {
     const { p, fetchImpl } = provider([], { apiKey: '' });
     await expect(p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toMatchObject({ code: 'auth_unavailable' });
@@ -117,6 +141,23 @@ describe('key problem alerts', () => {
     const b = provider([quota(), json({}, 503)], { onKeyProblem });
     await expect(b.p.generateJson({ contents: [{ role: 'user', parts: [{ text: 'x' }] }] })).rejects.toThrow();
     expect(onKeyProblem).not.toHaveBeenCalled();
+  });
+
+  it('sends the persona voice and keeps the tone out of the spoken text', async () => {
+    const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(60)]).toString('base64');
+    const ok = () => json({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wav } }] } }] });
+    const { p, fetchImpl } = provider([ok()]);
+    await p.synthesize({ text: 'Salom!', voice: 'Charon', style: 'low and serious' });
+    const body = JSON.parse(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.contents[0].parts[0]).toEqual({ text: 'Salom!', speechMetadata: { style: 'low and serious' } });
+    expect(body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName).toBe('Charon');
+
+    // Model maydonni tanimasa — ohangsiz qayta so'raladi va keyingi gaplarda umuman yuborilmaydi.
+    const b = provider([json({ error: { message: 'Unknown name' } }, 400), ok(), ok()]);
+    await b.p.synthesize({ text: 'Bir', style: 'soft' });
+    await b.p.synthesize({ text: 'Ikki', style: 'soft' });
+    const sent = b.fetchImpl.mock.calls.map((c) => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)).contents[0].parts[0]);
+    expect(sent).toEqual([{ text: 'Bir', speechMetadata: { style: 'soft' } }, { text: 'Bir' }, { text: 'Ikki' }]);
   });
 
   it('reports a rejected key', async () => {

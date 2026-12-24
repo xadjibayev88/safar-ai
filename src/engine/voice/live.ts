@@ -3,10 +3,15 @@
 // Ustoz ovozi: PCM16 24 kHz. Gapni bo'lish, subtitrlar (transkripsiya), taymer va suhbat yozuvi.
 import type { CharacterId, ExplainLang, RoleId } from '../../data/characters';
 import type { InputMode, SessionRecord } from './prefs';
-import { talkStats } from './markers';
+import { FluencyMeter } from './fluency';
+import { VoiceMeter, voiceLevel } from './level';
+import { quietMs } from './mic';
+import { moodFromText } from '../../shared/mood';
+import { displayText, talkStats } from './markers';
 import { NEUTRAL_VIVI_CUE, validateViviCue, type ViviCue } from '../../shared/vivi-cue';
 import type { SttResult } from './stt-result';
 import { targetLang } from '../../langs';
+import { askForAiConsent } from '../../state/ai-consent';
 
 /** Live cue data uses the same strict versioned semantic contract as the rest of the app. */
 export type LiveCue = ViviCue;
@@ -15,10 +20,6 @@ export type LivePhase = 'connecting' | 'listening' | 'speaking' | 'ended';
 
 export interface LiveSnap {
   phase: LivePhase;
-  /** Ustoz ovozi darajasi (0..1). */
-  level: number;
-  /** Mikrofon darajasi (0..1). */
-  micLevel: number;
   turns: { role: 'user' | 'tutor'; text: string }[];
   liveUser: string;
   liveTutor: string;
@@ -27,9 +28,15 @@ export interface LiveSnap {
   muted: boolean;
   error: string | null;
   endReason: 'user' | 'limit' | 'error' | null;
+  /** Aloqa umuman o'rnatilmadi (sozlama qabul qilinmadi) — oddiy ovozli suhbatga o'tish mumkin. */
+  neverConnected: boolean;
+  /** Suhbat o'rtasida jonli aloqa tiklanmadi — shu suhbat oddiy rejimda davom etishi mumkin. */
+  dropped: boolean;
   cue: LiveCue;
   /** O'quvchi hozir gapiryapti (ilova aniqlagan). */
   userTalking: boolean;
+  /** O'quvchi gapirib bo'ldi, ustoz ovozi hali kelmadi. */
+  thinking: boolean;
 }
 
 export interface ReviewedLiveTranscript {
@@ -44,12 +51,36 @@ export interface LiveOptions {
   customRole: string;
   lang: ExplainLang;
   inputMode: InputMode;
+  /** '' — xarakterga mos ovoz. */
+  voiceId?: string;
   context: () => unknown;
+  /** Oddiy suhbatdan o'tilganda: shu suhbatning avvalgi gaplari. */
+  carry?: { role: 'user' | 'tutor'; text: string }[];
   /** Must be created only after the learner explicitly reviews and confirms a Cloud STT result. */
   reviewedTranscript?: ReviewedLiveTranscript;
 }
 
+/** Suhbat davomida almashtirsa bo'ladigan sozlamalar. Ovoz, xarakter va mavzu almashganda aloqa yangi ko'rsatma bilan qayta ochiladi. */
+export type LiveTuning = Partial<Pick<LiveOptions, 'character' | 'role' | 'customRole' | 'voiceId' | 'inputMode' | 'lang'>>;
+type Token = { token?: string; wsUrl?: string; minutes?: number; setup?: unknown; code?: string; message?: string };
+
+/** Uzilgan aloqa shu suhbatda necha marta o'zi tiklanadi. */
+const MAX_RESUMES = 4;
+/** Uzilishda saqlanadigan ovoz: ~60 soniya. */
+const KEPT_CHUNKS = 1400;
+/** Google sessiyani yopishidan oldin ogohlantiradi (goAway): gap tugashini shuncha kutamiz. */
+const RESUME_WAIT_MS = 6000;
+/** Ketma-ket shuncha marta tiklanmasa (yoki Google limiti tugasa) — kutib o'tirmasdan oddiy rejimga o'tiladi. */
+const MAX_BROKEN = 2;
+/** O'quvchi gapirib bo'lgach ustoz ovozi shuncha vaqtda kelmasa — savol qayta beriladi, keyin aloqa yangilanadi. */
+export const LIVE_REPLY_MS = 9000;
+/** Tuyg'u chaqiruviga javob shuncha kutiladi: ovoz boshlansa — jim tasdiq, boshlanmasa — «davom et» tasdig'i. */
+const TOOL_WAIT_MS = 600;
+
+/** Eski server javobi uchun zaxira; odatda manzilni server beradi (wsUrl). */
 const WS_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained';
+const CONNECT_TIMEOUT_MS = 12_000;
+
 function toBase64(bytes: Uint8Array): string {
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -94,13 +125,32 @@ export class LiveSession {
   private nextTime = 0;
   private sources = new Set<AudioBufferSourceNode>();
   private timer = 0;
+  private connectTimer = 0;
   private raf = 0;
+  private meter: VoiceMeter | null = null;
+  /** Har ulanishda oshadi: eski aloqaning kechikkan xabarlari e'tiborsiz qoladi. */
+  private epoch = 0;
+  private resumes = 0;
+  private broken = 0;
+  private replyTimer = 0;
+  private asked = 0;
+  private toolTimer = 0;
+  private pendingTools: { id: string; name: string }[] = [];
+  /** Ustoz shu javobida o'zi tuyg'u tanladimi, ovozi boshlandimi. */
+  private reply = { mood: false, audio: false };
+  private resumeAt = 0;
+  private next: 'start' | 'resume' | 'switch' = 'start';
+  /** Javobi hali kelmagan oxirgi gapning ovozi: aloqa uzilsa, qayta ulangach o'zi yuboriladi. */
+  private kept: Uint8Array[] = [];
+  private hold: { talking: boolean; ptt: boolean } | null = null;
+  private readonly fluency = new FluencyMeter();
   private startedAt = 0;
   private speakingMs = 0;
   private readonly id = `live-${Date.now()}`;
 
   constructor(private o: LiveOptions) {
-    this.snap = { phase: 'connecting', level: 0, micLevel: 0, turns: [], liveUser: '', liveTutor: '', elapsedMs: 0, limitMs: 5 * 60_000, muted: false, error: null, endReason: null, cue: { ...NEUTRAL_VIVI_CUE }, userTalking: false };
+    this.snap = { phase: 'connecting', turns: [...(o.carry ?? [])], liveUser: '', liveTutor: '', elapsedMs: 0, limitMs: 5 * 60_000, muted: false, error: null, endReason: null, neverConnected: false, dropped: false, cue: { ...NEUTRAL_VIVI_CUE }, userTalking: false, thinking: false };
+    if (o.carry?.length) this.next = 'resume';
   }
 
   private set(p: Partial<LiveSnap>) {
@@ -108,35 +158,52 @@ export class LiveSession {
     this.onUpdate?.(this.snap);
   }
 
-  async start() {
-    let tok: { token?: string; minutes?: number; setup?: unknown; code?: string; message?: string };
+  private askToken = () => fetch('./api/live/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      scenario: this.o.role,
+      message: '[SUHBAT BOSHLANDI] jonli suhbat',
+      character: this.o.character,
+      voice: this.o.voiceId ?? '',
+      lang: this.o.lang,
+      customRole: this.o.customRole,
+      target: targetLang(),
+      react: true,
+      vad: 'manual',
+      history: this.snap.turns.slice(-8).map((t) => ({ role: t.role, text: t.text.slice(0, 600) })),
+      context: this.o.context(),
+    }),
+  });
+
+  private async token(): Promise<Token | null> {
     try {
-      const r = await fetch('./api/live/token', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          scenario: this.o.role,
-          message: '[SUHBAT BOSHLANDI] jonli suhbat',
-          character: this.o.character,
-          lang: this.o.lang,
-          customRole: this.o.customRole,
-          target: targetLang(),
-          react: true,
-          vad: 'manual',
-          context: this.o.context(),
-        }),
+      // Tarmoq bir lahza uzilsa — bir marta qayta uriniladi.
+      const r = await this.askToken().catch(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        return this.askToken();
       });
-      tok = await r.json().catch(() => ({}));
-      if (!r.ok || !tok.token) return this.fail(tok.message ?? "Jonli rejimga ulanib bo'lmadi.", tok.code === 'voice_limit' || tok.code === 'daily_limit' ? 'limit' : 'error');
+      const tok = (await r.json().catch(() => ({}))) as Token;
+      const limited = tok.code === 'voice_limit' || tok.code === 'daily_limit';
+      if (!askForAiConsent(tok.code) && r.status >= 500) { if (this.startedAt) this.drop(); else this.failConnect(); return null; }
+      if (!r.ok || !tok.token) { this.fail(tok.message ?? "Jonli rejimga ulanib bo'lmadi.", limited ? 'limit' : 'error'); return null; }
+      return tok;
     } catch {
-      return this.fail("Internetga ulanib bo'lmadi.");
+      this.fail("Internetga ulanib bo'lmadi.");
+      return null;
     }
+  }
+
+  async start() {
+    const tok = await this.token();
+    if (!tok || this.snap.phase === 'ended') return;
     this.set({ limitMs: (tok.minutes ?? 5) * 60_000 });
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     } catch {
       return this.fail('Mikrofonga ruxsat berilmadi.');
     }
+    if (this.over()) return this.stream.getTracks().forEach((t) => t.stop()); // ruxsat oynasi turganda ekran yopilgan
     // Qurilmaning o'z chastotasi (ba'zi telefonlar majburiy 24 kHz ni qo'llamaydi); bufer 24 kHz — brauzer o'zi o'giradi.
     this.ctxOut = new AudioContext();
     this.gain = this.ctxOut.createGain();
@@ -147,20 +214,150 @@ export class LiveSession {
 
     // Sahifa yopilsa ham suhbat to'g'ri tugaydi (va hisobot yuboriladi).
     window.addEventListener('pagehide', () => this.end('user'), { once: true });
-    const ws = new WebSocket(`${WS_URL}?access_token=${encodeURIComponent(tok.token)}`);
+    this.connect(tok);
+  }
+
+  private over = () => this.snap.phase === 'ended';
+
+  private connect(tok: Token) {
+    const epoch = ++this.epoch;
+    const mine = () => epoch === this.epoch && !this.over();
+    const base = tok.wsUrl?.startsWith('wss://generativelanguage.googleapis.com/') ? tok.wsUrl : WS_URL;
+    const ws = new WebSocket(`${base}?access_token=${encodeURIComponent(tok.token ?? '')}`);
     this.ws = ws;
+    let open = false;
     ws.onopen = () => ws.send(JSON.stringify({ setup: tok.setup }));
-    ws.onmessage = (ev) => void this.onMessage(ev);
-    ws.onerror = () => this.snap.phase !== 'ended' && this.fail("Jonli aloqa uzildi.");
+    ws.onmessage = (ev) => { open = true; if (mine()) void this.onMessage(ev, mine); };
+    // Google javob bermay qolsa, «Ulanmoqda…»da abadiy turib qolmaydi.
+    clearTimeout(this.connectTimer);
+    this.connectTimer = window.setTimeout(() => { if (mine()) this.lost(); }, CONNECT_TIMEOUT_MS);
+    ws.onerror = () => { if (mine() && !open) this.lost(); };
     ws.onclose = (e) => {
-      if (this.snap.phase === 'ended') return;
-      if (e.code === 1000) this.end('user');
-      else this.fail(this.snap.elapsedMs >= this.snap.limitMs - 5000 ? 'Suhbat vaqti tugadi.' : "Jonli aloqa uzildi — qayta urinib ko'ring.", this.snap.elapsedMs >= this.snap.limitMs - 5000 ? 'limit' : 'error');
+      if (!mine()) return;
+      if (e.code === 1000 && this.startedAt && open) this.end('user');
+      else this.lost(e.code, e.reason);
     };
   }
 
-  private async onMessage(ev: MessageEvent) {
+  /** Aloqa uzildi. Suhbat boshlanmagan bo'lsa — oddiy rejimga o'tiladi, boshlangan bo'lsa — to'xtagan joyidan o'zi davom etadi. */
+  private lost(code = 0, reason = '') {
+    if (this.over()) return;
+    if (code) this.stats.errors.push(`ws:${code}`);
+    if (!this.startedAt) return this.failConnect();
+    if (this.snap.elapsedMs >= this.snap.limitMs - 5000) return this.fail('Suhbat vaqti tugadi.', 'limit');
+    if (/quota|exhausted|billing/i.test(reason) || ++this.broken > MAX_BROKEN || this.resumes++ >= MAX_RESUMES) return this.drop();
+    void this.reopen('resume');
+  }
+
+  /** Jonli aloqa tiklanmadi: suhbat uzilmaydi — Talk uni shu joyidan oddiy rejimda davom ettiradi. */
+  private drop() {
+    this.set({ dropped: true });
+    this.fail("Jonli aloqa uzildi — qayta urinib ko'ring.");
+  }
+
+  /** Yangi token bilan qayta ulanadi: mikrofon, vaqt va suhbat matni joyida qoladi, ustoz oxirgi gaplarni biladi. */
+  private async reopen(how: 'resume' | 'switch') {
+    this.epoch++;
+    this.resumeAt = 0;
+    this.next = how;
+    clearTimeout(this.connectTimer);
+    const old = this.ws;
+    this.ws = null;
+    try {
+      old?.close(1000);
+    } catch {
+      /* allaqachon yopilgan */
+    }
+    // Gap o'rtasida yoki javobni kutayotganda uzilsa — hech narsa yo'qolmaydi (resend).
+    this.hold = how === 'resume' && (this.vad.on || this.snap.thinking) ? { talking: this.vad.on, ptt: this.vad.ptt } : null;
+    if (!this.hold) this.kept = [];
+    if (this.hold?.talking) this.set({ liveUser: '' });
+    this.vad.on = false;
+    this.vad.ptt = false;
+    this.vad.pre = [];
+    this.fluency.turn(false);
+    this.stopPlayback();
+    this.flush();
+    this.awaitReply(false);
+    clearTimeout(this.toolTimer);
+    this.pendingTools = [];
+    this.set({ phase: 'connecting', userTalking: false, thinking: false });
+    const at = this.epoch;
+    const tok = await this.token();
+    if (tok && at === this.epoch && !this.over()) this.connect(tok);
+  }
+
+  /** Uzilishda javobsiz qolgan gapni qayta yuboradi; o'quvchi hali gapirayotgan bo'lsa — o'sha gap davom etadi. */
+  private resend(): boolean {
+    const h = this.hold, last = this.snap.turns.at(-1), kept = this.kept;
+    this.hold = null;
+    if (!h) return false;
+    if (!h.talking && last?.role === 'user') this.say(last.text);
+    else if (kept.length) {
+      this.ws?.send(JSON.stringify({ realtimeInput: { activityStart: {} } }));
+      this.kept = [];
+      for (const c of kept) this.sendAudio(c);
+      if (h.talking) {
+        Object.assign(this.vad, { on: true, ptt: h.ptt, quiet: 0 });
+        this.fluency.turn(true);
+        this.set({ userTalking: true });
+        return true;
+      }
+      this.ws?.send(JSON.stringify({ realtimeInput: { activityEnd: {} } }));
+    } else return false;
+    this.set({ thinking: true });
+    this.awaitReply(true);
+    return true;
+  }
+
+  /** Aytilib bo'lgan, lekin hali yozilmagan gaplarni suhbat matniga qo'shadi. */
+  private flush() {
+    if (this.snap.liveUser.trim()) this.pushTurn('user', this.snap.liveUser.trim());
+    if (this.snap.liveTutor.trim()) this.pushTurn('tutor', this.snap.liveTutor.trim());
+    this.set({ liveUser: '', liveTutor: '' });
+  }
+
+  /** Xarakter, ovoz, mavzu yoki gapirish usulini suhbat ichida almashtiradi. */
+  tune(p: LiveTuning) {
+    const before = this.o;
+    this.o = { ...before, ...p };
+    if (p.inputMode && p.inputMode !== before.inputMode) {
+      if (this.vad.on) this.activity(false);
+      this.vad.ptt = false;
+      this.vad.pre = [];
+    }
+    const again = (['character', 'role', 'customRole', 'voiceId', 'lang'] as const).some((k) => (this.o[k] ?? '') !== (before[k] ?? ''));
+    if (again && this.startedAt && !this.over()) void this.reopen('switch');
+  }
+
+  get tuning(): LiveOptions {
+    return this.o;
+  }
+
+  /** Tayyor so'rov («Sekinroq ayting», «Misol keltiring») — gapirmasdan yuboriladi. */
+  sendText(text: string) {
+    const t = text.trim();
+    if (!t || !this.ready()) return;
+    if (this.vad.on) this.activity(false);
+    this.vad.ptt = false;
+    this.stopPlayback();
+    this.flush();
+    this.pushTurn('user', t);
+    this.kept = [];
+    this.set({ thinking: true });
+    this.say(t);
+    this.asked = 0;
+    this.awaitReply(true);
+  }
+
+  private ready = () => !!this.ws && this.ws.readyState === WebSocket.OPEN && this.snap.phase !== 'connecting' && !this.over();
+  private say(text: string) {
+    this.ws?.send(JSON.stringify({ realtimeInput: { text } }));
+  }
+
+  private async onMessage(ev: MessageEvent, mine: () => boolean) {
     const raw = typeof ev.data === 'string' ? ev.data : await (ev.data as Blob).text();
+    if (!mine()) return;
     let m: {
       setupComplete?: unknown;
       goAway?: unknown;
@@ -180,24 +377,37 @@ export class LiveSession {
     }
     this.stats.msgs++;
     if (m.setupComplete) {
-      this.startedAt = Date.now();
-      this.startMic();
-      this.timer = window.setInterval(() => this.tick(), 500);
-      this.loop();
+      clearTimeout(this.connectTimer);
+      const first = !this.startedAt;
+      if (first) {
+        this.startedAt = Date.now();
+        this.startMic();
+        this.timer = window.setInterval(() => this.tick(), 500);
+        this.loop();
+      }
+      this.heard = false;
       this.set({ phase: 'listening' });
-      // Ustoz o'zi salomlashadi (xotiradan eslab).
-      this.ws?.send(JSON.stringify({ realtimeInput: { text: '[SUHBAT BOSHLANDI]' } }));
-      // Qo'riqchi: 7 soniyada Ustoz ovozi kelmasa — salomlashishni qayta so'raymiz.
-      window.setTimeout(() => {
-        if (!this.heard && this.snap.phase !== 'ended') this.ws?.send(JSON.stringify({ realtimeInput: { text: '[SUHBAT BOSHLANDI] Salomlash.' } }));
-      }, 7000);
+      // Yangi suhbatda ustoz o'zi salomlashadi; almashtirilganda yangi xarakterida davom etadi; uzilishdan keyin jim kutadi.
+      if (this.resend()) return;
+      const how = this.next;
+      if (how === 'resume' && this.snap.turns.length) return;
+      const ask = how === 'switch' ? '[SOZLAMA ALMASHDI]' : '[SUHBAT BOSHLANDI]';
+      this.say(ask);
+      this.set({ thinking: true });
+      // Qo'riqchi: 7 soniyada ustoz ovozi kelmasa — qayta so'raymiz.
+      window.setTimeout(() => { if (mine() && !this.heard) this.say(ask); }, 7000);
       return;
     }
-    if (m.goAway) return this.end('limit');
+    // Google sessiyani yopmoqchi: gap tugashi bilan uzilmasdan qayta ulanamiz.
+    if (m.goAway) { this.resumeAt = Date.now() + RESUME_WAIT_MS; return; }
     if (m.toolCall?.functionCalls?.length) {
-      // Avval javob — Ustoz kutib qolmasin; effektlar keyin (xato bo'lsa ham suhbat davom etadi).
       this.stats.tools++;
-      this.ws?.send(JSON.stringify({ toolResponse: { functionResponses: m.toolCall.functionCalls.map((f) => ({ id: f.id, name: f.name, response: { ok: true }, scheduling: 'WHEN_IDLE' })) } }));
+      this.pendingTools.push(...m.toolCall.functionCalls.map((f) => ({ id: f.id, name: f.name })));
+      if (this.reply.audio) this.answerTools();
+      else {
+        clearTimeout(this.toolTimer);
+        this.toolTimer = window.setTimeout(() => { if (mine()) this.answerTools(); }, TOOL_WAIT_MS);
+      }
       for (const f of m.toolCall.functionCalls) {
         try {
           this.react(f.args ?? {});
@@ -218,6 +428,15 @@ export class LiveSession {
     for (const p of sc.modelTurn?.parts ?? [])
       if (p.inlineData?.data) {
         this.heard = true;
+        this.broken = 0;
+        this.asked = 0;
+        this.kept = [];
+        this.awaitReply(false);
+        if (!this.reply.audio) {
+          this.reply.audio = true;
+          this.answerTools();
+        }
+        if (this.snap.thinking) this.set({ thinking: false });
         this.stats.audio++;
         this.play(fromBase64(p.inlineData.data));
       }
@@ -233,12 +452,54 @@ export class LiveSession {
         this.set({ liveUser: '' });
       }
       this.set({ liveTutor: this.snap.liveTutor + sc.outputTranscription.text });
+      this.moodFromSpeech();
     }
     if (sc.turnComplete) {
-      if (this.snap.liveUser.trim()) this.pushTurn('user', this.snap.liveUser.trim());
-      if (this.snap.liveTutor.trim()) this.pushTurn('tutor', this.snap.liveTutor.trim());
-      this.set({ liveUser: '', liveTutor: '' });
+      // Faqat tuyg'u chaqirildi-yu, gap aytilmadi: «davom et» tasdig'i yuboriladi va ovoz kutiladi.
+      if (this.pendingTools.length && !this.reply.audio) return this.answerTools();
+      this.flush();
+      this.reply = { mood: false, audio: false };
+      if (this.snap.thinking) this.set({ thinking: false });
     }
+  }
+
+  /**
+   * Tuyg'u chaqiruvini tasdiqlaydi. Ovoz allaqachon ketayotgan bo'lsa — jim (SILENT), aks holda ustoz gapini ikkinchi marta aytardi;
+   * ovoz hali yo'q bo'lsa — WHEN_IDLE: model shu tasdiqdan keyin gapira boshlaydi.
+   */
+  private answerTools() {
+    clearTimeout(this.toolTimer);
+    const calls = this.pendingTools;
+    this.pendingTools = [];
+    if (!calls.length || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+    const scheduling = this.reply.audio ? 'SILENT' : 'WHEN_IDLE';
+    this.ws.send(JSON.stringify({ toolResponse: { functionResponses: calls.map((f) => ({ ...f, response: { ok: true }, scheduling })) } }));
+  }
+
+  /** Ustoz tuyg'u tanlamasdan gapirsa — tuyg'u aytayotgan gapining o'zidan olinadi. */
+  private moodFromSpeech() {
+    if (this.reply.mood || this.snap.liveTutor.length < 8) return;
+    const face = moodFromText(displayText(this.snap.liveTutor));
+    if (face === 'neutral') return;
+    this.reply.mood = true;
+    this.set({ cue: Object.freeze({ state: 'speaking', face }) });
+  }
+
+  /** Qo'riqchi: savolga ovoz kelmasa — avval savol matn bilan qayta beriladi, bu ham yordam bermasa aloqa yangilanadi. */
+  private awaitReply(on: boolean) {
+    clearTimeout(this.replyTimer);
+    if (!on) return;
+    const at = this.epoch;
+    this.replyTimer = window.setTimeout(() => {
+      if (at !== this.epoch || this.over() || this.vad.on || this.sources.size) return;
+      const said = this.snap.liveUser.trim() || (this.snap.turns[this.snap.turns.length - 1]?.role === 'user' ? this.snap.turns[this.snap.turns.length - 1]!.text : '');
+      // Hech qanday so'z eshitilmagan — shovqin bo'lgan: tinglashda davom etamiz.
+      if (!said) return this.set({ thinking: false });
+      this.stats.errors.push('no_reply');
+      if (this.asked++) return this.lost();
+      this.say(said);
+      this.awaitReply(true);
+    }, LIVE_REPLY_MS);
   }
 
   // ---------- Gapni aniqlash (ilova tomonida) ----------
@@ -246,7 +507,13 @@ export class LiveSession {
   // ilovaning o'zi aniqlaydi va activityStart/activityEnd yuboradi. «Bosib gapirish» tugmasi ham shu orqali ishlaydi.
   private vad = { on: false, ptt: false, floor: 0.01, loud: 0, quiet: 0, len: 0, pre: [] as Uint8Array[] };
 
+  private keep(pcm: Uint8Array) {
+    this.kept.push(pcm);
+    if (this.kept.length > KEPT_CHUNKS) this.kept.shift();
+  }
+
   private sendAudio(pcm: Uint8Array) {
+    this.keep(pcm);
     this.ws?.send(JSON.stringify({ realtimeInput: { audio: { data: toBase64(pcm), mimeType: 'audio/pcm;rate=16000' } } }));
   }
 
@@ -257,7 +524,11 @@ export class LiveSession {
     this.vad.on = start;
     this.vad.len = 0;
     this.vad.quiet = 0;
+    this.asked = 0;
+    this.awaitReply(!start);
+    this.reply = { mood: false, audio: false };
     if (start) {
+      this.kept = [];
       // Ustoz gapirayotgan bo'lsa — darhol jim bo'ladi (gapni bo'lish).
       if (this.sources.size) {
         this.stopPlayback();
@@ -271,14 +542,18 @@ export class LiveSession {
     } else {
       this.ws.send(JSON.stringify({ realtimeInput: { activityEnd: {} } }));
     }
-    this.set({ userTalking: start });
+    this.fluency.turn(start);
+    this.set({ userTalking: start, thinking: !start });
   }
 
   private vadStep(rms: number, chunkMs: number, pcm: Uint8Array) {
     const v = this.vad;
+    this.fluency.step(rms > Math.max(0.012, v.floor * 2.6), chunkMs);
     // PTT must never be activated by microphone level (including speaker echo).
     // Audio is sent only after the user explicitly toggles PTT on.
     if (this.o.inputMode === 'ptt') {
+      // Shovqin darajasi bu rejimda ham o'lchanadi: pauzalar shundan ajratiladi.
+      v.floor = rms < v.floor ? v.floor * 0.7 + rms * 0.3 : v.floor + (rms - v.floor) * 0.003;
       if (!v.on) return;
       this.sendAudio(pcm);
       v.len += chunkMs;
@@ -294,7 +569,7 @@ export class LiveSession {
       v.len += chunkMs;
       if (v.ptt) return;
       v.quiet = rms < thr * 0.75 ? v.quiet + chunkMs : 0;
-      if (v.quiet > 850 || v.len > 25_000) this.activity(false);
+      if (v.quiet > quietMs(v.len - v.quiet) || v.len > 45_000) this.activity(false);
       return;
     }
     v.pre.push(pcm);
@@ -333,26 +608,15 @@ export class LiveSession {
       const face = descriptors.face?.value;
       const gesture = descriptors.gesture?.value;
       if (typeof face !== 'string') return neutralize();
-      this.set({
-        cue: validateViviCue({
-          state,
-          face,
-          ...(gesture !== undefined && gesture !== 'none' ? { action: gesture } : {}),
-        }),
-      });
+      const cue = validateViviCue({ state, face, ...(gesture !== undefined && gesture !== 'none' ? { action: gesture } : {}) });
+      this.reply.mood = cue.face !== 'neutral';
+      this.set({ cue });
     } catch {
       this.set({ cue: { ...NEUTRAL_VIVI_CUE } });
     }
   }
 
-  /** Funksiya chaqirilmasa ham: matndan oddiy his-tuyg'ularni taxmin qilamiz. */
-  private guessCue(text: string) {
-    const t = text.toLowerCase();
-    if (/(chatgpt|chat gpt|duolingo|gemini|boshqa ustoz)/.test(t)) this.react({ face: 'angry' });
-  }
-
   private guessed = '';
-  private lastEmit = 0;
   private heard = false;
   /** Texnik hisobot (shaxsiy ma'lumotsiz) — telefonlarda nosozlikni topish uchun. */
   private stats = { msgs: 0, audio: 0, tools: 0, micChunks: 0, micPeak: 0, heardUser: false, errors: [] as string[], rateIn: 0, rateOut: 0, outState: '' };
@@ -362,7 +626,7 @@ export class LiveSession {
     if (this.guessed && u.startsWith(this.guessed)) return;
     if (/(chatgpt|chat gpt|duolingo)/i.test(u)) {
       this.guessed = u;
-      this.guessCue(u);
+      this.react({ face: 'surprised', gesture: 'head_tilt' });
     }
   }
 
@@ -382,8 +646,9 @@ export class LiveSession {
     const rate = this.ctxIn.sampleRate;
     const chunkMs = (2048 / rate) * 1000;
     proc.onaudioprocess = (e) => {
-      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
       const ch = e.inputBuffer.getChannelData(0);
+      // Qayta ulanayotganda ham o'quvchining gapi yozib boriladi; ulanish tayyor bo'lmaguncha hech narsa yuborilmaydi.
+      if (!this.ready()) { if (this.hold?.talking && !this.snap.muted) this.keep(toPcm16(ch, rate)); return; }
       let peak = 0;
       let sq = 0;
       for (let i = 0; i < ch.length; i += 4) {
@@ -392,14 +657,14 @@ export class LiveSession {
         sq += ch[i] * ch[i];
       }
       const rms = Math.sqrt(sq / (ch.length / 4));
-      this.snap.micLevel = this.snap.muted ? 0 : Math.min(1, peak * 2.5);
+      voiceLevel.setMic(this.snap.muted || (this.o.inputMode === 'ptt' && !this.vad.on) ? 0 : Math.min(1, peak * 2.5));
       this.stats.micPeak = Math.max(this.stats.micPeak, peak);
       this.stats.micChunks++;
       if (this.snap.muted) {
         if (this.vad.on && !this.vad.ptt) this.activity(false);
         return;
       }
-      if (peak > 0.04) this.speakingMs += chunkMs;
+      if (peak > 0.04 && this.vad.on) this.speakingMs += chunkMs;
       const pcm = toPcm16(ch, rate);
       this.vadStep(rms, chunkMs, pcm);
     };
@@ -439,24 +704,15 @@ export class LiveSession {
   }
 
   private loop() {
-    const data = new Uint8Array(256);
+    this.meter = this.analyser && this.ctxOut ? new VoiceMeter(this.analyser, this.ctxOut.sampleRate) : null;
     const step = () => {
-      if (this.snap.phase === 'ended') return;
-      let level = 0;
-      if (this.analyser) {
-        this.analyser.getByteTimeDomainData(data);
-        let peak = 0;
-        for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
-        level = Math.min(1, peak / 64);
-      }
+      if (this.over()) return;
       const playing = this.ctxOut ? this.nextTime > this.ctxOut.currentTime : false;
+      const v = playing ? this.meter?.read(performance.now()) : undefined;
+      voiceLevel.setOut(v?.level ?? 0, v?.shape);
       const phase: LivePhase = playing ? 'speaking' : 'listening';
-      // Telefonda qotmasligi uchun: ekran ~15 marta/soniya yangilanadi, holat o'zgarsa — darhol.
-      const now = performance.now();
-      if (phase !== this.snap.phase || (now - this.lastEmit > 66 && Math.abs(level - this.snap.level) > 0.06)) {
-        this.lastEmit = now;
-        this.set({ phase, level });
-      }
+      if (this.snap.phase !== 'connecting' && phase !== this.snap.phase) this.set({ phase });
+      if (this.resumeAt && this.snap.phase !== 'connecting' && ((!playing && !this.vad.on && !this.snap.thinking) || Date.now() > this.resumeAt)) void this.reopen('resume');
       this.raf = requestAnimationFrame(step);
     };
     this.raf = requestAnimationFrame(step);
@@ -475,7 +731,15 @@ export class LiveSession {
       this.vad.ptt = false;
       if (this.vad.on) this.activity(false);
     }
-    this.set({ muted, micLevel: 0 });
+    voiceLevel.setMic(0);
+    this.set({ muted });
+  }
+
+  /** Jonli rejim ochilmadi: xabar beramiz, VoiceHub oddiy ovozli suhbatni boshlaydi. */
+  private failConnect() {
+    if (this.snap.phase === 'ended') return;
+    this.set({ neverConnected: true });
+    this.fail('Jonli rejim ulanmadi — oddiy ovozli suhbatga o‘tamiz.');
   }
 
   private fail(message: string, reason: 'error' | 'limit' = 'error') {
@@ -495,9 +759,12 @@ export class LiveSession {
       /* hisobot yetmasa ham bo'ladi */
     }
     clearInterval(this.timer);
+    clearTimeout(this.connectTimer);
+    clearTimeout(this.replyTimer);
+    clearTimeout(this.toolTimer);
     cancelAnimationFrame(this.raf);
-    if (this.snap.liveUser.trim()) this.pushTurn('user', this.snap.liveUser.trim());
-    if (this.snap.liveTutor.trim()) this.pushTurn('tutor', this.snap.liveTutor.trim());
+    this.flush();
+    this.epoch++;
     try {
       this.ws?.close(1000);
     } catch {
@@ -509,7 +776,8 @@ export class LiveSession {
     this.stopPlayback();
     void this.ctxIn?.close().catch(() => undefined);
     void this.ctxOut?.close().catch(() => undefined);
-    this.set({ phase: 'ended', endReason: reason, level: 0, micLevel: 0, liveUser: '', liveTutor: '' });
+    voiceLevel.reset();
+    this.set({ phase: 'ended', endReason: reason, thinking: false, userTalking: false });
   }
 
   record(): SessionRecord {
@@ -522,6 +790,7 @@ export class LiveSession {
       durationMs: this.snap.elapsedMs,
       speakingMs: this.speakingMs,
       stats: talkStats(userTurns),
+      numbers: this.fluency.read(),
       turns: this.snap.turns,
       feedback: undefined,
     };
