@@ -5,6 +5,6 @@ window.VOILA_SITE = {
   telegramChat: "",    // masalan "https://t.me/safar_chat" (guruh / qo'llab-quvvatlash)
   instagram: "https://www.instagram.com/safar_ai.uz/",
   youtube: "",
-  email: "support@salut.uz",
+  email: "",
   shareUrl: "https://safar-ai-production-e24b5fdc.up.railway.app/", // ulashiladigan manzil
 };
