@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Safar AI — Lift va qavat</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/bright-step.mp3","name":"bright-step","start":9.36,"bpm":118,"confidence":0.739,"usable":true,"looped":false,"duration":37.118,"beats":[0.004,0.513,1.021,1.53,2.038,2.547,3.055,3.564,4.072,4.581,5.089,5.598,6.106,6.615,7.123,7.631,8.14,8.648,9.157,9.665,10.174,10.682,11.191,11.699,12.208,12.716,13.225,13.733,14.242,14.75,15.259,15.767,16.276,16.784,17.292,17.801,18.309,18.818,19.326,19.835,20.343,20.852,21.36,21.869,22.377,22.886,23.394,23.903,24.411,24.92,25.428,25.936,26.445,26.953,27.462,27.97,28.479,28.987,29.496,30.004,30.513,31.021,31.53,32.038,32.547,33.055,33.564,34.072,34.581,35.089,35.597,36.106,36.614,37.123,37.631,38.14,38.648,39.157,39.665,40.174,40.682,41.191,41.699,42.208,42.716,43.225,43.733,44.241,44.75,45.258,45.767,46.275,46.784],"downbeats":[0.004,2.038,4.072,6.106,8.14,10.174,12.208,14.242,16.276,18.309,20.343,22.377,24.411,26.445,28.479,30.513,32.547,34.581,36.614,38.648,40.682,42.716,44.75,46.784],"sections":[{"start":0,"end":81.36,"energy":1}],"drops":[]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/om.js"></script>
+<link rel="stylesheet" href="assets/kit.css">
+</head>
+<body>
+<div id="film" data-om-signature="off" data-composition-id="film" data-width="1080" data-height="1920">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="37.118" data-track-index="8" data-volume="1"></audio>
+<div id="bg"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+<style>
+.lf { position:absolute; left:270px; width:540px; border-radius:44px; background:#0B1238; border:4px solid rgba(143,182,255,.5); box-shadow:0 50px 100px rgba(7,11,36,.55); overflow:hidden; }
+.lf .dsp { position:absolute; left:0; right:0; top:0; height:120px; display:flex; align-items:center; justify-content:center; gap:22px; color:#8AB0FF; font-size:84px; font-weight:800; z-index:3; background:#070B24; } .lf .dsp svg { width:46px; height:46px; }
+.lf .vw { position:absolute; left:0; right:0; top:120px; bottom:0; overflow:hidden; } .lf .vw > svg { position:absolute; inset:0; width:100%; height:100%; }
+.lf .dr { position:absolute; top:0; bottom:0; width:50%; background:linear-gradient(100deg,#CFDCFF,#8FB6FF 55%,#6D8FE8); z-index:2; } .lf .dl { left:0; border-right:5px solid #22306A; } .lf .d2 { right:0; border-left:5px solid #22306A; }
+.eq { position:absolute; top:560px; width:340px; text-align:center; font-size:460px; font-weight:800; line-height:1; letter-spacing:-.05em; }
+.cx { position:absolute; top:760px; width:380px; height:380px; border-radius:50%; background:rgba(255,255,255,.1); border:3px solid rgba(207,220,255,.35); text-align:center; font-size:250px; line-height:365px; font-weight:800; } .rg { position:absolute; left:120px; top:740px; width:420px; height:420px; border-radius:50%; border:16px solid #8AB0FF; }
+.fl { position:absolute; width:440px; height:236px; border-radius:36px; background:rgba(7,11,36,.34); border:3px solid rgba(207,220,255,.4); padding:40px 0 0 40px; font-weight:800; font-size:74px; line-height:1; color:#fff; } .fl small { display:block; font-size:42px; font-weight:700; color:#CFDCFF; margin-top:20px; } .fl i { position:absolute; right:34px; bottom:0; width:84px; height:140px; border-radius:16px 16px 0 0; background:#8FB6FF; } .fl u { position:absolute; inset:-3px; border-radius:36px; background:#fff; } .fl span { position:relative; z-index:1; }
+.gd { position:absolute; left:40px; right:40px; top:1246px; height:10px; border-radius:5px; background:#CFDCFF; }
+.ct { position:absolute; top:1284px; width:440px; text-align:center; font-size:64px; font-weight:800; }
+.bt { position:absolute; left:70px; right:70px; height:264px; border-radius:56px; background:#fff; box-shadow:0 26px 60px rgba(24,48,140,.18); font-weight:800; } .bt i { position:absolute; left:42px; top:37px; width:190px; height:190px; border-radius:50%; font-style:normal; background:#0B1238; color:#fff; display:flex; align-items:center; justify-content:center; font-size:80px; letter-spacing:-.03em; } .bt i u { position:absolute; inset:-12px; border-radius:50%; border:12px solid #2650F0; } .bt b { position:absolute; left:280px; top:62px; font-size:78px; line-height:1; letter-spacing:-.03em; color:#2650F0; white-space:nowrap; } .bt span { position:absolute; left:280px; top:162px; font-size:46px; color:#4D5780; }
+.sh { position:absolute; left:400px; top:450px; width:280px; height:930px; border-radius:44px; background:rgba(7,11,36,.6); border:3px solid rgba(143,182,255,.45); } .car { position:absolute; left:18px; right:18px; bottom:18px; height:276px; border-radius:30px; background:linear-gradient(160deg,#2650F0,#7440F0); text-align:center; font-size:200px; line-height:270px; font-weight:800; color:#fff; }
+.lb { position:absolute; width:330px; text-align:center; font-weight:800; font-size:88px; line-height:1; letter-spacing:-.03em; } .lb small { display:block; font-size:42px; font-weight:700; letter-spacing:0; color:#CFDCFF; margin-top:18px; }
+</style>
+<section id="s1" class="sc purple"><div class="ab h" style="top:215px;font-size:146px">Liftda «1» ni<br>bosdingiz</div><div class="lf" style="top:580px;height:690px"><div class="dsp"><svg viewBox="0 0 24 24"><path d="M12 3l9 15H3z" fill="#8AB0FF"/></svg><span>1</span></div><div class="vw"><svg viewBox="0 0 540 570" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#8FB6FF"/><stop offset=".6" stop-color="#CFDCFF"/><stop offset="1" stop-color="#ECDCFF"/></linearGradient></defs><path fill="url(#sk)" d="M0 0h540v570H0z"/><g fill="#fff"><ellipse cx="150" cy="130" rx="90" ry="28"/><ellipse cx="205" cy="108" rx="62" ry="34"/><ellipse cx="410" cy="210" rx="80" ry="24"/></g><path fill="#2650F0" d="M0 430l95-95 95 95v140H0z"/><path fill="#7440F0" d="M165 470l110-110 110 110v100H165z"/><path fill="#22306A" d="M350 420l100-100 110 110v140H350z"/><g fill="#CFDCFF"><path d="M70 460h50v50H70zM250 490h50v50h-50zM430 450h50v50h-50z"/></g></svg><i class="dr dl"></i><i class="dr d2"></i></div></div><div class="ab h an" style="top:1320px;font-size:160px">Ko'cha yo'q</div></section>
+<section id="s2" class="sc light"><div class="ab h t1" style="top:350px;font-size:100px">Ularning 1-qavati</div><div class="eq a" style="left:60px;color:#2650F0">1</div><div class="eq b" style="left:370px;font-size:300px;top:640px">=</div><div class="eq c" style="left:655px;color:#7440F0">2</div><div class="ab h t2" style="top:1130px;font-size:100px">bizning 2-qavat</div></section>
+<section id="s3" class="sc dark"><div class="ab h" style="top:370px;font-size:116px">Sanoq qayerdan<br><span class="ag">boshlanadi?</span></div><div class="cx c0" style="left:140px">0</div><div class="cx c1" style="left:560px">1</div><i class="rg"></i></section>
+<section id="m1" class="sc purple"><div class="num">1/3 · inglizcha</div><div class="ttl h">First floor qayerda?</div>
+<div class="fl a3" style="left:70px;top:480px"><span>second<small>3-qavat</small></span></div><div class="fl a2" style="left:70px;top:734px"><u></u><span>first<small>2-qavat</small></span></div><div class="fl a1" style="left:70px;top:988px"><span>ground<small>1-qavat</small></span><i></i></div>
+<div class="fl b3" style="left:570px;top:480px"><span>third<small>3-qavat</small></span></div><div class="fl b2" style="left:570px;top:734px"><span>second<small>2-qavat</small></span></div><div class="fl b1" style="left:570px;top:988px"><u></u><span>first<small>1-qavat</small></span><i></i></div>
+<i class="gd"></i><div class="ct" style="left:70px">Britaniya</div><div class="ct" style="left:570px">AQSh</div></section>
+<section id="q1" class="sc light"></section>
+<section id="m2" class="sc light"><div class="num">2/3 · nemischa, fransuzcha, polyakcha</div><div class="ttl h">Ko'cha <span class="ag">tugmasi</span></div><div class="bt r1" style="top:440px"><i><u></u>EG</i><b>Erdgeschoss</b><span>DE · «ertgeshos»</span></div><div class="bt r2" style="top:736px"><i style="font-size:66px"><u></u>RDC</i><b style="font-size:70px;top:66px">rez-de-chaussée</b><span>FR · «re-de-shose»</span></div><div class="bt r3" style="top:1032px"><i><u></u>0</i><b>parter</b><span>PL · «parter»</span></div><div class="ab h all" style="top:1370px;font-size:96px">bizda bu <span class="ag">1-qavat</span></div></section>
+<section id="q2" class="sc purple"></section>
+<section id="m3" class="sc dark"><div class="num">3/3 · ruscha va yaponcha</div><div class="ttl h">Bizdagidek <span class="ag">birdan</span></div><div class="sh"><div class="car">1</div></div>
+<div class="lb l1" style="left:50px;top:1160px">1 этаж<small>«perviy etaj»</small></div><div class="lb l2" style="left:50px;top:850px">2 этаж<small>«ftaroy etaj»</small></div><div class="lb l3" style="left:50px;top:540px">3 этаж<small>«tretiy etaj»</small></div>
+<div class="lb k1" style="left:700px;top:1160px">1階<small>«ikkay»</small></div><div class="lb k2" style="left:700px;top:850px">2階<small>«nikay»</small></div><div class="lb k3" style="left:700px;top:540px">3階<small>«sangay»</small></div></section>
+<section id="map" class="sc dark"></section>
+<section id="cta" class="sc dark"></section>
+</div>
+<script src="assets/kit.js"></script>
+<script src="assets/film.js"></script>
+</body>
+</html>
