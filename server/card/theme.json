@@ -1,0 +1,79 @@
+{
+ "lang": "*",
+ "name": "Safar AI",
+ "icon": "icon.png",
+ "word": "CardD",
+ "line": "CardC",
+ "looks": [
+  {
+   "bg": "#070B24",
+   "glow": [
+    "#2650F0",
+    "#7440F0"
+   ],
+   "ink": "#F3F4FF",
+   "soft": "rgba(238,240,255,0.76)",
+   "hot": "#8AB0FF",
+   "panel": "rgba(255,255,255,0.09)",
+   "edge": "rgba(255,255,255,0.17)",
+   "ghost": "rgba(238,240,255,0.07)"
+  },
+  {
+   "bg": "#EEF2FF",
+   "glow": [
+    "#B9CBFF",
+    "#D9CBFF"
+   ],
+   "ink": "#0B1238",
+   "soft": "#4D5780",
+   "hot": "#2650F0",
+   "panel": "#FFFFFF",
+   "edge": "rgba(26,22,64,0.08)",
+   "ghost": "rgba(38,80,240,0.11)"
+  },
+  {
+   "bg": "#2650F0",
+   "grad": [
+    "#2650F0",
+    "#7440F0"
+   ],
+   "glow": [
+    "#4C74FF",
+    "#9A6BFF"
+   ],
+   "ink": "#FFFFFF",
+   "soft": "rgba(255,255,255,0.88)",
+   "hot": "#D6E2FF",
+   "panel": "rgba(7,11,36,0.3)",
+   "edge": "rgba(255,255,255,0.22)",
+   "ghost": "rgba(255,255,255,0.13)"
+  }
+ ],
+ "fonts": {
+  "CardB": [
+   "PlusJakartaSans",
+   500,
+   "L"
+  ],
+  "CardC": [
+   "PlusJakartaSans",
+   700,
+   "L"
+  ],
+  "CardD": [
+   "PlusJakartaSans",
+   800,
+   "L"
+  ],
+  "CardR": [
+   "Onest",
+   800,
+   "LC"
+  ],
+  "CardJ": [
+   "NotoSansJP",
+   800,
+   "UL"
+  ]
+ }
+}

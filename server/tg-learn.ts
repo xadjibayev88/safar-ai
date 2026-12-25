@@ -3,6 +3,7 @@
 import { db } from './db.ts';
 import { JOB_FIELDS } from '../src/data/jobs-vocab.ts';
 import { TARGETS, TARGET_ORDER, type TargetLang } from '../src/langs/index.ts';
+import type { DayCard } from './wordcard.ts';
 
 export interface Word { lang: TargetLang; t: string; r?: string; uz: string; field: string }
 
@@ -49,6 +50,13 @@ export function dayWordText(lang: TargetLang, day?: string): string {
     '',
     `<i>Soha: ${esc(w.field)}. Bugun shu so'zni 3 marta ishlating — esda qoladi.</i>`,
   ].join('\n');
+}
+
+/** Kun so'zining rasm-kartasi (wordcard.ts): rang va joylashuv har kuni almashadi. */
+export function dayCard(lang: TargetLang, day = tashkent().day): DayCard {
+  const w = dayWord(lang, day);
+  const font = lang === 'ja' ? 'CardJ' : lang === 'ru' ? 'CardR' : undefined;
+  return { key: `${lang}:${day}`, n: Math.floor(Date.parse(day) / 86_400_000) + TARGET_ORDER.indexOf(lang), word: { w: w.t, r: w.r, m: w.uz, tag: `Soha: ${w.field}`, font } };
 }
 
 export interface Quiz { question: string; options: string[]; correct: number; explanation: string; word: Word }

@@ -1,9 +1,11 @@
 import { Item3D } from '../components/Item3D';
 import { ALL_LESSONS } from '../data/course';
-import { targetMeta } from '../langs';
+import { targetLang, targetMeta } from '../langs';
 import { Ic } from '../components/Icons';
 import { Romaji } from '../components/Romaji';
 import { wordRecall } from '../engine/game';
+import { dueToday } from '../engine/memory';
+import { MemoryPlan } from '../components/MemoryPlan';
 import { speak, ttsSupported } from '../engine/audio';
 import { useStore } from '../state/store';
 import { Mascot } from '../components/Mascot';
@@ -45,7 +47,9 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
     .sort((a, b) => a.r - b.r);
   const disabled = learned.length === 0;
   const avg = rows.length ? rows.reduce((a, x) => a + x.r, 0) / rows.length : 0;
-  const weak = rows.filter((x) => x.r < 0.35).length;
+  const weak = rows.filter((x) => x.r < 0.7).length;
+  const stats = rows.map(({ w }) => state.words[w.fr]);
+  const due = stats.some((x) => dueToday(x, now));
 
   // O'chirilgan so'z «Qaytarish» uchun asl joyi bilan eslab qolinadi (Inline Undo).
   type Custom = (typeof state.customWords)[number];
@@ -85,6 +89,16 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
         </span>
         <span aria-hidden="true">›</span>
       </a>
+      {targetLang() === 'ja' && (
+        <a className="ph-entry" href="#/write">
+          <span className="ph-entry-ic hw-entry" lang="ja" aria-hidden="true">あ</span>
+          <span>
+            <b>Qo'lda yozish</b>
+            <small>Hiragana, katakana va so'zlarni chiziq tartibi bilan yozing</small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </a>
+      )}
       <a className="ph-entry" href="#/help">
         <span className="ph-entry-ic" aria-hidden="true"><Item3D name="compass" size={48} /></span>
         <span>
@@ -129,13 +143,14 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
           </span>
           <div className="pr-hero-text">
             <small>So'zlar kuchi</small>
-            <b>{avg >= 0.7 ? 'Zo\'r holat!' : avg >= 0.4 ? 'Takrorlash vaqti' : 'So\'zlar unutilyapti'}</b>
+            <b>{!due ? 'Zo\'r holat!' : avg >= 0.6 ? 'Takrorlash vaqti' : 'So\'zlar unutilyapti'}</b>
             <div className="pr-chips">
               <span><Ic name="book" size={15} /> {`${rows.length} ta so'z`}</span>
               <span className={weak ? 'warn' : ''}><Ic name="warning" size={15} /> {`${weak} ta zaif`}</span>
               <span className={mistakes ? 'bad' : ''}><Ic name="target" size={15} /> {`${mistakes} ta xato`}</span>
             </div>
           </div>
+          <MemoryPlan stats={stats} now={now} />
         </section>
       )}
       <button type="button" className="pr-main" disabled={disabled} onClick={() => onStart({ kind: 'practice', mode: 'smart' })}>

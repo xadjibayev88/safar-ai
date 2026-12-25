@@ -9,13 +9,14 @@ import { decideReview } from './social.ts';
 import { collectStats, dashOf, dayOf, fetchPeerStats, saveDash, statsText } from './stats.ts';
 import { confirmTgLogin, tgLoginStatus } from './tglogin.ts';
 import { getUser, upsertSocialUser } from './accounts.ts';
-import { dayWordText, dueReminders, flagOf, isLang, langKb, learner, makeQuiz, markBlocked, markReminded, nameOf, score, searchWords, setDaily, setLang, tashkent } from './tg-learn.ts';
+import { dayCard, dayWordText, dueReminders, flagOf, isLang, langKb, learner, makeQuiz, markBlocked, markReminded, nameOf, score, searchWords, setDaily, setLang, tashkent } from './tg-learn.ts';
 import { cardBrand, groupCardNumber } from '../src/shared/card.ts';
 import { broadcastOpen, broadcastTargets, hikeBroadcasts, leftText, markBroadcast, markBroadcastBlocked } from './hike.ts';
 import { cleanCode } from './friends.ts';
 import { dueFriendHelp, markTold, reachable, saverFor } from './retention.ts';
 import { callText } from './saver.ts';
 import { PLANS, hikeAt, hikeActive, activePlan, toUsd, usdRate, createCardOrder, createOrder, decideOrder, oldPriceUzs, onGrant, plansPayload, priceUzs, providers, visiblePlans, type PlanId } from './billing.ts';
+import { sendCard } from './wordcard.ts';
 
 type Tg = (method: string, body: Record<string, unknown>) => Promise<any>;
 type From = { id: number; first_name?: string; last_name?: string; username?: string };
@@ -316,7 +317,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     const me = learner(chat);
 
     if (text === '/quiz' || text === MENU.quiz) return sendQuiz(chat, me.lang);
-    if (text === '/word' || text === MENU.word) return send(chat, dayWordText(me.lang), { reply_markup: wordKb() });
+    if (text === '/word' || text === MENU.word) return sendCard(tg, chat, dayCard(me.lang), dayWordText(me.lang), wordKb());
     if (text === '/lang' || text === MENU.lang) return send(chat, `🌐 Qaysi tilni o'rganyapsiz? Hozir: ${flagOf(me.lang)} <b>${nameOf(me.lang)}</b>`, { reply_markup: langKb(me.lang) });
     if (text === '/daily') {
       setDaily(chat, !me.daily);
@@ -408,7 +409,7 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
     const ack = (text = '', alert = false) => tg('answerCallbackQuery', { callback_query_id: q.id, text, show_alert: alert }).catch(() => {});
 
     if (data === 'quiz') return ack(), sendQuiz(chat, learner(chat).lang);
-    if (data === 'word') return ack(), send(chat, dayWordText(learner(chat).lang), { reply_markup: wordKb() });
+    if (data === 'word') { const l = learner(chat).lang; return ack(), sendCard(tg, chat, dayCard(l), dayWordText(l), wordKb()); }
     if (data.startsWith('lang:')) {
       const l = data.slice(5);
       if (!isLang(l)) return ack();
@@ -701,7 +702,7 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
       for (const t of dueReminders(slot, day)) {
         markReminded(t.chat, slot, day);
         try {
-          if (slot === 'am') await tg('sendMessage', { chat_id: t.chat, text: dayWordText(t.lang), parse_mode: 'HTML', reply_markup: wordKb() });
+          if (slot === 'am') await sendCard(tg, t.chat, dayCard(t.lang, day), dayWordText(t.lang, day), wordKb());
           else {
             // Seriyasi tirik va bugun dars qilmagan bo'lsa — viktorina o'rniga seriya eslatmasi (kechqurun bitta xabar).
             const saver = saverFor(t.chat);
