@@ -44,6 +44,8 @@ html:is(.weak, [data-motion='reduce']) .ic3.live > i { animation: none; }
 .ui-tab small { white-space: nowrap; font: 600 11px/1.2 var(--font); }
 .ui-tab.on { color: #fff; }
 .ui-tab-ico { display: grid; place-items: center; height: 26px; }
+/* «Gaplashish» kabi uzun yozuv dumaloq chetga sig'masdi: burchak biroz kichikroq */
+@media (max-width: 420px) { .ui-dock-pill > i { margin: 0 1px; border-radius: 21px; } .ui-tab small { font-size: 10.5px; letter-spacing: -.01em; white-space: nowrap; } }
 @media (max-width: 380px) { .ui-dock-pill > i { margin: 0; border-radius: 24px; } .ui-tab small { font-size: 10.5px; } }
 /* Menyu ostidan kontent ko'rinib qolmaydi: sahifa rangi pastga qarab quyuqlashadi */
 .ui-dock-fade { position: fixed; z-index: 33; left: 0; right: 0; bottom: 0; height: calc(var(--dock-all) + 20px); pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg) 58%); }

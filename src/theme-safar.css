@@ -839,7 +839,7 @@ html[data-theme='dark'] .sf-hero { background: var(--surface, #1A2027); }
   background: var(--c-main); overflow: hidden; position: relative;
 }
 .dict-entry b { display: block; font-size: 19px; }
-.dict-entry small { display: block; opacity: .85; font-size: 13px; line-height: 1.35; }
+.dict-entry small { display: block; font-size: 13px; line-height: 1.35; }
 .dict-entry > span:last-child { font-size: 26px; opacity: .8; }
 .dict-entry-cards { position: relative; width: 58px; height: 64px; perspective: 400px; }
 .dict-entry-cards i {
@@ -1348,3 +1348,6 @@ html body *:not(#_z), html body *:not(#_z)::before, html body *:not(#_z)::after 
 /* Ziyo yordamchi tugmasi pastki o'ngda turadi — «joriy darsga tushish» tugmasi uning ustiga ko'tariladi (2026-12-17). */
 html .lmap-down { bottom: calc(168px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { html .lmap-down { bottom: 100px; } }
+
+/* Tungi rejim: tanlangan «Ovozli / Matn» yozuvi aniq o'qilsin */
+html[data-theme='dark'] .tutor-wrap .tutor-mode-toggle.tutor-mode-toggle button.on { color: #C9DAFF; }

@@ -7,6 +7,7 @@ import { Intro } from './components/Intro';
 import { WelcomeBack } from './components/WelcomeBack';
 import { LangMenu } from './components/LangMenu';
 import { telegramBack } from './engine/telegram';
+import { whenCalm } from './engine/calm';
 import { closeTopSheet, onSheetChange, sheetOpen } from './engine/sheetExit';
 import { openAtTop } from './engine/scrollTop';
 import { PaneGuard } from './components/Empty';
@@ -68,8 +69,8 @@ const Leagues = lazy(loaders.Leagues);
 const Wardrobe = lazy(() => import('./screens/Wardrobe').then((m) => ({ default: m.Wardrobe })));
 const SearchSheet = lazy(() => import('./components/SearchSheet'));
 if (typeof window !== 'undefined') {
-  const idle = (window as Window & { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
-  idle(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
+  // Birinchi ekran, shrift va rasmlar navbatini egallamasin: qolgan sahifalar kodi keyin yuklanadi.
+  whenCalm(() => Object.values(loaders).forEach((l) => void l().catch(() => undefined)));
 }
 
 /** Ekran kengligi sharti (o'ng/chap panellar faqat kompyuterda chiziladi). */
