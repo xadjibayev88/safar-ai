@@ -11,7 +11,7 @@ import { Ic, type IconName } from './Icons';
 import type { SessionConfig } from '../screens/Session';
 
 const ICON: Record<Hit['kind'], IconName> = { lesson: 'book', word: 'letters', page: 'compass' };
-const PAGE_ICON: Record<string, IconName> = { tutor: 'chat', practice: 'brain', dict: 'letters', leagues: 'trophy', shop: 'crown', profile: 'user', wardrobe: 'hanger', about: 'info' };
+const PAGE_ICON: Record<string, IconName> = { tutor: 'chat', practice: 'brain', dict: 'letters', leagues: 'trophy', profile: 'user', wardrobe: 'hanger', about: 'info' };
 
 export default function SearchSheet({ onClose, onStart }: { onClose: () => void; onStart: (c: SessionConfig) => void }) {
   const { state } = useStore();

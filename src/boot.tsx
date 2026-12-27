@@ -10,18 +10,17 @@ import { StoreProvider } from './state/store';
 import { AccountProvider } from './state/account';
 import { AppLockGate } from './components/AppLockGate';
 import { IconDefs } from './components/Icons';
-import { installSheetExit } from './engine/sheetExit';
+import { installLeave } from './engine/leave';
+import { Wall } from './ui/Wall';
 import { installKeyboardFlag } from './engine/keyboard';
 import { initTelegramChrome } from './engine/telegram';
 import { installSheetDrag } from './engine/sheetDrag';
 import { installLiveTick } from './engine/liveTick';
-import { installRipple } from './engine/ripple';
 import { initI18n } from './i18n';
 
 export function boot(): void {
-  installRipple();
   installSheetDrag();
-  installSheetExit();
+  installLeave();
   installKeyboardFlag();
   installLiveTick();
   installVisitPing();
@@ -38,6 +37,7 @@ export function boot(): void {
           <AppError>
             <StoreProvider>
               <AccountProvider>
+                <Wall />
                 <IconDefs />
                 <AppLockGate>
                   <App />

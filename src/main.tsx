@@ -1,9 +1,15 @@
 // Shriftlar ilovaning o'zidan beriladi (GDPR: foydalanuvchi IP'si Google'ga ketmaydi).
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/plus-jakarta-sans/800.css';
-import './design/index.css';
+// Uslublar: eski joylashuv pastki qatlamda (ui/eski.css), ustida «Aurora Shisha» (ui/*.css).
+import './ui/eski.css';
+import './ui/tokens.css';
+import './ui/base.css';
+import './ui/glass.css';
+import './ui/controls.css';
+import './ui/shell.css';
+import './ui/screens.css';
+import './ui/scenes.css';
+import './ui/ilova.css';
+import './ui/pin.css';
 import { installPress } from './engine/press';
 import { initTheme } from './engine/theme';
 import { initPerf } from './engine/perf';
@@ -55,7 +61,7 @@ if (import.meta.env.PROD) {
       if (v.build && v.build !== __BUILD__) {
         // Dars yoki suhbat o'rtasida bo'lmasa — darhol yangilaymiz.
         // PIN ekrani ochiq bo'lsa ham kutamiz — aks holda qulf ekrani ikki marta chiqadi.
-        const busy = document.querySelector('.call, .session, .pk');
+        const busy = document.querySelector('.call, .tk, .session, .vault, .modal-back:not(.bye)');
         if (!busy) {
           const reg = await navigator.serviceWorker?.getRegistration();
           await reg?.update().catch(() => undefined);

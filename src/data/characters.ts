@@ -1,4 +1,5 @@
 // Ustoz xarakterlari va rol o'yinlari (ovozli va matnli suhbat uchun umumiy).
+import type { IconName } from '../components/Icons';
 
 import { rolePhrases, say } from './role-phrases';
 import { targetMeta } from '../langs';
@@ -14,7 +15,7 @@ export interface Character {
   description: string;
   /** «Ovozini eshitish» namunasi (o'zbekcha, maqsad tildagi ibora bilan). */
   sample: () => string;
-  icon: string;
+  icon: IconName;
 }
 
 /** Uchta jiddiy xarakter (egasi 2026-12-12): migrantlar va investor uchun — do'stona, talabchan, imtihonchi. */
@@ -25,7 +26,7 @@ export const CHARACTERS: Character[] = [
     tagline: 'Sabrli va tushunarli',
     description: "Sekin va aniq gapiradi, har xatoni muloyim tuzatadi. Boshlovchilar uchun eng yaxshi tanlov.",
     sample: () => `Keling, bugun ish joyida kerak bo'ladigan iboralarni mashq qilamiz. Birinchisi — [fr]${rolePhrases().hello.t}[/fr]`,
-    icon: '🤝',
+    icon: 'heart',
   },
   {
     id: 'strict',
@@ -33,7 +34,7 @@ export const CHARACTERS: Character[] = [
     tagline: 'Natija uchun ishlaydi',
     description: "Bo'sh maqtov yo'q: javobni to'liq gap bilan talab qiladi va xatoni to'g'ri aytmaguningizcha qaytaradi.",
     sample: () => "Yetarli emas. Qaytadan — bu safar to'liq gap bilan.",
-    icon: '🎯',
+    icon: 'target',
   },
   {
     id: 'examiner',
@@ -41,7 +42,7 @@ export const CHARACTERS: Character[] = [
     tagline: 'Imtihon va suhbatga tayyorlaydi',
     description: "Rasmiy ohangda savol beradi, har javobni baholaydi va qaysi darajaga (A1, A2…) mosligini aytadi.",
     sample: () => `Imtihonni boshlaymiz. Birinchi savol: [fr]${rolePhrases().examQ.t}[/fr]`,
-    icon: '📋',
+    icon: 'medal',
   },
 ];
 
@@ -53,7 +54,7 @@ export function characterOf(id: unknown): CharacterId {
 export interface Role {
   id: RoleId;
   title: string;
-  icon: string;
+  icon: IconName;
   /** Matnli chatdagi birinchi xabar. */
   greet: (name: string) => string;
   /** Ovozli suhbatdagi birinchi gap (qisqa). */
@@ -70,7 +71,7 @@ export const ROLES: Role[] = [
   {
     id: 'free',
     title: 'Erkin suhbat',
-    icon: '💬',
+    icon: 'chat',
     greet: (n) =>
       `${n ? `${n}, ` : ''}${say(R.hello)} Men Ustoz — sizning ${LN} ustozingizman. Xohlagan narsangizni so'rang: so'zlar, grammatika, ishga kirish suhbati, hujjatlar, kundalik hayot... Bugun nimadan boshlaymiz?`,
     voiceGreet: (n) => `[[do:wave]] [fr]${R.hello.t}[/fr] ${n ? `${n}, ` : ''}men Ustoz. Bugun nima haqida gaplashamiz?`,
@@ -80,7 +81,7 @@ export const ROLES: Role[] = [
   {
     id: 'interview',
     title: 'Ish suhbati',
-    icon: '💼',
+    icon: 'mic',
     greet: () =>
       `Ish suhbati mashqi. Men — ${R.city}dagi kompaniyaning kadrlar bo'limi xodimiman. 5 ta savol beraman, siz ${LN}da javob berasiz. Oxirida 10 ballik baho va xatolaringiz ro'yxatini olasiz. Birinchi savol: ${say(R.interviewQ)}`,
     voiceGreet: () => `[[shape:card]] Ish suhbatini boshlaymiz. [fr]${R.interviewQ.t}[/fr]`,
@@ -90,7 +91,7 @@ export const ROLES: Role[] = [
   {
     id: 'cafe',
     title: `${R.city} kafesi`,
-    icon: '☕',
+    icon: 'cup',
     greet: () =>
       `${say(R.cafeWelcome)} Men bugun ofitsiantman. Buyurtmani ${LN}da bering — qo'rqmang, xato qilsangiz birga tuzatamiz. ${say(R.cafeAsk)}`,
     voiceGreet: () => `[[do:wave]] [fr]${R.cafeWelcome.t}[/fr] Kafega xush kelibsiz. [fr]${R.cafeAsk.t}[/fr]`,
@@ -100,7 +101,7 @@ export const ROLES: Role[] = [
   {
     id: 'meet',
     title: 'Tanishuv',
-    icon: '🤝',
+    icon: 'user',
     greet: () =>
       `${say(R.meet)} Tasavvur qiling, ${R.city}dagi parkda tanishdik. ${targetMeta().name}da javob berishga harakat qiling — bilmasangiz o'zbekcha ayting, birga tuzamiz.`,
     voiceGreet: () => `[[do:wave]] [fr]${R.meet.t}[/fr] Ismingizni ${LN}da ayting!`,
@@ -110,7 +111,7 @@ export const ROLES: Role[] = [
   {
     id: 'shop',
     title: "Kiyim do'koni",
-    icon: '🛍️',
+    icon: 'bag',
     greet: () => `${say(R.shop)} Men sotuvchiman. Nima qidiryapsiz — ko'ylakmi, shimmi, ish uchun issiq kurtkami? Narxini ham ${LN}da so'rab ko'ring.`,
     voiceGreet: () => `[[shape:card]] [fr]${R.shop.t}[/fr] Nima qidiryapsiz?`,
     suggestions: [...R.shopSay, "Narxini qanday so'rayman?"],
@@ -119,7 +120,7 @@ export const ROLES: Role[] = [
   {
     id: 'hotel',
     title: 'Mehmonxona',
-    icon: '🏨',
+    icon: 'key',
     greet: () => `${say(R.hotel)} ${R.city2} shahridagi mehmonxonaga xush kelibsiz. Ro'yxatdan o'tamiz!`,
     voiceGreet: () => `[fr]${R.hotel.t}[/fr] ${R.hotel.uz.split(' — ').pop()}`,
     suggestions: [...R.hotelSay, 'Qanday javob beraman?'],
@@ -128,7 +129,7 @@ export const ROLES: Role[] = [
   {
     id: 'exam',
     title: `${R.exam} mashqi`,
-    icon: '🎓',
+    icon: 'medal',
     greet: () => `Og'zaki imtihon mashqi (${R.exam})! Men savol beraman, siz ${LN}da javob berasiz, keyin qisqa baho olasiz. Birinchi savol: ${say(R.examQ)}`,
     voiceGreet: () => `[[shape:slab]] Imtihon mashqi. Birinchi savol: [fr]${R.examQ.t}[/fr]`,
     suggestions: [...R.examSay, 'Savolni tushunmadim'],
@@ -137,7 +138,7 @@ export const ROLES: Role[] = [
   {
     id: 'grammar',
     title: 'Grammatika',
-    icon: '📐',
+    icon: 'book',
     greet: () => `Grammatika — ${LN}ning eng nozik qismi, lekin birga yechamiz 🧶 Savolingizni bering: ${R.grammarTopics} — hammasini oddiy misollar bilan tushuntiraman.`,
     voiceGreet: () => `[[shape:book]] Grammatika vaqti! Qaysi mavzu qiynayapti?`,
     suggestions: [...R.grammarAsk],
@@ -146,7 +147,7 @@ export const ROLES: Role[] = [
   {
     id: 'mistakes',
     title: 'Xatolarim',
-    icon: '🩹',
+    icon: 'target',
     greet: () => `Darslardagi xatolaringizni ko'rib chiqamiz. Xato — bu o'rganishning eng mazali qismi. Tayyormisiz?`,
     voiceGreet: () => `[[shape:pencil]] Xatolaringizni birga ko'rib chiqamiz. Tayyormisiz?`,
     suggestions: ['Ha, xatolarimni tushuntir', "Eng ko'p qaysi xatoni qilyapman?"],
@@ -155,7 +156,7 @@ export const ROLES: Role[] = [
   {
     id: 'custom',
     title: "O'z rolim",
-    icon: '✍️',
+    icon: 'pencil',
     greet: () => `Siz yozgan rolda gaplashamiz. Boshladik!`,
     voiceGreet: () => `Siz yozgan rolda gaplashamiz. Boshladik!`,
     suggestions: ['Boshladik!'],

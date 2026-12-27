@@ -16,6 +16,27 @@ export default defineConfig({
       },
     },
     {
+      // Birinchi ekranga kerak til fayli va shrift HTML'ning o'zidan yuklana boshlaydi; nomlari faqat build'da ma'lum (index.html dagi FIRST)
+      name: 'safar-first-files',
+      transformIndexHtml: {
+        order: 'post' as const,
+        handler(html: string, ctx: { bundle?: Record<string, { type: string; fileName: string; facadeModuleId?: string | null }> }) {
+          const lang: Record<string, string> = {};
+          const font: Record<string, string> = {};
+          for (const f of Object.values(ctx.bundle ?? {})) {
+            const l = /locales\/(\w+)\.json$/.exec(f.facadeModuleId ?? '');
+            const w = /onest-(latin|cyrillic)-wght-normal-[\w-]+\.woff2$/.exec(f.fileName);
+            if (l) lang[l[1]] = `./${f.fileName}`;
+            if (w) font[w[1]] = `./${f.fileName}`;
+          }
+          // Uslub fayli kirish sahnasidan (#boot) KEYIN turadi: tomchi uni kutmaydi va darhol tushadi, ilova esa uslub kelgach chiziladi
+          const css = html.match(/[ \t]*<link rel="stylesheet"[^>]*>\n?/g) ?? [];
+          const late = css.reduce((h, l) => h.replace(l, ''), html).replace('<!--USLUB-->', () => css.map((l) => l.trim()).join(''));
+          return late.replace('/*FIRST*/ {}', () => JSON.stringify({ lang, font }));
+        },
+      },
+    },
+    {
       // Ilova kodi (boot) kursdan keyin ishga tushadi, lekin yuklanishi darhol boshlansin: aks holda ketma-ket kutiladi.
       name: 'safar-boot-preload',
       transformIndexHtml: {

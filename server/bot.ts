@@ -603,6 +603,9 @@ export function createBot(tg: Tg, download: (fileId: string) => Promise<{ mime: 
 export type Bot = ReturnType<typeof createBot>;
 let active: Bot | null = null;
 let username = env('TELEGRAM_BOT_USERNAME').replace(/^@/, '');
+/** BotFather'da «Main Mini App» yoqilganmi: shunda t.me/<bot>?startapp ilovani hisob bilan ochadi. */
+let mainApp = false;
+export const botHasMainApp = () => mainApp;
 /** Ishlayotgan bot (token bo'lmasa null). */
 export const bot = () => active;
 /** Bot username (getMe orqali aniqlanadi). */
@@ -643,8 +646,9 @@ export function startBot(token = env('TELEGRAM_BOT_TOKEN')): Bot | null {
 
   void (async () => {
     await tg('deleteWebhook', {}).catch(() => {});
-    const me = (await tg('getMe', {}).catch(() => null)) as { username?: string } | null;
+    const me = (await tg('getMe', {}).catch(() => null)) as { username?: string; has_main_web_app?: boolean } | null;
     if (me?.username) username = me.username;
+    mainApp = !!me?.has_main_web_app;
     const url = appUrl();
     await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Safar AI 🚀', web_app: { url } } }).catch(() => {});
     await tg('setMyShortDescription', { short_description: "Safar AI — chet elda ishlash uchun tillar o'zbek tilida: nemis, ingliz, rus, polyak, yapon, fransuz. AI ustoz va migrant markazi." }).catch(() => {});

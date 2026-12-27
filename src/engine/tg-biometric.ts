@@ -57,7 +57,7 @@ export async function tgEnableBio(token: string): Promise<true | string> {
       m.openSettings();
       return 'Ochilgan oynada biometriyaga ruxsat bering va qayta bosing.';
     }
-    const granted = await new Promise<boolean>((r) => m.requestAccess({ reason: 'Voilà qulfini barmoq izi yoki yuz bilan ochish uchun' }, r));
+    const granted = await new Promise<boolean>((r) => m.requestAccess({ reason: 'Safar AI qulfini barmoq izi yoki yuz bilan ochish uchun' }, r));
     if (!granted) return 'Ruxsat berilmadi. PIN ishlashda davom etadi.';
   }
   const saved = await new Promise<boolean>((r) => m.updateBiometricToken(token, r));
@@ -67,7 +67,7 @@ export async function tgEnableBio(token: string): Promise<true | string> {
 export async function tgVerifyBio(token: string): Promise<true | string> {
   const m = await ready();
   if (!m?.isAccessGranted) return 'Biometriya mavjud emas — PIN bilan kiring.';
-  const [ok, got] = await new Promise<[boolean, string | undefined]>((r) => m.authenticate({ reason: 'Voilà’ni ochish' }, (a, b) => r([a, b])));
+  const [ok, got] = await new Promise<[boolean, string | undefined]>((r) => m.authenticate({ reason: 'Safar AI’ni ochish' }, (a, b) => r([a, b])));
   return (ok && got === token) || 'Bekor qilindi — PIN bilan kiring yoki qayta urining.';
 }
 

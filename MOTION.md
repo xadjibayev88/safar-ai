@@ -1,8 +1,10 @@
 # MOTION.md — Safar AI
 
+> **Ilova interfeysi (egasi 2026-12-27):** ilovaning o'zi endi «Aurora Shisha» ko'rinishida: ranglar, shrift (Onest) va vaqtlar `src/ui/tokens.css` dan olinadi. Quyidagi qiymatlar reels, bot kartalari va reklama videolari uchun amal qiladi.
+
 Har qanday video, animatsiya yoki harakatli grafika qilishdan oldin shu faylni to'liq o'qing. Ranglar `brand.md` dan, harakat qoidalari shu yerdan olinadi. Namuna kadrlar bu repoda yo'q: `xadjibayev88/Salut` dagi `media/motion-examples/ref-1…5.jpg` (faqat harakat usuli uchun — ulardagi rang va logo Voilà'niki).
 
-## 1. Ranglar («Tonggi osmon», egasi 2026-12-23: ko'k + binafsha; `src/design/tokens.css`)
+## 1. Video ranglari (egasi 2026-12-23: ko'k + binafsha). Ilova ichida — «Aurora Shisha», `src/ui/tokens.css`
 | Hex | Vazifasi |
 |---|---|
 | `#070B24` | Asosiy qorong'i fon (tungi osmon, yakuniy logo kartasi) |
@@ -67,5 +69,5 @@ Yumshoq soyalar, katta radiusli kartalar (24–40 px), tiniq «liquid glass» pa
 - 12.0–15.0 s: shar Safar AI logosiga morf bo'ladi, ostida havola; oxirgi kadr birinchisiga ulanadi.
 
 ## Qarorlar
-- Palitra «Tonggi osmon» (egasi 2026-12-23), avvalgi Aurora ranglari ishlatilmaydi. Voilà (binafsha-pushti-oltin) va Go Topic showreel ranglari (`#6D4AFF`, `#FF3B5C`, `#2BB8F0`) Safar'da ishlatilmaydi.
+- Ilova interfeysi — «Aurora Shisha» (egasi 2026-12-27, to'rtala ilovada bir xil). Voilà (binafsha-pushti-oltin) va Go Topic showreel ranglari (`#6D4AFF`, `#FF3B5C`, `#2BB8F0`) Safar'da ishlatilmaydi.
 - Musiqa: har video uchun alohida, video ritmi va kayfiyatiga moslab (zarbda kick, sahna almashinuvida hit, cho'qqidan oldin riser). WebAudio'da sintez qilish yoki Salut'dagi `media/sfx/music` dan tanlash mumkin; asosiy shart — kesishlar zarbga tushsin va chiroyli eshitilsin.

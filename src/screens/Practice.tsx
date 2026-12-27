@@ -1,3 +1,4 @@
+import { Head } from '../components/ui';
 import { Item3D } from '../components/Item3D';
 import { ALL_LESSONS } from '../data/course';
 import { targetLang, targetMeta } from '../langs';
@@ -77,10 +78,7 @@ export function Practice({ onStart }: { onStart: (c: SessionConfig) => void }) {
 
   return (
     <div className="page ui-stagger">
-      <section className="sf-hero">
-        <h1 className="page-title">So'zlar</h1>
-        <p><span>{`${Object.keys(state.words).length} ta so'z yodlandi`}</span> · {targetMeta().flag} <span>{targetMeta().name}</span></p>
-      </section>
+      <Head art="gears" title="So'zlar" sub={<><span>{`${Object.keys(state.words).length} ta so'z yodlandi`}</span> · {targetMeta().flag} <span>{targetMeta().name}</span></>} />
       <a className="dict-entry" href="#/dict">
         <span className="dict-entry-cards" aria-hidden="true"><i /><i /><i>{targetMeta().flag}</i></span>
         <span>

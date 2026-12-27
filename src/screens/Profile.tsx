@@ -1,3 +1,5 @@
+import { openAssistant } from '../shared/ziyo/ZiyoCard';
+import { Art3D } from '../nx/Art3D';
 import { Item3D } from '../components/Item3D';
 import { currentLang, dateLang, LANG_EVENT, LANGUAGES, type Lang } from '../i18n';
 import { AchIcon } from '../components/Badges';
@@ -8,12 +10,12 @@ import { LevelMap } from '../components/LevelMap';
 import { setTargetLang, targetMeta, TARGET_ORDER, TARGETS } from '../langs';
 import { shareApp } from '../engine/tg-app';
 import { inTelegram } from '../engine/telegram';
-import { themePref, setThemePref, type ThemePref } from '../engine/theme';
 import { Ic } from '../components/Icons';
 import { HoldButton } from '../components/Micro';
 import { chooseLanguage } from '../i18n/choose';
 import { ReviewForm } from '../components/SocialProof';
 import { Folder } from '../components/Folder';
+import { SkinToggle } from '../ui/SkinToggle';
 import { useEffect, useState } from 'react';
 import { addDays, dayKey } from '../engine/time';
 import { useStore } from '../state/store';
@@ -24,7 +26,6 @@ import { Avatar, AvatarPicker } from '../components/Avatar';
 import { useAccount } from '../state/account';
 import { MotionSetting } from '../components/MotionSetting';
 import { ReminderSetting } from '../components/ReminderSetting';
-import { Seg } from '../components/ui';
 import { SettingRow, SoundSetting, Switch } from '../components/Setting';
 import { FingerIcon, PinSetupSheet } from '../components/PinLock';
 import { bioAvailable, bioEnabled, bioLabel, disableBio, enableBio } from '../engine/biometric';
@@ -94,7 +95,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
       )}
 
       <YearCard />
-      <h2 className="section-title">Statistika</h2>
+      <h2 className="section-title with-art">Statistika <Art3D kind="candles" size={76} /></h2>
       <div className="pf-stats">
         {[
           [<Item3D name={state.streak > 0 ? 'flame' : 'flame-off'} size={40} />, state.streak, 'Kunlik seriya', '#f59e0b'],
@@ -195,6 +196,7 @@ export function Profile({ onManageAiConsent }: { onManageAiConsent: () => void }
         </Folder>
       </div>
       <TelegramExtras />
+      <button type="button" className="btn btn-ghost btn-lg about-link" onClick={openAssistant}><Ic name="help" size={18} /> Ilova bo'yicha yordam</button>
       <a className="btn btn-ghost btn-lg about-link" href="#/about">
         <Ic name="info" size={18} /> Biz haqimizda · ijtimoiy tarmoqlar · ulashish
       </a>
@@ -265,35 +267,14 @@ function TelegramExtras() {
   );
 }
 
-const THEMES = [['light', 'Kunduzgi'], ['dark', 'Tungi'], ['auto', 'Avto']] as const;
-
+/** Kun va tun: quyosh → tutilish → yarim oy (ui/SkinToggle.tsx). Bosiladi yoki barmoq bilan suriladi. */
 function ThemeSetting() {
-  const [pref, setPref] = useState<ThemePref>(themePref());
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const apply = (p: ThemePref) => {
-    // Mavzu almashganda ranglar keskin emas, yumshoq o'tadi.
-    const html = document.documentElement;
-    html.classList.add('theme-anim');
-    setPref(p);
-    setThemePref(p);
-    setDark(html.dataset.theme !== 'light');
-    window.setTimeout(() => html.classList.remove('theme-anim'), 700);
-  };
   return (
     <SettingRow
       icon={<Ic name="palette" size={22} />}
       tone="gold"
       title="Ko'rinish"
-      note={pref === 'auto' ? 'Avto — telefon sozlamasiga qarab' : dark ? 'Tungi rejim' : 'Kunduzgi rejim'}
-      below={
-        <Seg at={THEMES.findIndex(([id]) => id === pref)} className="theme-seg" role="radiogroup" aria-label="Ko'rinish">
-          {THEMES.map(([id, label]) => (
-            <button key={id} type="button" role="radio" aria-checked={pref === id} className={pref === id ? 'on' : ''} onClick={() => apply(id)}>
-              {label}
-            </button>
-          ))}
-        </Seg>
-      }
+      control={<SkinToggle />}
     />
   );
 }

@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { Seg } from '../../components/ui';
 import { Ic } from '../../components/Icons';
+import { Art3D } from '../../nx/Art3D';
 import { RangeValue } from '../../components/Micro';
 import { CHARACTERS, ROLES, type CharacterId, type RoleId } from '../../data/characters';
 import type { VoiceConfig } from '../../engine/voice/call';
@@ -14,7 +15,7 @@ export type LiveState = 'ready' | 'locked' | 'out' | 'off';
 export const liveStateOf = (c: VoiceConfig | null): LiveState =>
   !c ? 'off' : c.live ? (!c.premium && (c.liveMinutes ?? 1) < 1 ? 'out' : 'ready') : c.premium === false ? 'locked' : 'off';
 export const LIVE_HINT: Record<LiveState, string> = {
-  ready: 'Gemini Live · kutmasdan, tirik ovozda',
+  ready: 'Kutmasdan, tirik ovozda',
   locked: 'Super obuna bilan ochiladi',
   out: 'Bugungi jonli daqiqalar tugadi',
   off: 'Hozircha mavjud emas — oddiy rejim ishlaydi',
@@ -46,15 +47,16 @@ export function LiveRow({ state, on, onChange, onLocked }: { state: LiveState; o
 
 const Block = ({ title, children }: { title: string; children: ReactNode }) => <section className="tk-set"><h4>{title}</h4>{children}</section>;
 
-export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharacter, onLive, onLocked, onClose }: {
+export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharacter, onLive, onLocked, onHub, onClose }: {
   prefs: VoicePrefs; config: VoiceConfig; live: boolean; liveState: LiveState;
-  onPrefs: (p: Partial<VoicePrefs>) => void; onCharacter: (id: CharacterId) => void; onLive: (v: boolean) => void; onLocked: () => void; onClose: () => void;
+  onPrefs: (p: Partial<VoicePrefs>) => void; onCharacter: (id: CharacterId) => void; onLive: (v: boolean) => void; onLocked: () => void; onHub?: () => void; onClose: () => void;
 }) {
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="sheet tk-sheet" role="dialog" aria-label="Suhbat sozlamalari" onClick={(e) => e.stopPropagation()}>
         <div className="tk-sheet-h">
           <h3>Suhbat sozlamalari</h3>
+          <Art3D kind="gears" size={72} className="in-h" />
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Yopish"><Ic name="close" size={18} /></button>
         </div>
         <LiveRow state={liveState} on={live} onChange={onLive} onLocked={onLocked} />
@@ -66,7 +68,7 @@ export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharac
           <div className="tk-people">
             {CHARACTERS.map((c) => (
               <button key={c.id} type="button" className={c.id === prefs.character ? 'on' : ''} aria-pressed={c.id === prefs.character} onClick={() => onCharacter(c.id)}>
-                <span>{c.icon}</span><b>{c.name}</b><small>{c.tagline}</small>
+                <span><Ic name={c.icon} size={20} /></span><b>{c.name}</b><small>{c.tagline}</small>
               </button>
             ))}
           </div>
@@ -74,7 +76,7 @@ export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharac
         <Block title="Mavzu">
           <div className="tk-chips">
             {ROLES.filter((r) => r.id !== 'custom' || prefs.customRole.trim()).map((r) => (
-              <button key={r.id} type="button" className={r.id === prefs.role ? 'on' : ''} aria-pressed={r.id === prefs.role} onClick={() => onPrefs({ role: r.id as RoleId })}><span>{r.icon}</span> {r.title}</button>
+              <button key={r.id} type="button" className={r.id === prefs.role ? 'on' : ''} aria-pressed={r.id === prefs.role} onClick={() => onPrefs({ role: r.id as RoleId })}><span><Ic name={r.icon} size={18} /></span> {r.title}</button>
             ))}
           </div>
         </Block>
@@ -102,6 +104,7 @@ export function TalkSettings({ prefs, config, live, liveState, onPrefs, onCharac
         <div className="tk-toggles">
           <button type="button" role="switch" aria-checked={prefs.subtitles} onClick={() => onPrefs({ subtitles: !prefs.subtitles })}><b>Subtitrlar</b><span className={`sw ${prefs.subtitles ? 'on' : ''}`} aria-hidden="true" /></button>
         </div>
+        {onHub && <button type="button" className="btn btn-ghost tk-hub" onClick={onHub}><Ic name="chat" size={18} /> Ustoz sahifasi: matnli suhbat, tarix va xotira</button>}
       </div>
     </div>
   );

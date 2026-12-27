@@ -83,7 +83,6 @@ button, input, select, textarea { font-family: inherit; }
   .btn-ghost:hover, .icon-btn:hover { background: var(--primary-tint); }
 }
 [hidden] { display: none !important; }
-html.lite *, html.weak * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
 /* Ikonkalar bitta rangda: chiziq va nuqta matn rangida, ichi shu rangning och tusi. */
 svg.ic [fill^='url'] { fill: currentColor; fill-opacity: 0.14; }
