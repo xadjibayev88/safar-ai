@@ -24,7 +24,8 @@ import { decideReview, myReview, pendingReviews, publicReviews, recentPurchases,
 import { aiConfigProblems, loadAiRuntimeConfig } from './ai-config.ts';
 import { AI_CONSENT_POLICY_VERSION, AI_PROVIDER_MODE, aiConsentRequirements, deleteAiMemory, getAiConsent, grantAiConsent, hasAiConsent, hasRouteConsent, revokeAiConsent, sanitizeTutorBodyForMemoryConsent } from './ai-consent.ts';
 import { createAiConsentRoutes, createAiRoutes, deriveTrustedExternalOrigin, effectiveAiRouteReady, enabledAiRoutes, strictRequestOriginAllowed } from './ai-routes.ts';
-import { abortAiUsage, applyFreshKillSwitchFromEnv, isAiQuotaKillSwitchActive, isAiQuotaStorageReady, reserveAiUsage, settleAiUsage } from './ai-quota.ts';
+import { createLimitWatch, keyTrace } from './limit-watch.ts';
+import { abortAiUsage, aiUsageTotal, applyFreshKillSwitchFromEnv, isAiQuotaKillSwitchActive, isAiQuotaStorageReady, reserveAiUsage, settleAiUsage } from './ai-quota.ts';
 import { createAiRouteOperations } from './ai-route-operations.ts';
 import { createGoogleCloudProvider } from './google-cloud-provider.ts';
 import { createGoogleAdcTokenSource } from './google-auth.ts';
@@ -847,11 +848,13 @@ const GOOGLE_TTS_VOICE = AI_PROVIDER_MODE === 'gemini-api'
   ? geminiApiProviderConfigFromEnv(process.env).voice
   : GOOGLE_PROVIDER_CONFIG.textToSpeech?.voice ?? 'Leda';
 // VIVI_AI_PROVIDER=google-gemini-api → no-cost Gemini Developer API (AI Studio key); otherwise billed Vertex.
+const limitWatch = createLimitWatch({ app: 'Safar AI', usage: aiUsageTotal, send: (html) => bot()?.notifyAdmins(html) });
 const baseGoogleProvider = AI_PROVIDER_MODE === 'gemini-api'
   ? createGeminiApiProvider({
     ...geminiApiProviderConfigFromEnv(process.env),
     // Limit reached / key rejected → Telegram message to ADMIN_TELEGRAM_CHAT_ID (or admin accounts linked to the bot).
     onKeyProblem: createAiKeyAlerter((html) => bot()?.notifyAdmins(html)),
+    watch: limitWatch,
   }, fetch)
   : createGoogleCloudProvider(GOOGLE_PROVIDER_CONFIG, {
     auth: createGoogleAdcTokenSource(),
@@ -1126,6 +1129,8 @@ server.keepAliveTimeout = 65_000;
 
 console.log(`Kunlik AI chegarasi: hammaga ${AI_RUNTIME_CONFIG.quota.requestsPerDay} so'rov, ${AI_RUNTIME_CONFIG.quota.tokensPerDay} token, ${AI_RUNTIME_CONFIG.quota.sttAudioSecondsPerDay} s nutq; bir kishiga ${AI_RUNTIME_CONFIG.quota.subjectRequestsPerDay} so'rov, ${AI_RUNTIME_CONFIG.quota.subjectTokensPerDay} token, ${AI_RUNTIME_CONFIG.quota.subjectSttAudioSecondsPerDay} s nutq`);
 startBot();
+limitWatch.start();
+if (LIVE_API_KEY) void keyTrace(LIVE_API_KEY).then((t) => console.log(`Gemini kaliti izi: ${t.key}, loyiha izi: ${t.project ?? 'nomalum'}`));
 warmCompressed(ROOT);
 setTimeout(() => void checkLive().catch(() => undefined), 3000).unref();
 server.listen(PORT, () =>
