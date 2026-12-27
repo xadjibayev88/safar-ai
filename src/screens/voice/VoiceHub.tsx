@@ -10,7 +10,7 @@ import { finishTalk, useTalkSetup } from './useTalkSetup';
 import { FINISHED_EVENT, takeFinished, type Finished } from '../../voice/open';
 import { CHARACTERS, CUSTOM_ROLE_MAX, CUSTOM_ROLE_MIN, EXPLAIN_LANGS, ROLES } from '../../data/characters';
 import { updateMemory } from '../../engine/tutor';
-import { loadHistory, restUntil, setRestUntil, type SessionRecord, type VoicePrefs } from '../../engine/voice/prefs';
+import { loadHistory, talkLeft, type SessionRecord, type VoicePrefs } from '../../engine/voice/prefs';
 import { TtsQueue, browserVoiceAvailable } from '../../engine/voice/tts';
 import { useStore } from '../../state/store';
 import { targetMeta } from '../../langs';
@@ -40,7 +40,7 @@ const ROLE_ICON: Record<string, IconName> = { free: 'chat', interview: 'mic', ca
 
 export function VoiceHub() {
   const { state, update } = useStore();
-  const { config, prefs, setPrefs, options, liveState, liveMode, liveOut, resting, rest, now, setNow, canTalk, customOk, isFree: unpaid, refresh, onUserTurn } = useTalkSetup();
+  const { config, prefs, setPrefs, options, liveState, liveMode, liveOut, resting, rest, talkMs, now, setNow, canTalk, customOk, isFree: unpaid, refresh, onUserTurn } = useTalkSetup();
   const isFree = SUPER_OPEN && unpaid; // obuna taklifi yashirin
   const [view, setView] = useState<View>({ kind: 'hub' });
   const [history, setHistory] = useState<SessionRecord[]>(loadHistory);
@@ -82,7 +82,7 @@ export function VoiceHub() {
 
   const onEnded = useCallback(
     (t: Talk) => {
-      const f = finishTalk(t, config, state);
+      const f = finishTalk(t, state);
       if (t.used.live) refresh();
       if (f) show(f); else setView({ kind: 'hub' });
     },
@@ -181,7 +181,7 @@ export function VoiceHub() {
         onAgain={() => {
           setHistory(loadHistory());
           const live = liveMode;
-          setView(!live && restUntil() > Date.now() && !config?.premium ? { kind: 'hub' } : { kind: 'call', key: Date.now(), live });
+          setView(!live && !!config && config.premium === false && talkLeft(config.sessionMinutes).restUntil > Date.now() ? { kind: 'hub' } : { kind: 'call', key: Date.now(), live });
         }}
         onExam={() => {
           setPrefs({ role: 'exam' });
@@ -290,7 +290,6 @@ export function VoiceHub() {
                   compact
                   viviLeft={config?.rewardsLeft ?? 0}
                   onGranted={() => {
-                    setRestUntil(0);
                     refresh();
                     setNow(Date.now());
                   }}
@@ -379,16 +378,16 @@ export function VoiceHub() {
         <p className="vh-note"><Ic name="info" size={16} /> {`Qurilmangizda ${EXPLAIN_LANGS.find((l) => l.id === prefs.lang)!.label.toLowerCase()} ovoz topilmadi — Ustoz ${targetMeta().name.toLowerCase()}dagi qismlarni o'qiydi, qolgani subtitrda chiqadi.`}</p>
       )}
 
-      {config && config.messagesLeft != null && (
+      {config && config.premium === false && (
         <p className="vh-quota">
-          {`Bugun ${config.messagesLeft} / ${config.messagesPerDay} ta bepul xabar va ${config.sessionMinutes} daqiqalik ovozli suhbat.`}
+          {`Har soatda ${config.talkPerHour ?? 10} daqiqa bepul ovozli suhbat. Hozir ${Math.floor((talkMs ?? 0) / 60_000)} daqiqa qoldi.`}
         </p>
       )}
       {isFree && canTalk && (
         <button type="button" className="vh-super-note" onClick={() => setOffer('enter')}>
           <span className="sb-badge">SUPER</span>
           <span>
-            <b>Hozir telefon ovozi ishlayapti.</b> Super obuna olsangiz, AI ustoz bilan tabiiy ovozda bemalol, uzilishlarsiz va xatolarsiz gaplasha olasiz.
+            <b>Hozir bepul ovoz ishlayapti.</b> Super obuna olsangiz, AI ustoz bilan tabiiy ovozda bemalol, uzilishlarsiz va xatolarsiz gaplasha olasiz.
           </span>
         </button>
       )}

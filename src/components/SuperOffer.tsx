@@ -21,7 +21,7 @@ export function SuperBanner({ onOpen }: { onOpen: () => void }) {
       <span className="sb-badge">SUPER</span>
       <span className="sb-text">
         <b>Ustoz bilan cheksiz gaplashing</b>
-        <small>Bepul: telefon ovozi, kuniga 5 daqiqa suhbat</small>
+        <small>Bepul: har soatda 10 daqiqa suhbat</small>
       </span>
       <span className="sb-go">›</span>
     </button>
@@ -36,7 +36,7 @@ export function SuperOfferModal({ reason = 'enter', onClose }: { reason?: 'enter
       <div className="sheet super-offer" onClick={(e) => e.stopPropagation()}>
         <Mascot emotion={reason === 'limit' ? 'sleepy' : 'motivating'} size={170} />
         <div className="super-badge">SUPER</div>
-        <h3>{reason === 'limit' ? 'Bugungi 5 daqiqa tugadi' : 'Ustoz bilan cheklovsiz gaplashing'}</h3>
+        <h3>{reason === 'limit' ? 'Bu soatdagi 10 daqiqa tugadi' : 'Ustoz bilan cheklovsiz gaplashing'}</h3>
         <p className="muted">
           {reason === 'limit' ? "Suhbatni hoziroq davom ettirmoqchimisiz? Super bilan Ustoz siz bilan istalgancha gaplashadi." : 'Tezroq o\'rganing — Super bilan hech qanday limit yo\'q.'}
         </p>
