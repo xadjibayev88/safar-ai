@@ -1,4 +1,5 @@
 // Safar bilan matnli suhbat: bir nechta suhbat, oqimli javob, to'xtatish, qayta yozdirish, nusxalash, baho, ovoz.
+import { SUPER_OPEN } from '../../components/SuperOffer';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Ic, type IconName } from '../../components/Icons';
 import { KruaLive } from '../../components/KruaLive';
@@ -245,7 +246,7 @@ export function TextChat({ handoff }: { handoff?: TutorHandoff | null }) {
             <div className="msg-col">
               <div className="msg-bubble">
                 {m.role === 'tutor' ? <RichText text={m.text} /> : m.text}
-                {m.upsell && (
+                {SUPER_OPEN && m.upsell && (
                   <button type="button" className="btn btn-primary msg-upsell" onClick={() => (location.hash = '#/shop')}><Ic name="crown" size={16} /> Super: cheksiz suhbat</button>
                 )}
               </div>

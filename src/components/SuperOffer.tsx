@@ -5,6 +5,9 @@ import { Ic } from './Icons';
 import { FishIcon } from './TopBarIcons';
 import { Mascot } from './Mascot';
 
+/** Egasi (2026-12): Safar'da obuna hozircha ko'rinmaydi, sahifasi (#/shop) turadi. Qaytarish — shu yerda true. */
+export const SUPER_OPEN: boolean = false;
+
 const PERKS: [React.ReactNode, string, string][] = [
   [<Ic key="a" name="mic" size={20} />, 'Tabiiy AI ovoz', "AI ustoz bilan bemalol, uzilishlarsiz va xatolarsiz gaplashasiz — 30 daqiqalik sessiyalar"],
   [<Ic key="b" name="chat" size={20} />, 'Cheksiz xabarlar', "Kuniga 30 ta emas — xohlagancha"],

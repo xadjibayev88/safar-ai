@@ -2645,5 +2645,11 @@
  "Ish suhbatini mashq qilamiz": "Let's practise a job interview",
  "Shifokorga nima deyishni o'rgating": "Teach me what to say to a doctor",
  "Safar AI bilan ovozli suhbat": "Voice chat with Safar AI",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Tutor page: text chat, history and memory"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Tutor page: text chat, history and memory",
+ "{0} daqiqa qoldi": "{0} min left",
+ "Bu soatdagi jonli vaqt tugadi": "This hour's live time is used up",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "This hour's live time is used up — continuing in standard mode.",
+ "Har soatda {0} daqiqa · tirik ovozda": "{0} minutes every hour · natural voice",
+ "Jonli rejim soat {0} da yana ochiladi": "Live mode opens again at {0}",
+ "Soat {0} da yana ochiladi": "Opens again at {0}"
 }

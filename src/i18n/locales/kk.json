@@ -2650,5 +2650,11 @@
  "Ish suhbatini mashq qilamiz": "Жұмыс сұхбатын жаттығайық",
  "Shifokorga nima deyishni o'rgating": "Дәрігерге не айтуды үйретіңіз",
  "Safar AI bilan ovozli suhbat": "Safar AI-мен дауыстық сөйлесу",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Ұстаз беті: мәтіндік чат, тарих және жады"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Ұстаз беті: мәтіндік чат, тарих және жады",
+ "{0} daqiqa qoldi": "{0} минут қалды",
+ "Bu soatdagi jonli vaqt tugadi": "Осы сағаттағы тікелей уақыт бітті",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Осы сағаттағы тікелей уақыт бітті — қарапайым режимде жалғастырамыз.",
+ "Har soatda {0} daqiqa · tirik ovozda": "Әр сағатта {0} минут · тірі дауыс",
+ "Jonli rejim soat {0} da yana ochiladi": "Тікелей режим сағат {0} қайта ашылады",
+ "Soat {0} da yana ochiladi": "Сағат {0} қайта ашылады"
 }

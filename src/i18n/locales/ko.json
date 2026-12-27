@@ -2655,5 +2655,11 @@
  "Ish suhbatini mashq qilamiz": "취업 면접을 연습해요",
  "Shifokorga nima deyishni o'rgating": "의사에게 말하는 법을 가르쳐 주세요",
  "Safar AI bilan ovozli suhbat": "Safar AI와 음성 대화",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "튜터 페이지: 텍스트 채팅, 기록, 메모리"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "튜터 페이지: 텍스트 채팅, 기록, 메모리",
+ "{0} daqiqa qoldi": "{0}분 남음",
+ "Bu soatdagi jonli vaqt tugadi": "이번 시간의 라이브 시간을 모두 사용했어요",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "이번 시간의 라이브 시간을 모두 사용했어요. 일반 모드로 계속할게요.",
+ "Har soatda {0} daqiqa · tirik ovozda": "매시간 {0}분 · 자연스러운 음성",
+ "Jonli rejim soat {0} da yana ochiladi": "라이브 모드는 {0}에 다시 열려요",
+ "Soat {0} da yana ochiladi": "{0}에 다시 열려요"
 }

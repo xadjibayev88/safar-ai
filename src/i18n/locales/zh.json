@@ -2655,5 +2655,11 @@
  "Ish suhbatini mashq qilamiz": "练习工作面试",
  "Shifokorga nima deyishni o'rgating": "教我看病时怎么说",
  "Safar AI bilan ovozli suhbat": "与 Safar AI 语音对话",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "导师页面：文字聊天、历史和记忆"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "导师页面：文字聊天、历史和记忆",
+ "{0} daqiqa qoldi": "剩余 {0} 分钟",
+ "Bu soatdagi jonli vaqt tugadi": "本小时的实时时长已用完",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "本小时的实时时长已用完，将以普通模式继续。",
+ "Har soatda {0} daqiqa · tirik ovozda": "每小时 {0} 分钟 · 自然语音",
+ "Jonli rejim soat {0} da yana ochiladi": "实时模式将于 {0} 重新开放",
+ "Soat {0} da yana ochiladi": "将于 {0} 重新开放"
 }

@@ -2646,5 +2646,11 @@
  "Ish suhbatini mashq qilamiz": "İş görüşmesi pratiği yapalım",
  "Shifokorga nima deyishni o'rgating": "Doktora ne diyeceğimi öğret",
  "Safar AI bilan ovozli suhbat": "Safar AI ile sesli sohbet",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Öğretmen sayfası: yazılı sohbet, geçmiş ve hafıza"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Öğretmen sayfası: yazılı sohbet, geçmiş ve hafıza",
+ "{0} daqiqa qoldi": "{0} dakika kaldı",
+ "Bu soatdagi jonli vaqt tugadi": "Bu saatlik canlı süre bitti",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Bu saatlik canlı süre bitti — normal modda devam ediyoruz.",
+ "Har soatda {0} daqiqa · tirik ovozda": "Her saat {0} dakika · doğal ses",
+ "Jonli rejim soat {0} da yana ochiladi": "Canlı mod saat {0} itibarıyla yeniden açılacak",
+ "Soat {0} da yana ochiladi": "Saat {0} itibarıyla yeniden açılacak"
 }

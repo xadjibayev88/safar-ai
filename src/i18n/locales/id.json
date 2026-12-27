@@ -2649,5 +2649,11 @@
  "Ish suhbatini mashq qilamiz": "Mari latihan wawancara kerja",
  "Shifokorga nima deyishni o'rgating": "Ajari saya berbicara dengan dokter",
  "Safar AI bilan ovozli suhbat": "Obrolan suara dengan Safar AI",
- "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Halaman tutor: chat teks, riwayat, dan memori"
+ "Ustoz sahifasi: matnli suhbat, tarix va xotira": "Halaman tutor: chat teks, riwayat, dan memori",
+ "{0} daqiqa qoldi": "sisa {0} menit",
+ "Bu soatdagi jonli vaqt tugadi": "Waktu langsung untuk jam ini sudah habis",
+ "Bu soatdagi jonli vaqt tugadi — oddiy rejimda davom etamiz.": "Waktu langsung untuk jam ini sudah habis — lanjut dengan mode biasa.",
+ "Har soatda {0} daqiqa · tirik ovozda": "{0} menit setiap jam · suara alami",
+ "Jonli rejim soat {0} da yana ochiladi": "Mode Langsung dibuka lagi pukul {0}",
+ "Soat {0} da yana ochiladi": "Dibuka lagi pukul {0}"
 }
