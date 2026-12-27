@@ -143,7 +143,7 @@ html[data-over='ai']::after, html[data-over='ai'] body::after, html[data-over='a
 
 /* Bosh karta: boshqa kartalar bilan bir chiziqda, bulutlar uning ichida; chipta — ichki shisha */
 .hero { margin: 0; padding: 22px 18px 18px; overflow: hidden; } .hero h1 { margin: 0 2px; font-weight: 500; } .hero-where { font-weight: 500; }
-.hero-sky { inset: 0; width: auto; max-width: none; translate: none; background: none; border-radius: inherit; } .hero-sky .near { fill: rgba(255, 255, 255, .10); } .hero-sky .far { fill: rgba(255, 255, 255, .08); } .hero-sky .star { opacity: .5; } .hero-sky .sky-clouds { bottom: 40px; }
+.hero-sky { inset: 0; width: auto; max-width: none; translate: none; background: none; border-radius: inherit; } .hero-sky .near { fill: rgba(255, 255, 255, .10); } .hero-sky .far { fill: rgba(255, 255, 255, .08); } .hero-sky .star { opacity: .5; } .hero-sky .sky-clouds { bottom: 0; height: 156px; }
 .hero .tkt { color: #FFFFFF; background: rgba(255, 255, 255, .16); border: 0; border-image: var(--qirra) 84 fill / 26px; border-radius: 26px; box-shadow: 0 14px 26px -16px rgba(8, 6, 60, .7); -webkit-mask: none; mask: none; } .hero .tkt b { font-weight: 600; } .hero .tkt small { color: rgba(255, 255, 255, .92); }
 .hero .ml-num { color: #FFFFFF; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 .8px rgba(255, 255, 255, .3); }
 .quick button { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); }
@@ -155,3 +155,6 @@ html[data-over='ai']::after, html[data-over='ai'] body::after, html[data-over='a
 .fv-marks { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); } .fv-marks > small { color: var(--t2); } .fv-marks-h span { background: var(--pill); box-shadow: var(--pill-edge); } .fv-mark i { background: var(--well); box-shadow: var(--well-edge); } .fv-mark u { background: var(--liq); }
 .fb-card { color: var(--t1); background: var(--body), var(--card); border: 0; border-image: var(--qirra) 84 fill / 28px; border-radius: 28px; box-shadow: var(--fall); }
 .hero-sky { display: none; } .hero > .hero-sky { display: block; }
+
+/* Menyu: Safar'da tomchining ikki yonida ikkitadan bo'lim — joylar teng, tomchi aynan o'rtada */
+.ui-dock { grid-template-columns: repeat(2, minmax(0, 1fr)) 66px repeat(2, minmax(0, 1fr)); }
